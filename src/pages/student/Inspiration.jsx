@@ -39,6 +39,13 @@ const Inspiration = () => {
 
   const filters = ['All', 'Quote', 'Video', 'Link', 'Image']; // Adjusted to match potential content_types
 
+  // Today's date in the warm Stitch header format
+  const todayLabel = new Date().toLocaleDateString('en-US', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+
   const fetchInspirations = (pageNum = 1, append = false) => {
     if (!userDetails?.user_id) return;
 
@@ -116,42 +123,41 @@ const Inspiration = () => {
   const filteredContent = inspirations; // Filtering now handled by API
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] font-sans pb-32 relative overflow-x-hidden">
-      <div className="w-full max-w-md mx-auto">
+    <div className="min-h-screen bg-background font-body-md text-on-surface pb-32 relative overflow-x-hidden">
+      {/* Top AppBar */}
+      <header className="sticky top-0 w-full z-40 flex justify-between items-center px-container-padding py-base bg-surface/80 backdrop-blur-md border-b border-hairline">
+        <div>
+          <h1 className="font-headline-md text-headline-md-mobile text-tertiary">Daily Wisdom</h1>
+          <p className="font-label-sm text-label-sm text-outline opacity-80">{todayLabel}</p>
+        </div>
+        <button className="w-11 h-11 rounded-full flex items-center justify-center text-primary active:scale-90 transition-all">
+          <span className="material-symbols-outlined">settings</span>
+        </button>
+      </header>
 
-        {/* Header */}
-        <header className="px-6 pt-10 pb-6 flex items-start justify-between">
-          <div>
-            <h1 className="text-[28px] font-extrabold text-[#0f172a] tracking-tight leading-tight">Daily Wisdom</h1>
-            <p className="text-[14px] font-medium text-gray-400 mt-1">Tuesday, Oct 24</p>
-          </div>
-          <button className="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center text-[#0f172a] active:scale-90 transition-all">
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
-          </button>
-        </header>
-
-        {/* Filter Bar */}
-        <div className="px-6 mb-8 flex gap-3 overflow-x-auto no-scrollbar">
+      <main className="w-full max-w-2xl mx-auto px-container-padding pt-6">
+        {/* Filter Pills */}
+        <section className="mb-8 flex gap-3 overflow-x-auto hide-scrollbar py-2">
           {filters.map((filter) => (
             <button
               key={filter}
               onClick={() => setActiveFilter(filter)}
-              className={`px-6 py-2.5 rounded-full text-[14px] font-bold whitespace-nowrap transition-all border ${activeFilter === filter
-                ? 'bg-[#1e293b] text-white border-[#1e293b] shadow-md'
-                : 'bg-white text-gray-500 border-gray-100 hover:border-gray-200'
+              className={`px-6 py-2 rounded-full font-label-md whitespace-nowrap transition-all ${activeFilter === filter
+                ? 'saffron-gradient text-white golden-glow'
+                : 'bg-surface-container-lowest border border-hairline text-on-surface-variant hover:bg-surface-container'
                 }`}
             >
               {filter}
             </button>
           ))}
-        </div>
+        </section>
 
         {/* Content Feed */}
-        <div className="px-6 space-y-8 min-h-[50vh]">
+        <div className="flex flex-col gap-10 min-h-[50vh]">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center pt-20 gap-3">
-              <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-              <p className="text-gray-500 font-medium">Loading inspiration...</p>
+              <div className="w-8 h-8 border-4 border-primary-fixed border-t-primary rounded-full animate-spin"></div>
+              <p className="text-outline font-label-md">Loading inspiration...</p>
             </div>
           ) : filteredContent.length > 0 ? (
             <AnimatePresence mode="popLayout">
@@ -167,48 +173,66 @@ const Inspiration = () => {
                     transition={{ delay: idx * 0.1 }}
                     className="w-full"
                   >
-                    {/* Quote / Text Format */}
+                    {/* Quote / Text Format (Maroon hero card) */}
                     {(!item.content_type || item.content_type === 'text' || item.content_type === 'quote' || item.type === 'text') && (
-                      <div className="bg-white rounded-[40px] p-8 shadow-[0_15px_40px_rgba(0,0,0,0.03)] border border-gray-50 border-l-8 border-l-blue-500">
-                        <div className="mb-6 opacity-20">
-                          <svg className="w-10 h-10" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" /></svg>
+                      <article className="bg-on-tertiary-fixed rounded-2xl p-8 text-center relative overflow-hidden shadow-[0px_10px_30px_rgba(42,30,22,0.05)]">
+                        <div className="absolute top-4 left-4 opacity-10 pointer-events-none">
+                          <span className="material-symbols-outlined text-white text-6xl">format_quote</span>
                         </div>
-                        <h2 className="text-[22px] font-bold text-[#1e293b] leading-relaxed italic mb-8">
+                        <p className="font-headline-md text-headline-md-mobile text-secondary-fixed-dim italic leading-relaxed mb-6 relative z-10">
                           {item.content}
-                        </h2>
-                        <div className="flex items-center justify-between pt-6 border-t border-gray-50">
-                          <span className="text-[11px] font-black text-gray-400 uppercase tracking-widest bg-blue-50 text-blue-600 px-3 py-1.5 rounded-lg">Daily Wisdom</span>
-                          <button onClick={() => handleShare(item.content, window.location.href)} className="text-gray-400 hover:text-[#1e293b] p-2">
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>
+                        </p>
+                        <div className="w-12 h-px bg-secondary-fixed/30 mx-auto mb-4"></div>
+                        <div className="flex items-center justify-center gap-4 relative z-10">
+                          <h4 className="font-label-md text-secondary-fixed tracking-widest uppercase">Daily Wisdom</h4>
+                          <button
+                            onClick={() => handleShare(item.content, window.location.href)}
+                            className="material-symbols-outlined text-secondary-fixed/70 hover:text-secondary-fixed transition-colors text-lg"
+                          >
+                            share
                           </button>
                         </div>
-                      </div>
+                      </article>
                     )}
 
-                    {/* Image Format */}
+                    {/* Image Format (Tall 4:5) */}
                     {(item.content_type === 'image' || item.content_type === 'image_quote') && (
-                      <div className="relative rounded-[40px] overflow-hidden aspect-[4/5] shadow-2xl group border-4 border-white">
-                        <img
-                          src={item.content.startsWith('http')
-                            ? item.content
-                            : `${import.meta.env.VITE_IMAGE_URL}${item.content.includes('/') ? item.content : '/uploads/content/' + item.content}`}
-                          className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
-                          alt=""
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-10 flex flex-col justify-end">
-                          <div className="flex justify-end pt-6">
-                    ``        <button onClick={() => handleShare("Shared Image", item.content)} className="w-12 h-12 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white border border-white/30 hover:bg-white/30 transition-all">
-                              <svg className="w-5 h-5 -ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>
-                            </button>
+                      <article className="group bg-surface-container-lowest border border-hairline rounded-2xl overflow-hidden shadow-[0px_10px_30px_rgba(42,30,22,0.05)] transition-transform hover:scale-[1.01]">
+                        <div className="aspect-[4/5] relative">
+                          <img
+                            src={item.content.startsWith('http')
+                              ? item.content
+                              : `${import.meta.env.VITE_IMAGE_URL}${item.content.includes('/') ? item.content : '/uploads/content/' + item.content}`}
+                            className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+                            alt=""
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent flex flex-col justify-end p-6">
+                            <span className="font-label-sm text-white/80 mb-2 flex items-center gap-2">
+                              <span className="material-symbols-outlined text-sm">center_focus_weak</span>
+                              Darsana of the Day
+                            </span>
+                            <h3 className="font-headline-md text-white">Inspiration of the Day</h3>
                           </div>
                         </div>
-                      </div>
+                        <div className="p-6 flex justify-between items-center bg-surface-container-lowest">
+                          <div className="flex gap-4">
+                            <span className="material-symbols-outlined text-outline">favorite</span>
+                            <button
+                              onClick={() => handleShare("Shared Image", item.content)}
+                              className="material-symbols-outlined text-outline hover:text-primary transition-colors"
+                            >
+                              share
+                            </button>
+                          </div>
+                          <span className="material-symbols-outlined text-outline">bookmark</span>
+                        </div>
+                      </article>
                     )}
 
                     {/* YouTube Format */}
                     {(item.content_type === 'youtube') && (
-                      <div className="bg-white rounded-[40px] overflow-hidden shadow-[0_15px_40px_rgba(0,0,0,0.03)] border border-gray-50">
-                        <div className="aspect-video bg-black">
+                      <article className="bg-surface-container-lowest border border-hairline rounded-2xl overflow-hidden shadow-[0px_10px_30px_rgba(42,30,22,0.05)]">
+                        <div className="aspect-video bg-on-surface-variant">
                           {extractYouTubeId(item.content) ? (
                             <iframe
                               className="w-full h-full"
@@ -219,40 +243,47 @@ const Inspiration = () => {
                               allowFullScreen
                             ></iframe>
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-white bg-gray-900">
+                            <div className="w-full h-full flex items-center justify-center text-white">
                               Invalid Video URL
                             </div>
                           )}
                         </div>
-                        <div className="p-8">
+                        <div className="p-6">
                           <div className="flex items-center justify-between">
-                            <span className="text-[11px] font-black text-red-600 uppercase tracking-widest bg-red-50 px-3 py-1.5 rounded-lg flex items-center gap-2">
-                              <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
-                              YouTube Lesson
+                            <span className="flex items-center gap-2">
+                              <div className="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
+                              <span className="font-label-sm text-primary uppercase tracking-tighter">Lecture</span>
                             </span>
-                            <button onClick={() => handleShare("YouTube Inspiration", item.content)} className="text-gray-400 p-2">
-                              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>
+                            <button
+                              onClick={() => handleShare("YouTube Inspiration", item.content)}
+                              className="material-symbols-outlined text-outline hover:text-primary transition-colors"
+                            >
+                              share
                             </button>
                           </div>
                         </div>
-                      </div>
+                      </article>
                     )}
 
                     {/* URL / Link Format */}
                     {(item.content_type === 'url') && (
-                      <div
+                      <article
                         onClick={() => window.open(item.content, '_blank')}
-                        className="bg-white rounded-[40px] p-8 shadow-[0_15px_40px_rgba(0,0,0,0.03)] border border-gray-50 flex items-center gap-6 cursor-pointer active:scale-[0.98] transition-all"
+                        className="bg-surface-container-lowest border border-hairline rounded-2xl p-6 flex gap-4 items-center shadow-[0px_10px_30px_rgba(42,30,22,0.05)] transition-colors hover:bg-surface-container-low cursor-pointer active:scale-[0.98]"
                       >
-                        <div className="w-16 h-16 rounded-[24px] bg-blue-50 flex items-center justify-center text-blue-600 flex-shrink-0">
-                          <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+                        <div className="w-16 h-16 rounded-lg bg-secondary-container flex items-center justify-center shrink-0">
+                          <span className="material-symbols-outlined text-on-secondary-container text-3xl">link</span>
                         </div>
-                        <div className="flex-1">
-                          <h3 className="text-[17px] font-black text-[#1e293b] leading-tight mb-2">Internal Resource</h3>
-                          <p className="text-[13px] font-medium text-gray-400 truncate max-w-[180px]">{item.content}</p>
+                        <div className="flex-grow min-w-0">
+                          <h3 className="font-label-md text-primary mb-1 uppercase tracking-wider">Recommended Read</h3>
+                          <h4 className="font-headline-md text-headline-md-mobile text-on-surface mb-2 leading-tight truncate">Internal Resource</h4>
+                          <div className="flex items-center gap-2 text-outline min-w-0">
+                            <span className="font-label-sm truncate max-w-[180px]">{item.content}</span>
+                            <span className="material-symbols-outlined text-sm shrink-0">open_in_new</span>
+                          </div>
                         </div>
-                        <svg className="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" /></svg>
-                      </div>
+                        <span className="material-symbols-outlined text-outline shrink-0">chevron_right</span>
+                      </article>
                     )}
                   </motion.div>
                 );
@@ -260,18 +291,18 @@ const Inspiration = () => {
             </AnimatePresence>
           ) : (
             <div className="text-center pt-10">
-              <p className="text-gray-500 font-medium text-lg">No content found</p>
+              <p className="text-outline font-body-lg">No content found</p>
             </div>
           )}
         </div>
 
         {/* Loading Spinner for Infinite Scroll */}
         {isFetchingMore && (
-          <div className="flex justify-center pt-4 pb-10">
-            <div className="w-6 h-6 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+          <div className="py-12 flex justify-center">
+            <div className="w-8 h-8 border-4 border-primary-fixed border-t-primary rounded-full animate-spin"></div>
           </div>
         )}
-      </div>
+      </main>
 
       <BottomNavigation />
     </div>

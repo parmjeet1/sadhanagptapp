@@ -20,7 +20,7 @@ const MenteeConversation = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [notesList, setNotesList] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  
+
   // Editing state
   const [editingNoteId, setEditingNoteId] = useState(null);
   const editorRef = useRef(null);
@@ -46,9 +46,9 @@ const MenteeConversation = () => {
 
   const handleEditClick = (note) => {
     // Determine the ID field (it could be id or note_id depending on backend)
-    const nid = note.id || note.note_id; 
+    const nid = note.id || note.note_id;
     setEditingNoteId(nid);
-    
+
     // Set date safely converting from UTC to local
     if (note.meeting_date) {
       const d = new Date(note.meeting_date);
@@ -61,7 +61,7 @@ const MenteeConversation = () => {
         setDate(String(note.meeting_date).split('T')[0]);
       }
     }
-    
+
     if (editorRef.current) {
       editorRef.current.innerHTML = note.note_text || '';
     }
@@ -80,7 +80,7 @@ const MenteeConversation = () => {
   const handleDelete = (note) => {
     const nid = note.id || note.note_id;
     if (!window.confirm("Are you sure you want to delete this log?")) return;
-    
+
     postRequest('/delete-note', { note_id: nid, user_id: userDetails.user_id }, (res) => {
       if (res.data?.status === 1 || res.data?.success) {
         fetchNotes();
@@ -93,15 +93,15 @@ const MenteeConversation = () => {
   const handleSubmit = () => {
     const noteText = editorRef.current?.innerHTML || '';
     if (!noteText.trim() || noteText === '<br>') return;
-    
+
     setIsSubmitting(true);
-    
+
     if (editingNoteId) {
-      postRequest('/edit-note', { 
-        note_id: editingNoteId, 
-        user_id: userDetails.user_id, 
-        note_text: noteText, 
-        meeting_date: date 
+      postRequest('/edit-note', {
+        note_id: editingNoteId,
+        user_id: userDetails.user_id,
+        note_text: noteText,
+        meeting_date: date
       }, (res) => {
         setIsSubmitting(false);
         if (res.data?.status === 1 || res.data?.success) {
@@ -112,11 +112,11 @@ const MenteeConversation = () => {
         }
       });
     } else {
-      postRequest('/add-note', { 
-        user_id: userDetails.user_id, 
-        student_id: id, 
-        note_text: noteText, 
-        meeting_date: date 
+      postRequest('/add-note', {
+        user_id: userDetails.user_id,
+        student_id: id,
+        note_text: noteText,
+        meeting_date: date
       }, (res) => {
         setIsSubmitting(false);
         if (res.data?.status === 1 || res.data?.success) {
@@ -131,10 +131,10 @@ const MenteeConversation = () => {
 
   const formatDateLabel = (dateStr) => {
     if (!dateStr) return '';
-    
+
     let y, m, d_day;
     const d = new Date(dateStr);
-    
+
     // If it's a valid date, extract local time parts to counter UTC shift
     if (!isNaN(d.getTime())) {
       y = d.getFullYear();
@@ -155,123 +155,143 @@ const MenteeConversation = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-28 font-sans">
-      <div className="bg-white border-b border-gray-100 sticky top-0 z-10 px-6 py-6 flex items-center justify-between">
-        <button onClick={() => navigate(-1)} className="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center text-gray-800">
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" /></svg>
-        </button>
-        <h1 className="text-lg font-black text-gray-800">Conversation Logs</h1>
-        <div className="w-10 h-10" />
-      </div>
+    <div className="min-h-screen bg-background text-on-background pb-28 font-body-md">
+      {/* Sticky Header */}
+      <header className="sticky top-0 w-full z-50 bg-surface/80 backdrop-blur-md flex justify-between items-center px-6 py-3 border-b border-hairline">
+        <div className="flex items-center gap-3">
+          <button onClick={() => navigate(-1)} className="p-2 -ml-2 text-primary transition-opacity duration-200 hover:opacity-80">
+            <span className="material-symbols-outlined">arrow_back</span>
+          </button>
+          <h1 className="font-headline-md text-tertiary text-xl">Conversation Logs</h1>
+        </div>
+        <div className="w-9 h-9" />
+      </header>
 
-      <div className="max-w-md mx-auto px-6 py-8">
-        
-        {/* Header Info */}
-        <div className="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 mb-6 flex items-center gap-4">
-          <div className="w-12 h-12 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold text-lg">
+      <main className="px-6 pt-6 flex flex-col gap-8 max-w-2xl mx-auto">
+
+        {/* Mentee Info Card */}
+        <section className="flex items-center gap-4 p-4 bg-surface-container-lowest border border-hairline rounded-2xl golden-glow">
+          <div className="w-12 h-12 rounded-full bg-primary-container/20 border-2 border-primary-fixed flex items-center justify-center text-primary font-headline-md text-lg overflow-hidden">
             {studentInfo.name.charAt(0)}
           </div>
-          <div>
-            <h2 className="font-bold text-gray-800">{studentInfo.name}</h2>
-            <p className="text-xs font-bold text-gray-400">Log new discussion</p>
+          <div className="flex flex-col">
+            <span className="font-headline-md text-on-surface leading-tight text-lg">{studentInfo.name}</span>
+            <span className="font-label-sm text-on-surface-variant opacity-70">Log a new discussion</span>
           </div>
-        </div>
+        </section>
 
-        {/* Input Area */}
-        <div className="space-y-6 mb-10">
+        {/* Editor Block */}
+        <section className="flex flex-col gap-4">
           <div className="flex items-center justify-between">
-            <label className="block text-xs font-black text-gray-400 uppercase tracking-widest ml-2">Meeting Date</label>
+            <label className="font-label-md text-xs uppercase tracking-widest text-on-surface-variant ml-1">Meeting Date</label>
             {editingNoteId && (
-              <button onClick={handleCancelEdit} className="text-xs font-bold text-red-500 mr-2">Cancel Edit</button>
+              <button onClick={handleCancelEdit} className="text-xs font-semibold text-error mr-1">Cancel Edit</button>
             )}
           </div>
-          <input 
-            type="date" 
-            value={date} 
-            onChange={e => setDate(e.target.value)}
-            className="w-full bg-white p-4 rounded-2xl border border-gray-100 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none font-bold text-gray-800 transition-all"
-          />
 
-          <div>
-            <label className="block text-xs font-black text-gray-400 uppercase tracking-widest mb-2 ml-2">Notes</label>
-            
-            {/* Custom Simple Editor Container */}
-            <div className="bg-white rounded-2xl border border-gray-100 focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10 transition-all overflow-hidden flex flex-col">
-              
-              {/* Toolbar */}
-              <div className="flex items-center gap-2 px-4 py-2 bg-gray-50 border-b border-gray-100">
-                <button onClick={() => handleFormat('bold')} className="p-2 hover:bg-gray-200 rounded-lg text-gray-700 font-bold">B</button>
-                <button onClick={() => handleFormat('italic')} className="p-2 hover:bg-gray-200 rounded-lg text-gray-700 italic">I</button>
-                <button onClick={() => handleFormat('underline')} className="p-2 hover:bg-gray-200 rounded-lg text-gray-700 underline">U</button>
-                <div className="w-px h-4 bg-gray-300 mx-1"></div>
-                <button onClick={() => handleFormat('insertUnorderedList')} className="p-2 hover:bg-gray-200 rounded-lg text-gray-700">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
-                </button>
-              </div>
-
-              {/* Editable Area */}
-              <div 
-                ref={editorRef}
-                contentEditable={true}
-                className="w-full min-h-[150px] p-4 outline-none font-medium text-gray-700 prose prose-sm max-w-none"
-                placeholder="Type your meeting notes here..."
+          {/* Date Input */}
+          <div className="bg-surface-container-low border border-hairline rounded-xl px-4 py-3">
+            <div className="flex items-center gap-2 text-outline">
+              <span className="material-symbols-outlined text-[18px]">calendar_today</span>
+              <input
+                type="date"
+                value={date}
+                onChange={e => setDate(e.target.value)}
+                className="bg-transparent border-none focus:ring-0 outline-none text-sm font-semibold text-on-surface w-full p-0"
               />
             </div>
-            
-            <button 
-              onClick={handleSubmit} 
-              disabled={isSubmitting}
-              className="w-full mt-4 py-4 bg-indigo-600 text-white rounded-2xl font-black shadow-lg shadow-indigo-600/20 disabled:opacity-50 flex items-center justify-center gap-2"
-            >
-              {isSubmitting ? (
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-              ) : (
-                editingNoteId ? 'Update Log' : 'Save Log'
-              )}
-            </button>
           </div>
-        </div>
 
-        {/* Past Logs List */}
-        <div>
-          <h3 className="text-sm font-black text-gray-800 mb-4 px-2">Past Conversations</h3>
-          
+          {/* Rich Text Editor Container */}
+          <div className="bg-surface-container-lowest border border-hairline rounded-2xl golden-glow overflow-hidden flex flex-col focus-within:ring-2 focus-within:ring-primary/40 transition-all">
+            {/* Toolbar */}
+            <div className="flex items-center gap-1 px-4 py-2 bg-surface-container-low border-b border-hairline">
+              <button onClick={() => handleFormat('bold')} className="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant transition-colors">
+                <span className="material-symbols-outlined text-[20px]">format_bold</span>
+              </button>
+              <button onClick={() => handleFormat('italic')} className="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant transition-colors">
+                <span className="material-symbols-outlined text-[20px]">format_italic</span>
+              </button>
+              <button onClick={() => handleFormat('underline')} className="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant transition-colors">
+                <span className="material-symbols-outlined text-[20px]">format_underlined</span>
+              </button>
+              <div className="w-px h-4 bg-hairline mx-1"></div>
+              <button onClick={() => handleFormat('insertUnorderedList')} className="p-1.5 rounded hover:bg-surface-container-high text-on-surface-variant transition-colors">
+                <span className="material-symbols-outlined text-[20px]">format_list_bulleted</span>
+              </button>
+            </div>
+
+            {/* Editable Area */}
+            <div
+              ref={editorRef}
+              contentEditable={true}
+              className="w-full min-h-[160px] p-4 outline-none text-body-md text-on-surface prose prose-sm max-w-none custom-scrollbar"
+              placeholder="Begin journaling the session details here..."
+            />
+          </div>
+
+          {/* Save Action */}
+          <button
+            onClick={handleSubmit}
+            disabled={isSubmitting}
+            className="w-full gradient-primary text-white py-4 rounded-full font-label-md text-sm tracking-wide golden-glow transition-all active:scale-[0.98] disabled:opacity-60 flex justify-center items-center gap-2"
+          >
+            {isSubmitting ? (
+              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            ) : (
+              <>
+                <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>save</span>
+                {editingNoteId ? 'Update Log' : 'Save Log'}
+              </>
+            )}
+          </button>
+        </section>
+
+        {/* Timeline Section */}
+        <section className="flex flex-col gap-6">
+          <div className="flex items-center justify-between">
+            <h2 className="font-headline-md text-on-surface text-xl">Past Notes</h2>
+            <div className="h-px flex-1 bg-hairline ml-4 opacity-50"></div>
+          </div>
+
           {isLoading ? (
             <div className="flex justify-center py-10">
-              <div className="w-6 h-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
             </div>
           ) : notesList.length === 0 ? (
-            <div className="text-center py-10 bg-white rounded-3xl border border-dashed border-gray-200">
-              <p className="text-gray-400 font-bold text-sm">No logs found.</p>
+            <div className="flex flex-col items-center justify-center py-12 text-center">
+              <div className="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center mb-4">
+                <span className="material-symbols-outlined text-outline-variant text-[32px]">auto_stories</span>
+              </div>
+              <h3 className="font-headline-md text-on-surface-variant text-lg">No logs yet</h3>
+              <p className="text-body-md text-outline px-8 mt-1">Start recording your spiritual guidance journey for this seeker.</p>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="flex flex-col gap-5">
               {notesList.map((note) => (
-                <div key={note.id || note.note_id} className="bg-white p-5 rounded-3xl shadow-sm border border-gray-100 group">
-                  <div className="flex justify-between items-center mb-3">
-                    <span className="text-xs font-black text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
-                      {formatDateLabel(note.meeting_date)}
-                    </span>
-                    <div className="flex gap-2">
-                      <button onClick={() => handleEditClick(note)} className="p-1.5 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
-                      </button>
-                      <button onClick={() => handleDelete(note)} className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                      </button>
-                    </div>
+                <div key={note.id || note.note_id} className="bg-surface-container-lowest border border-hairline rounded-2xl golden-glow p-5 relative overflow-hidden group">
+                  <div className="absolute top-0 right-0 p-3 opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
+                    <button onClick={() => handleEditClick(note)} className="p-1 text-outline hover:text-primary">
+                      <span className="material-symbols-outlined text-[18px]">edit</span>
+                    </button>
+                    <button onClick={() => handleDelete(note)} className="p-1 text-outline hover:text-error">
+                      <span className="material-symbols-outlined text-[18px]">delete</span>
+                    </button>
                   </div>
-                  <div 
-                    className="text-sm font-medium text-gray-700 prose prose-sm max-w-none leading-relaxed"
+                  <div className="inline-block px-3 py-1 bg-secondary-container border border-hairline rounded-full mb-3">
+                    <span className="text-label-sm font-label-sm text-on-secondary-container">{formatDateLabel(note.meeting_date)}</span>
+                  </div>
+                  <div
+                    className="text-body-md text-on-surface-variant leading-relaxed prose prose-sm max-w-none"
                     dangerouslySetInnerHTML={{ __html: note.note_text }}
                   />
                 </div>
               ))}
             </div>
           )}
-        </div>
+        </section>
 
-      </div>
+      </main>
     </div>
   );
 };

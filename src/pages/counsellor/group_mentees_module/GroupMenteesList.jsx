@@ -193,68 +193,78 @@ const GroupMenteesList = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white font-sans pb-[84px]">
+    <div className="min-h-screen bg-background font-sans pb-[84px]">
       <AnimatePresence>
-        {errorMessage && (<motion.div initial={{opacity:0, y:-20}} animate={{opacity:1, y:0}} exit={{opacity:0}} className="fixed top-24 left-0 right-0 z-[100] flex justify-center"><div className="bg-red-50 text-red-600 px-6 py-3 rounded-2xl shadow-lg font-bold text-sm border border-red-100">{errorMessage}</div></motion.div>)}
-        {successMessage && (<motion.div initial={{opacity:0, y:-20}} animate={{opacity:1, y:0}} exit={{opacity:0}} className="fixed top-24 left-0 right-0 z-[100] flex justify-center"><div className="bg-green-50 text-green-700 px-6 py-3 rounded-2xl shadow-lg font-bold text-sm border border-green-100">{successMessage}</div></motion.div>)}
+        {errorMessage && (<motion.div initial={{opacity:0, y:-20}} animate={{opacity:1, y:0}} exit={{opacity:0}} className="fixed top-24 left-0 right-0 z-[100] flex justify-center"><div className="bg-error-container text-on-error-container px-6 py-3 rounded-2xl shadow-lg font-bold text-sm border border-hairline">{errorMessage}</div></motion.div>)}
+        {successMessage && (<motion.div initial={{opacity:0, y:-20}} animate={{opacity:1, y:0}} exit={{opacity:0}} className="fixed top-24 left-0 right-0 z-[100] flex justify-center"><div className="bg-secondary-container text-on-secondary-container px-6 py-3 rounded-2xl shadow-lg font-bold text-sm border border-hairline">{successMessage}</div></motion.div>)}
       </AnimatePresence>
 
       <div className="max-w-md mx-auto">
-        <div className="flex items-center justify-between px-6 pt-10 pb-4 sticky top-0 bg-white z-20 border-b border-gray-100">
-          <button onClick={() => navigate(-1)} className="text-[#64748b] font-bold">Back</button>
-          <h1 className="text-[18px] font-extrabold text-[#0f172a] truncate px-4">{groupName} Mentees</h1>
-          <button onClick={() => setSelectedStudents([])} className="text-[#1a73e8] font-bold">{selectedStudents.length > 0 ? 'Clear' : ''}</button>
-        </div>
-        <div className="bg-blue-50 text-blue-800 p-4 rounded-lg mx-6 mt-4 text-center">
+        <header className="flex items-center justify-between gap-4 px-gutter pt-10 pb-3 sticky top-0 bg-surface/80 backdrop-blur-md z-20 border-b border-hairline">
+          <button onClick={() => navigate(-1)} className="flex items-center gap-2 min-w-0 text-primary hover:opacity-80 transition-opacity">
+            <span className="material-symbols-outlined shrink-0">arrow_back</span>
+            <h1 className="font-serif-header text-[22px] font-medium text-tertiary truncate">{groupName} Mentees</h1>
+          </button>
+          <button onClick={() => setSelectedStudents([])} className="shrink-0 font-bold text-[14px] tracking-wide text-primary hover:opacity-80 transition-opacity">{selectedStudents.length > 0 ? 'Clear' : ''}</button>
+        </header>
+
+        <div className="bg-secondary-container text-on-secondary-container p-4 rounded-2xl mx-gutter mt-4 text-center text-[14px] font-medium">
           To add a new member, please go to the <span className="font-bold">View Mentees</span> option in the Analytics bar.
         </div>
 
-        <div className="px-6 py-4">
-          <input type="text" placeholder="Search mentees..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full bg-[#f8fafc] rounded-full py-3.5 px-6 text-[15px] outline-none" />
+        <div className="px-container-padding pt-6">
+          <div className="relative group">
+            <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">search</span>
+            <input type="text" placeholder="Search mentees..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full bg-surface-container-low border border-hairline rounded-full py-3.5 pl-12 pr-6 text-[15px] outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-outline-variant" />
+          </div>
         </div>
 
-        <div className="px-6 pb-4 flex gap-3 overflow-x-auto hide-scrollbar">
-          <button onClick={() => setSelectedLabel('All')} className={`shrink-0 whitespace-nowrap rounded-full px-5 py-2.5 font-bold text-[13px] transition-all duration-300 ${selectedLabel === 'All' ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' : 'bg-[#f1f5f9] text-[#64748b] hover:bg-gray-200'}`}>
+        <div className="px-container-padding pt-4 pb-4 flex gap-2 overflow-x-auto hide-scrollbar">
+          <button onClick={() => setSelectedLabel('All')} className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 font-bold text-[13px] tracking-wide transition-all duration-200 ${selectedLabel === 'All' ? 'bg-primary-container text-white shadow-sm' : 'bg-surface-container-lowest border border-hairline text-on-surface-variant hover:bg-surface-container'}`}>
             All Labels
           </button>
 
-          <button onClick={() => setSelectedLabel('un-categorized')} className={`shrink-0 whitespace-nowrap rounded-full px-5 py-2.5 font-bold text-[13px] transition-all duration-300 ${selectedLabel === 'un-categorized' ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/20' : 'bg-[#f1f5f9] text-[#64748b] hover:bg-gray-200'}`}>
-            Uncategorized
+          <button onClick={() => setSelectedLabel('un-categorized')} className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 font-bold text-[13px] tracking-wide transition-all duration-200 ${selectedLabel === 'un-categorized' ? 'bg-secondary-container text-on-secondary-container shadow-sm' : 'bg-surface-container-lowest border border-hairline text-on-surface-variant hover:bg-surface-container'}`}>
+            Uncategorised
           </button>
 
           {labels.map(l => (
-             <button key={l.id} onClick={() => setSelectedLabel(l.id)} className={`shrink-0 whitespace-nowrap rounded-full px-5 py-2.5 font-bold text-[13px] transition-all duration-300 ${selectedLabel === l.id ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/20' : 'bg-[#f1f5f9] text-[#64748b] hover:bg-gray-200'}`}>
+             <button key={l.id} onClick={() => setSelectedLabel(l.id)} className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 font-bold text-[13px] tracking-wide transition-all duration-200 ${selectedLabel === l.id ? 'bg-primary-container text-white shadow-sm' : 'bg-surface-container-lowest border border-hairline text-on-surface-variant hover:bg-surface-container'}`}>
                {l.name}
              </button>
           ))}
         </div>
 
-        <div className="px-2">
-          {students.map(student => (
-            <div key={student.id} onClick={() => toggleStudent(student.id)} className="flex items-center px-4 py-4 border-b border-gray-50 cursor-pointer hover:bg-gray-50 transition-colors">
-              <img src={student.avatar} className="w-12 h-12 rounded-full mr-4 border border-gray-100" />
-              <div className="flex-1 min-w-0">
-                <h3 className="font-bold text-[16px] text-[#0f172a] flex items-center gap-2 truncate">
-                  {student.name}
-                  {student.notificationStatus === 1 && (
-                    <svg className="w-4 h-4 text-blue-600 shrink-0" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
-                    </svg>
-                  )}
-                </h3>
-                <p className="text-[12px] text-gray-400 font-medium truncate">{student.label}</p>
+        <main className="px-container-padding mt-2 space-y-3">
+          {students.map(student => {
+            const isSelected = selectedStudents.includes(student.id);
+            return (
+            <div key={student.id} onClick={() => toggleStudent(student.id)} className={`flex items-center justify-between p-4 bg-surface-container-lowest rounded-2xl shadow-[0px_10px_30px_rgba(42,30,22,0.05)] cursor-pointer transition-all active:scale-[0.98] border ${isSelected ? 'border-primary-container bg-primary-fixed/20' : 'border-hairline'}`}>
+              <div className="flex items-center gap-4 min-w-0">
+                <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-secondary-fixed-dim shrink-0">
+                  <img src={student.avatar} className="w-full h-full object-cover" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-[16px] text-on-surface flex items-center gap-2 truncate">
+                    {student.name}
+                    {student.notificationStatus === 1 && (
+                      <span className="material-symbols-outlined text-[18px] text-primary shrink-0" style={{ fontVariationSettings: "'FILL' 1" }}>notifications_active</span>
+                    )}
+                  </h3>
+                  <p className="text-[12px] text-outline font-medium truncate">{student.label}</p>
+                </div>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <button onClick={(e) => { e.stopPropagation(); navigate(`/counsellor/mentee/${student.id}`, { state: { student } }); }} className="p-2 text-gray-300 hover:text-blue-600 transition-colors"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg></button>
-                <button onClick={(e) => { e.stopPropagation(); setEditingStudent(student); setEditLabel(student.label_id); }} className="p-2 text-gray-300 hover:text-gray-900 transition-colors"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg></button>
-                <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${selectedStudents.includes(student.id) ? 'bg-blue-600 border-blue-600' : 'border-gray-200'}`}>
-                  {selectedStudents.includes(student.id) && <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>}
+              <div className="flex items-center gap-3 shrink-0">
+                <button onClick={(e) => { e.stopPropagation(); navigate(`/counsellor/mentee/${student.id}`, { state: { student } }); }} className="material-symbols-outlined text-outline hover:text-primary transition-colors">visibility</button>
+                <button onClick={(e) => { e.stopPropagation(); setEditingStudent(student); setEditLabel(student.label_id); }} className="material-symbols-outlined text-outline hover:text-primary transition-colors">edit</button>
+                <div className={`w-6 h-6 rounded-md border-2 flex items-center justify-center transition-all ${isSelected ? 'bg-primary border-primary' : 'border-outline-variant'}`}>
+                  {isSelected && <span className="material-symbols-outlined text-[18px] text-white">check</span>}
                 </div>
               </div>
             </div>
-          ))}
+          );})}
           <div ref={observerTarget} className="h-10" />
-        </div>
+        </main>
       </div>
 
       {/* Premium Bottom Bar — draggable up/down to reveal hidden students */}
@@ -271,7 +281,7 @@ const GroupMenteesList = () => {
             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
             className="fixed bottom-[84px] left-0 right-0 max-w-md mx-auto z-40 px-4 touch-none select-none"
           >
-            <div className="bg-[#1a73e8] rounded-[32px] shadow-2xl shadow-blue-500/40 w-full relative">
+            <div className="saffron-gradient rounded-[32px] shadow-2xl shadow-primary/30 ring-1 ring-white/20 w-full relative">
               {/* Drag handle pill */}
               <div className="flex justify-center pt-3 pb-1 cursor-grab active:cursor-grabbing">
                 <div className="w-10 h-1.5 rounded-full bg-white/40" />
@@ -279,15 +289,15 @@ const GroupMenteesList = () => {
               <div className="px-5 pb-5 pt-2">
                 <div className="flex justify-between items-center mb-4 text-white px-2">
                   <span className="font-extrabold text-[15px]">Selected: {selectedStudents.length} Students</span>
-                  <button onClick={() => setSelectedStudents([])} className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center touch-auto"><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg></button>
+                  <button onClick={() => setSelectedStudents([])} className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center touch-auto material-symbols-outlined text-[20px]">close</button>
                 </div>
                 <div className="flex gap-3 mb-3">
-                  <button onClick={() => setIsAiAnalysisModalOpen(true)} className="touch-auto flex-[2] bg-white text-[#1a73e8] rounded-2xl py-3.5 font-black text-[15px] flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition-all"><svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2M11 19.93C7.06 19.43 4 16.05 4 12C4 7.95 7.06 4.57 11 4.07V19.93M13 4.07C16.94 4.57 20 7.95 20 12C20 16.05 16.94 19.43 13 19.93V4.07M12 11.5A1.5 1.5 0 0 1 10.5 10A1.5 1.5 0 0 1 12 8.5A1.5 1.5 0 0 1 13.5 10A1.5 1.5 0 0 1 12 11.5M12 15.5A1.5 1.5 0 0 1 10.5 14A1.5 1.5 0 0 1 12 12.5A1.5 1.5 0 0 1 13.5 14A1.5 1.5 0 0 1 12 15.5Z" /></svg>AI Analysis</button>
-                  <button onClick={() => setIsNotificationModalOpen(true)} className="touch-auto flex-1 bg-white/20 text-white rounded-2xl py-3.5 font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-white/30 active:scale-[0.98] transition-all"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>Alerts</button>
+                  <button onClick={() => setIsAiAnalysisModalOpen(true)} className="touch-auto flex-[2] bg-white text-primary rounded-2xl py-3.5 font-black text-[15px] flex items-center justify-center gap-2 shadow-lg active:scale-[0.98] transition-all"><span className="material-symbols-outlined text-[20px]">psychology</span>AI Analysis</button>
+                  <button onClick={() => setIsNotificationModalOpen(true)} className="touch-auto flex-1 bg-white/20 text-white rounded-2xl py-3.5 font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-white/30 active:scale-[0.98] transition-all"><span className="material-symbols-outlined text-[20px]">notifications</span>Alerts</button>
                 </div>
                 <div className="flex gap-3">
-                  <button onClick={() => setIsBulkAssignOpen(true)} className="touch-auto flex-1 bg-white/10 text-white rounded-2xl py-3.5 font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-white/20 active:scale-[0.98] transition-all"><svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M15,14C12.33,14 7,15.33 7,18V20H23V18C23,15.33 17.67,14 15,14M15,12A4,4 0 0,0 19,8A4,4 0 0,0 15,4A4,4 0 0,0 11,8A4,4 0 0,0 15,12M5,9V6H3V9H0V11H3V14H5V11H8V9H5Z" /></svg>Change Label</button>
-                  <button onClick={() => setIsDownloadModalOpen(true)} className="touch-auto flex-1 bg-white/10 text-white rounded-2xl py-3.5 font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-white/20 active:scale-[0.98] transition-all"><svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" /></svg>Export</button>
+                  <button onClick={() => setIsBulkAssignOpen(true)} className="touch-auto flex-1 bg-white/15 text-white rounded-2xl py-3.5 font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-white/25 active:scale-[0.98] transition-all"><span className="material-symbols-outlined text-[20px]">assignment_ind</span>Change Label</button>
+                  <button onClick={() => setIsDownloadModalOpen(true)} className="touch-auto flex-1 bg-white/15 text-white rounded-2xl py-3.5 font-bold text-[14px] flex items-center justify-center gap-2 hover:bg-white/25 active:scale-[0.98] transition-all"><span className="material-symbols-outlined text-[20px]">ios_share</span>Export</button>
                 </div>
               </div>
             </div>
@@ -300,23 +310,23 @@ const GroupMenteesList = () => {
 
         {isNotificationModalOpen && (
           <motion.div initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-md flex items-end justify-center" onClick={()=>setIsNotificationModalOpen(false)}>
-            <motion.div initial={{y:'100%'}} animate={{y:0}} exit={{y:'100%'}} onClick={e=>e.stopPropagation()} className="bg-white w-full max-w-md p-10 rounded-t-[48px]">
-               <div className="w-16 h-16 bg-blue-50 rounded-3xl flex items-center justify-center mb-6">
-                 <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+            <motion.div initial={{y:'100%'}} animate={{y:0}} exit={{y:'100%'}} onClick={e=>e.stopPropagation()} className="bg-surface-container-lowest w-full max-w-md p-10 rounded-t-2xl border-t border-hairline">
+               <div className="w-16 h-16 bg-secondary-container rounded-3xl flex items-center justify-center mb-6">
+                 <span className="material-symbols-outlined text-[32px] text-primary">notifications</span>
                </div>
-               <h2 className="text-2xl font-black mb-2">Performance Alerts</h2>
-               <p className="text-gray-400 font-bold mb-8 text-[15px] leading-relaxed">
+               <h2 className="text-2xl font-serif-header font-medium text-tertiary mb-2">Performance Alerts</h2>
+               <p className="text-outline font-bold mb-8 text-[15px] leading-relaxed">
                  Receive push notifications when these {selectedStudents.length} students miss their sadhana or fall below their target average.
                </p>
                <div className="space-y-4">
-                  <button onClick={() => handleToggleNotifications(true)} className="w-full bg-blue-600 text-white py-5 rounded-2xl font-black shadow-xl shadow-blue-500/20 active:scale-[0.98] transition-all flex items-center justify-center gap-3">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
+                  <button onClick={() => handleToggleNotifications(true)} className="w-full saffron-gradient text-white py-5 rounded-2xl font-black shadow-xl shadow-primary/20 active:scale-[0.98] transition-all flex items-center justify-center gap-3">
+                    <span className="material-symbols-outlined text-[22px]">check</span>
                     Enable Notifications
                   </button>
-                  <button onClick={() => handleToggleNotifications(false)} className="w-full bg-gray-50 text-gray-900 py-5 rounded-2xl font-black active:scale-[0.98] transition-all">
+                  <button onClick={() => handleToggleNotifications(false)} className="w-full bg-surface-container text-on-surface py-5 rounded-2xl font-black active:scale-[0.98] transition-all">
                     Disable Notifications
                   </button>
-                  <button onClick={()=>setIsNotificationModalOpen(false)} className="w-full py-4 text-gray-400 font-bold">Maybe Later</button>
+                  <button onClick={()=>setIsNotificationModalOpen(false)} className="w-full py-4 text-outline font-bold">Maybe Later</button>
                </div>
             </motion.div>
           </motion.div>
@@ -325,24 +335,24 @@ const GroupMenteesList = () => {
 
         {isAiAnalysisModalOpen && (
           <motion.div initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-md flex items-end justify-center">
-            <motion.div initial={{y:'100%'}} animate={{y:0}} exit={{y:'100%'}} className="bg-white w-full max-w-md p-10 rounded-t-[48px]">
-               <h2 className="text-2xl font-black mb-2">AI Analysis Setup</h2>
-               <p className="text-gray-400 font-bold mb-6">Analyzing {selectedStudents.length} students</p>
-               
+            <motion.div initial={{y:'100%'}} animate={{y:0}} exit={{y:'100%'}} className="bg-surface-container-lowest w-full max-w-md p-10 rounded-t-2xl border-t border-hairline">
+               <h2 className="text-2xl font-serif-header font-medium text-tertiary mb-2">AI Analysis Setup</h2>
+               <p className="text-outline font-bold mb-6">Analyzing {selectedStudents.length} students</p>
+
                <div className="flex gap-2 overflow-x-auto pb-4 mb-6 hide-scrollbar">
                   {students.filter(s => selectedStudents.includes(s.id)).map(s => (
                     <div key={s.id} className="flex flex-col items-center min-w-[60px]">
-                      <img src={s.avatar} className="w-10 h-10 rounded-full border border-gray-100" />
-                      <span className="text-[10px] font-bold mt-1 text-gray-400 truncate w-full text-center">{s.name.split(' ')[0]}</span>
+                      <img src={s.avatar} className="w-10 h-10 rounded-full border-2 border-secondary-fixed-dim object-cover" />
+                      <span className="text-[10px] font-bold mt-1 text-outline truncate w-full text-center">{s.name.split(' ')[0]}</span>
                     </div>
                   ))}
                </div>
 
                <div className="space-y-6">
-                  <div><label className="text-[10px] font-black uppercase text-gray-400 mb-2 block tracking-widest">Date From</label><input type="date" value={aiDateFrom} onChange={e=>setAiDateFrom(e.target.value)} className="w-full p-4 bg-gray-50 rounded-2xl font-bold" /></div>
-                  <div><label className="text-[10px] font-black uppercase text-gray-400 mb-2 block tracking-widest">Date To</label><input type="date" value={aiDateTo} onChange={e=>setAiDateTo(e.target.value)} className="w-full p-4 bg-gray-50 rounded-2xl font-bold" /></div>
-                  <button onClick={handleAiAnalysis} className="w-full bg-blue-600 text-white py-5 rounded-2xl font-black shadow-xl">Generate AI Insights</button>
-                  <button onClick={()=>setIsAiAnalysisModalOpen(false)} className="w-full py-4 text-gray-400 font-bold">Close</button>
+                  <div><label className="text-[10px] font-black uppercase text-outline mb-2 block tracking-widest">Date From</label><input type="date" value={aiDateFrom} onChange={e=>setAiDateFrom(e.target.value)} className="w-full p-4 bg-surface-container-low border border-hairline rounded-2xl font-bold outline-none focus:ring-2 focus:ring-primary/20" /></div>
+                  <div><label className="text-[10px] font-black uppercase text-outline mb-2 block tracking-widest">Date To</label><input type="date" value={aiDateTo} onChange={e=>setAiDateTo(e.target.value)} className="w-full p-4 bg-surface-container-low border border-hairline rounded-2xl font-bold outline-none focus:ring-2 focus:ring-primary/20" /></div>
+                  <button onClick={handleAiAnalysis} className="w-full saffron-gradient text-white py-5 rounded-2xl font-black shadow-xl shadow-primary/20">Generate AI Insights</button>
+                  <button onClick={()=>setIsAiAnalysisModalOpen(false)} className="w-full py-4 text-outline font-bold">Close</button>
                </div>
             </motion.div>
           </motion.div>
@@ -350,16 +360,16 @@ const GroupMenteesList = () => {
 
         {isBulkAssignOpen && (
           <motion.div initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-md flex items-end justify-center" onClick={()=>setIsBulkAssignOpen(false)}>
-            <motion.div initial={{y:'100%'}} animate={{y:0}} exit={{y:'100%'}} onClick={e=>e.stopPropagation()} className="bg-white w-full max-w-md p-10 rounded-t-[48px]">
-               <h2 className="text-2xl font-black mb-2">Move Students</h2>
-               <p className="text-gray-400 font-bold mb-8">Update labels for {selectedStudents.length} students</p>
+            <motion.div initial={{y:'100%'}} animate={{y:0}} exit={{y:'100%'}} onClick={e=>e.stopPropagation()} className="bg-surface-container-lowest w-full max-w-md p-10 rounded-t-2xl border-t border-hairline">
+               <h2 className="text-2xl font-serif-header font-medium text-tertiary mb-2">Move Students</h2>
+               <p className="text-outline font-bold mb-8">Update labels for {selectedStudents.length} students</p>
                <div className="space-y-6">
-                  <select value={bulkLabel} onChange={e=>setBulkLabel(e.target.value)} className="w-full p-5 bg-gray-50 rounded-2xl font-bold outline-none border-none">
+                  <select value={bulkLabel} onChange={e=>setBulkLabel(e.target.value)} className="w-full p-5 bg-surface-container-low border border-hairline rounded-2xl font-bold outline-none focus:ring-2 focus:ring-primary/20">
                     <option value="">Select Target Label</option>
                     {labels.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
                   </select>
-                  <button onClick={handleBulkAssign} className="w-full bg-blue-600 text-white py-5 rounded-2xl font-black shadow-xl">Confirm Move</button>
-                  <button onClick={()=>setIsBulkAssignOpen(false)} className="w-full py-4 text-gray-400 font-bold">Cancel</button>
+                  <button onClick={handleBulkAssign} className="w-full saffron-gradient text-white py-5 rounded-2xl font-black shadow-xl shadow-primary/20">Confirm Move</button>
+                  <button onClick={()=>setIsBulkAssignOpen(false)} className="w-full py-4 text-outline font-bold">Cancel</button>
                </div>
             </motion.div>
           </motion.div>
@@ -367,16 +377,16 @@ const GroupMenteesList = () => {
 
         {editingStudent && (
           <motion.div initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-md flex items-end justify-center" onClick={()=>setEditingStudent(null)}>
-            <motion.div initial={{y:'100%'}} animate={{y:0}} exit={{y:'100%'}} onClick={e=>e.stopPropagation()} className="bg-white w-full max-w-md p-10 rounded-t-[48px]">
-               <h2 className="text-2xl font-black mb-2">{editingStudent.name}</h2>
-               <p className="text-gray-400 font-bold mb-8">Change Label within Group</p>
+            <motion.div initial={{y:'100%'}} animate={{y:0}} exit={{y:'100%'}} onClick={e=>e.stopPropagation()} className="bg-surface-container-lowest w-full max-w-md p-10 rounded-t-2xl border-t border-hairline">
+               <h2 className="text-2xl font-serif-header font-medium text-tertiary mb-2">{editingStudent.name}</h2>
+               <p className="text-outline font-bold mb-8">Change Label within Group</p>
                <div className="space-y-6">
-                  <select value={editLabel} onChange={e=>setEditLabel(e.target.value)} className="w-full p-5 bg-gray-50 rounded-2xl font-bold border-none outline-none">
+                  <select value={editLabel} onChange={e=>setEditLabel(e.target.value)} className="w-full p-5 bg-surface-container-low border border-hairline rounded-2xl font-bold outline-none focus:ring-2 focus:ring-primary/20">
                     <option value="">Select Label</option>
                     {labels.map(l => <option key={l.id} value={l.id}>{l.name}</option>)}
                   </select>
-                  <button onClick={handleSingleAssign} className="w-full bg-blue-600 text-white py-5 rounded-2xl font-black shadow-xl">Update Label</button>
-                  <button onClick={()=>setEditingStudent(null)} className="w-full py-4 text-gray-400 font-bold">Cancel</button>
+                  <button onClick={handleSingleAssign} className="w-full saffron-gradient text-white py-5 rounded-2xl font-black shadow-xl shadow-primary/20">Update Label</button>
+                  <button onClick={()=>setEditingStudent(null)} className="w-full py-4 text-outline font-bold">Cancel</button>
                </div>
             </motion.div>
           </motion.div>
@@ -384,16 +394,16 @@ const GroupMenteesList = () => {
 
         {isDownloadModalOpen && (
           <motion.div initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setIsDownloadModalOpen(false)} className="fixed inset-0 z-50 bg-black/40 flex items-end justify-center">
-             <motion.div initial={{y:'100%'}} animate={{y:0}} exit={{y:'100%'}} onClick={e=>e.stopPropagation()} className="bg-white w-full max-w-md p-10 rounded-t-[48px]">
-                <h2 className="text-2xl font-black mb-8">Export Students</h2>
+             <motion.div initial={{y:'100%'}} animate={{y:0}} exit={{y:'100%'}} onClick={e=>e.stopPropagation()} className="bg-surface-container-lowest w-full max-w-md p-10 rounded-t-2xl border-t border-hairline">
+                <h2 className="text-2xl font-serif-header font-medium text-tertiary mb-8">Export Students</h2>
                 <div className="space-y-3">
                    {['Excel (.xls)', 'CSV (.csv)', 'Print PDF'].map(f => (
-                     <button key={f} className="w-full p-5 bg-gray-50 rounded-2xl font-bold flex items-center justify-between group hover:bg-blue-50 transition-colors">
-                        <span className="group-hover:text-blue-600">{f}</span>
-                        <svg className="w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 24 24"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M13,9V3.5L18.5,9H13Z" /></svg>
+                     <button key={f} className="w-full p-5 bg-surface-container-low border border-hairline rounded-2xl font-bold flex items-center justify-between group hover:bg-secondary-container transition-colors">
+                        <span className="text-on-surface group-hover:text-on-secondary-container">{f}</span>
+                        <span className="material-symbols-outlined text-outline">description</span>
                      </button>
                    ))}
-                   <button onClick={()=>setIsDownloadModalOpen(false)} className="w-full py-6 text-gray-400 font-bold">Close</button>
+                   <button onClick={()=>setIsDownloadModalOpen(false)} className="w-full py-6 text-outline font-bold">Close</button>
                 </div>
              </motion.div>
           </motion.div>

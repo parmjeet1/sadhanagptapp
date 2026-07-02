@@ -234,28 +234,31 @@ const Profile = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#fdfcf5] font-sans pb-32 relative overflow-x-hidden">
-      <div className="w-full max-w-md mx-auto">
+    <div className="min-h-screen bg-background text-on-background font-body-md pb-28 relative overflow-x-hidden">
+      {/* Top App Bar */}
+      <header className="sticky top-0 w-full z-40 flex justify-between items-center px-4 py-2 bg-surface/80 backdrop-blur-md border-b border-hairline">
+        <div className="flex items-center gap-2">
+          <span className="material-symbols-outlined text-primary">arrow_back</span>
+          <h1 className="font-headline-md text-headline-md text-tertiary">SadhanaGPT</h1>
+        </div>
+        <div className="flex gap-4">
+          <span className="material-symbols-outlined text-primary">notifications</span>
+        </div>
+      </header>
 
-        {/* Header */}
-        <header className="px-8 pt-12 pb-8 flex items-center justify-between">
-          <div>
-            <h1 className="text-[28px] font-black text-[#0f172a] tracking-tight leading-tight">My Profile</h1>
-            <p className="text-[14px] font-bold text-gray-500/60 mt-0.5">Account Details</p>
-          </div>
-        </header>
+      <main className="px-6 pt-8 space-y-10 max-w-2xl mx-auto">
 
         {isLoading ? (
           <div className="flex flex-col items-center justify-center pt-32 pb-32 gap-3">
-            <div className="w-8 h-8 border-4 border-[#f97316] border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-gray-500 font-medium">Loading profile...</p>
+            <div className="w-8 h-8 border-4 border-primary-container border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-outline font-medium">Loading profile...</p>
           </div>
         ) : (
           <>
-            {/* Profile Identity */}
-            <div className="flex flex-col items-center mb-10">
-              <div className="relative group">
-                <div className="w-40 h-40 rounded-full border-4 border-white shadow-xl overflow-hidden bg-white ring-8 ring-white/50">
+            {/* Hero Profile Section */}
+            <section className="flex flex-col items-center space-y-4">
+              <div className="relative">
+                <div className="w-32 h-32 rounded-full border-4 border-secondary-container golden-glow shadow-[0px_10px_30px_rgba(42,30,22,0.15)] overflow-hidden bg-surface-container-lowest">
                   <img
                     src={userInfo.profile_image || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&h=400&fit=crop"}
                     className="w-full h-full object-cover"
@@ -264,64 +267,54 @@ const Profile = () => {
                 </div>
                 {/* Avatar edit pencil removed as per request */}
               </div>
-              <h2 className="text-[24px] font-black text-[#0f172a] mt-5 tracking-tight">{userInfo.name}</h2>
+              <div className="text-center">
+                <h2 className="font-headline-lg text-headline-lg-mobile text-tertiary">{userInfo.name}</h2>
+                <p className="text-label-md font-label-md text-outline uppercase tracking-widest mt-1">Nitya-Sadhaka</p>
+              </div>
+            </section>
 
-              {/* <button 
-            onClick={() => navigate('/student/ai-chat')}
-            className="mt-4 px-6 py-2.5 bg-white border-2 border-[#1a73e8]/10 rounded-full flex items-center gap-2.5 text-[#1a73e8] font-black text-[14px] shadow-sm hover:bg-[#1a73e8]/5 hover:border-[#1a73e8]/20 active:scale-95 transition-all"
-          >
-            <div className="w-5 h-5 bg-[#1a73e8] rounded-md flex items-center justify-center text-white">
-              <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM7 9a1 1 0 100-2 1 1 0 000 2zm7-1a1 1 0 11-2 0 1 1 0 012 0zm-7.535 4h5.07a1 1 0 01.99 1.145C11.205 14.505 9.715 15.5 8 15.5s-3.205-.995-4.525-2.355A1 1 0 014.465 12z" clipRule="evenodd" /></svg>
-            </div>
-            Chat with AI
-          </button> */}
-            </div>
-
-            {/* Personal Info */}
-            <section className="px-8 mb-10">
-              <div className="flex items-center justify-between mb-4 px-2">
-                <h3 className="text-[13px] font-black text-gray-400 uppercase tracking-widest">Personal Info</h3>
+            {/* Personal Info Card */}
+            <div className="bg-surface-container-lowest border border-hairline rounded-2xl p-6 space-y-4 shadow-[0px_10px_30px_rgba(42,30,22,0.05)]">
+              <div className="flex items-center justify-between">
+                <span className="text-label-sm text-outline uppercase tracking-[0.2em]">Personal Info</span>
                 <button
                   onClick={() => setIsEditInfoOpen(true)}
-                  className="text-[13px] font-black text-[#f97316]"
+                  className="text-label-sm font-semibold text-primary uppercase tracking-widest"
                 >
                   Edit
                 </button>
               </div>
-              <div className="bg-white rounded-[40px] p-8 shadow-[0_15px_40px_rgba(0,0,0,0.02)] border border-gray-50 space-y-8">
-                <div className="flex items-center gap-5">
-                  <div className="w-12 h-12 rounded-2xl bg-[#fcf8ed] flex items-center justify-center text-[#94a3b8]">
-                    <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" /><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" /></svg>
+              <div className="space-y-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 rounded-full bg-secondary-fixed flex items-center justify-center text-primary">
+                    <span className="material-symbols-outlined">mail</span>
                   </div>
                   <div className="flex-1">
-                    <p className="text-[11px] font-black text-gray-300 uppercase tracking-widest mb-1">Email</p>
-                    <p className="text-[16px] font-bold text-[#1e293b]">{userInfo.email}</p>
+                    <p className="text-label-sm text-outline">Email Address</p>
+                    <p className="text-body-md text-on-surface">{userInfo.email}</p>
                   </div>
                 </div>
-
-                <div className="w-full h-px bg-gray-50"></div>
-
-                <div className="flex items-center gap-5">
-                  <div className="w-12 h-12 rounded-2xl bg-[#fcf8ed] flex items-center justify-center text-[#94a3b8]">
-                    <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" /></svg>
+                <div className="flex items-center gap-4 pt-2">
+                  <div className="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+                    <span className="material-symbols-outlined">call</span>
                   </div>
                   <div className="flex-1">
-                    <p className="text-[11px] font-black text-gray-300 uppercase tracking-widest mb-1">Phone</p>
-                    <p className="text-[16px] font-bold text-[#1e293b]">{userInfo.mobile}</p>
+                    <p className="text-label-sm text-outline">Phone Number</p>
+                    <p className="text-body-md text-on-surface">{userInfo.mobile}</p>
                   </div>
                 </div>
               </div>
-            </section>
+            </div>
 
-            {/* My Mentors */}
-            <section className="px-8 pb-10">
-              <div className="flex items-center justify-between mb-4 px-2">
-                <h3 className="text-[13px] font-black text-gray-400 uppercase tracking-widest">My Mentors</h3>
+            {/* My Mentors Card */}
+            <div className="bg-surface-container-lowest border border-hairline rounded-2xl p-6 space-y-6 shadow-[0px_10px_30px_rgba(42,30,22,0.05)]">
+              <div className="flex justify-between items-center">
+                <span className="text-label-sm text-outline uppercase tracking-[0.2em]">My Mentors</span>
                 <button
                   onClick={() => setIsAddMentorOpen(true)}
-                  className="w-8 h-8 rounded-full bg-[#fef3c7]/60 flex items-center justify-center text-[#f97316] font-black text-[20px] transition-all hover:bg-[#fef3c7]"
+                  className="w-8 h-8 rounded-full bg-primary-container text-white flex items-center justify-center shadow-md hover:opacity-90 transition-all active:scale-95"
                 >
-                  +
+                  <span className="material-symbols-outlined text-[20px]">add</span>
                 </button>
               </div>
               <div className="space-y-4">
@@ -331,146 +324,129 @@ const Profile = () => {
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: idx * 0.1 }}
-                    className="bg-white rounded-[40px] p-5 shadow-[0_10px_30px_rgba(0,0,0,0.02)] border border-gray-50 flex items-center justify-between active:scale-[0.98] transition-all cursor-pointer"
+                    className="flex items-center gap-4 group cursor-pointer"
                   >
-                    <div className="flex items-center gap-4">
-                      <img src={mentor.avatar || mentor.profile_image || `https://ui-avatars.com/api/?name=${mentor.name}&background=f97316&color=fff`} className="w-14 h-14 rounded-2xl object-cover shadow-sm bg-gray-100" alt="" />
-                      <div>
-                        <h4 className="text-[16px] font-black text-[#1e293b]">{mentor.name}</h4>
-                        <div className="flex items-center gap-1.5 text-gray-400 mt-1">
-                          <svg className="w-3.5 h-3.5 text-[#f97316]" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" /></svg>
-                          <span className="text-[12px] font-bold tracking-tight">{mentor.temple}</span>
-                        </div>
-                      </div>
+                    <div className="w-12 h-12 rounded-full overflow-hidden border border-hairline shrink-0">
+                      <img src={mentor.avatar || mentor.profile_image || `https://ui-avatars.com/api/?name=${mentor.name}&background=f58220&color=fff`} className="w-full h-full object-cover" alt="" />
                     </div>
-                    <svg className="w-5 h-5 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" /></svg>
+                    <div className={`flex-1 pb-2 ${idx < mentors.length - 1 ? 'border-b border-hairline/50' : ''}`}>
+                      <h4 className="text-body-md font-semibold text-on-surface">{mentor.name}</h4>
+                      <p className="text-label-sm text-outline">{mentor.temple}</p>
+                    </div>
+                    <span className="material-symbols-outlined text-outline group-hover:translate-x-1 transition-transform">chevron_right</span>
                   </motion.div>
                 ))}
               </div>
-            </section>
+            </div>
 
-            {/* Notification Preferences */}
-            {/* Notification Preferences */}
+            {/* Daily Reminders Card */}
             {isPushEnabled && (
-            <section className="px-8 mb-10">
-              <div className="bg-white rounded-[40px] p-6 shadow-[0_15px_40px_rgba(0,0,0,0.02)] border border-gray-50 flex flex-col gap-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h4 className="text-[16px] font-black text-[#1e293b]">Activity Reminders</h4>
-                    <p className="text-[13px] font-bold text-gray-400 mt-1">Get notified if you miss your Sadhana activities</p>
-                  </div>
-                  <button
-                    onClick={() => {
-                      const newEnabled = !userInfo.reminder_enabled;
-                      handleSavePreferences(newEnabled, userInfo.reminder_days || 3);
-                    }}
-                    className={`w-12 h-6 rounded-full flex items-center transition-colors px-1 ${userInfo.reminder_enabled ? 'bg-[#f97316]' : 'bg-gray-200'}`}
-                  >
-                    <div className={`w-4 h-4 rounded-full bg-white shadow-sm transition-transform ${userInfo.reminder_enabled ? 'translate-x-6' : 'translate-x-0'}`} />
-                  </button>
+            <div className="bg-surface-container-lowest border border-hairline rounded-2xl p-6 space-y-6 shadow-[0px_10px_30px_rgba(42,30,22,0.05)]">
+              <div className="flex justify-between items-center">
+                <div>
+                  <span className="text-label-sm text-outline uppercase tracking-[0.2em] block">Daily Reminders</span>
+                  <p className="text-label-sm text-outline mt-1 normal-case tracking-normal">Get notified if you miss your Sadhana activities</p>
                 </div>
-
-                <AnimatePresence>
-                  {userInfo.reminder_enabled && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="overflow-hidden"
-                    >
-                      <div className="h-px bg-gray-50 w-full mb-6"></div>
-                      <div className="flex items-center justify-between">
-                        <p className="text-[14px] font-bold text-[#1e293b]">Remind me after missing</p>
-                        <div className="flex items-center gap-2">
-                          <div className="flex items-center bg-[#f8fafc] rounded-xl border-2 border-transparent focus-within:border-[#f97316]/20 overflow-hidden">
-                            <button
-                              onClick={() => userInfo.reminder_days > 1 && handleSavePreferences(userInfo.reminder_enabled, userInfo.reminder_days - 1)}
-                              className="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-[#f97316] hover:bg-gray-100 transition-colors"
-                            >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M20 12H4" /></svg>
-                            </button>
-                            <input
-                              type="number"
-                              min="1"
-                              max="10"
-                              value={userInfo.reminder_days}
-                              onChange={(e) => {
-                                if (e.target.value === '') {
-                                  setUserInfo(prev => ({ ...prev, reminder_days: '' }));
-                                  return;
-                                }
-                                const val = parseInt(e.target.value);
-                                if (!isNaN(val) && val > 0 && val <= 10) handleSavePreferences(!!userInfo.reminder_enabled, val);
-                              }}
-                              onBlur={() => {
-                                if (userInfo.reminder_days === '' || userInfo.reminder_days < 1) {
-                                  handleSavePreferences(!!userInfo.reminder_enabled, 3);
-                                }
-                              }}
-                              className="w-12 text-center bg-transparent text-[#1e293b] font-black text-[14px] outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                            />
-                            <button
-                              onClick={() => userInfo.reminder_days < 10 && handleSavePreferences(!!userInfo.reminder_enabled, userInfo.reminder_days + 1)}
-                              className="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-[#f97316] hover:bg-gray-100 transition-colors"
-                            >
-                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M12 4v16m8-8H4" /></svg>
-                            </button>
-                          </div>
-                          <span className="text-[14px] font-bold text-gray-400">days</span>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <button
+                  onClick={() => {
+                    const newEnabled = !userInfo.reminder_enabled;
+                    handleSavePreferences(newEnabled, userInfo.reminder_days || 3);
+                  }}
+                  className={`relative w-11 h-6 rounded-full transition-colors shrink-0 ${userInfo.reminder_enabled ? 'bg-primary-container' : 'bg-surface-variant'}`}
+                >
+                  <div className={`absolute top-[2px] w-5 h-5 rounded-full bg-white border border-gray-300 shadow-sm transition-all ${userInfo.reminder_enabled ? 'left-[22px]' : 'left-[2px]'}`} />
+                </button>
               </div>
-            </section>
+
+              <AnimatePresence>
+                {userInfo.reminder_enabled && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="flex flex-col space-y-3">
+                      <p className="text-body-md text-on-surface-variant">Remind me to log my Sadhana for the past:</p>
+                      <div className="flex items-center gap-6">
+                        <button
+                          onClick={() => userInfo.reminder_days > 1 && handleSavePreferences(userInfo.reminder_enabled, userInfo.reminder_days - 1)}
+                          className="w-10 h-10 rounded-lg border border-hairline flex items-center justify-center text-primary active:bg-primary-fixed/30 transition-colors"
+                        >
+                          <span className="material-symbols-outlined">remove</span>
+                        </button>
+                        <div className="flex flex-col items-center min-w-[60px]">
+                          <input
+                            type="number"
+                            min="1"
+                            max="10"
+                            value={userInfo.reminder_days}
+                            onChange={(e) => {
+                              if (e.target.value === '') {
+                                setUserInfo(prev => ({ ...prev, reminder_days: '' }));
+                                return;
+                              }
+                              const val = parseInt(e.target.value);
+                              if (!isNaN(val) && val > 0 && val <= 10) handleSavePreferences(!!userInfo.reminder_enabled, val);
+                            }}
+                            onBlur={() => {
+                              if (userInfo.reminder_days === '' || userInfo.reminder_days < 1) {
+                                handleSavePreferences(!!userInfo.reminder_enabled, 3);
+                              }
+                            }}
+                            className="w-14 text-center bg-transparent text-headline-md font-headline-md text-primary outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                          />
+                          <span className="text-label-sm text-outline">Days</span>
+                        </div>
+                        <button
+                          onClick={() => userInfo.reminder_days < 10 && handleSavePreferences(!!userInfo.reminder_enabled, userInfo.reminder_days + 1)}
+                          className="w-10 h-10 rounded-lg border border-hairline flex items-center justify-center text-primary active:bg-primary-fixed/30 transition-colors"
+                        >
+                          <span className="material-symbols-outlined">add</span>
+                        </button>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
             )}
 
-            {/* App Feedback Section */}
-            <section className="px-8 mb-10">
-              <div className="flex items-center justify-between mb-4 px-2">
-                <h3 className="text-[13px] font-black text-gray-400 uppercase tracking-widest">App Feedback</h3>
-              </div>
-              <div className="bg-white rounded-[40px] p-6 shadow-[0_15px_40px_rgba(0,0,0,0.02)] border border-gray-50 flex flex-col items-center">
+            {/* Share Feedback Card */}
+            <div className="bg-surface-container-lowest border border-hairline rounded-2xl p-6 space-y-4 shadow-[0px_10px_30px_rgba(42,30,22,0.05)]">
+              <span className="text-label-sm text-outline uppercase tracking-[0.2em]">Share Feedback</span>
+              <div className="space-y-4">
                 <textarea
                   value={feedbackText}
                   onChange={(e) => setFeedbackText(e.target.value)}
-                  placeholder="Tell us how we can improve this app..."
-                  className="w-full bg-[#f8fafc] text-[#1e293b] font-medium text-[14px] rounded-3xl p-5 outline-none border-2 border-transparent focus:border-[#f97316]/20 transition-all resize-none h-28 shadow-inner"
+                  placeholder="How can we help your spiritual practice?"
+                  className="w-full bg-surface-container-low border border-hairline p-4 text-body-md text-on-surface placeholder:text-outline-variant rounded-xl focus:ring-0 transition-all resize-none h-24 outline-none"
                 />
                 <button
                   onClick={handlePostFeedback}
                   disabled={isSubmittingFeedback || !feedbackText.trim()}
-                  className="mt-4 w-full bg-[#f97316] hover:bg-[#ea580c] text-white font-black py-4 rounded-full flex items-center justify-center gap-2 active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100 shadow-md"
+                  className="w-full py-3 px-6 rounded-full saffron-gradient text-white font-label-md text-label-md shadow-md hover:opacity-95 active:scale-[0.98] transition-all disabled:opacity-50 disabled:active:scale-100"
                 >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>
-                  {isSubmittingFeedback ? 'Posting...' : 'Post Feedback'}
+                  {isSubmittingFeedback ? 'Submitting...' : 'Submit Feedback'}
                 </button>
               </div>
-            </section>
+            </div>
 
-
-
-
-            {/* Logout Section */}
-            <section className="px-8 pb-10">
-              <button
-                onClick={() => {
-                  localStorage.clear();
-                  navigate('/');
-                }}
-                className="w-full bg-red-50 hover:bg-red-100 text-red-600 font-black py-5 rounded-[32px] border-2 border-red-100/50 flex items-center justify-center gap-3 active:scale-[0.98] transition-all shadow-sm"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
-                Logout Account
-              </button>
-            </section>
+            {/* Logout Button */}
+            <button
+              onClick={() => {
+                localStorage.clear();
+                navigate('/');
+              }}
+              className="w-full py-4 rounded-xl bg-error-container/60 border border-tertiary/20 text-on-error-container font-label-md text-label-md flex items-center justify-center gap-2 hover:bg-error-container transition-colors"
+            >
+              <span className="material-symbols-outlined">logout</span>
+              LOG OUT
+            </button>
           </>
         )}
 
-      </div>
+      </main>
 
       <AddMentorModal
         isOpen={isAddMentorOpen}
@@ -495,20 +471,14 @@ const Profile = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             className={`fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-3 border ${toast.type === 'error'
-              ? 'bg-red-50 border-red-100 text-red-700'
-              : 'bg-green-50 border-green-100 text-green-700'
+              ? 'bg-error-container border-tertiary/20 text-on-error-container'
+              : 'bg-surface-container-lowest border-hairline text-primary'
               }`}
           >
-            {toast.type === 'error' ? (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            ) : (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-            )}
-            <span className="text-[14px] font-bold">{toast.message}</span>
+            <span className="material-symbols-outlined text-[20px]">
+              {toast.type === 'error' ? 'error' : 'check_circle'}
+            </span>
+            <span className="text-label-md font-label-md">{toast.message}</span>
           </motion.div>
         )}
       </AnimatePresence>

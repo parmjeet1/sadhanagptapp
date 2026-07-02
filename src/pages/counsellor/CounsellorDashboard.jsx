@@ -14,30 +14,34 @@ const dummyNotifications = [
 
 ];
 
-// Helper to map activity names/ids to icons
-const getActivityIcon = (name) => {
-  const iconProps = "w-5 h-5";
-  if (!name) return <svg className={iconProps} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>;
-
+// Helper to map activity names to a Material Symbol icon name (Stitch design)
+const getActivityIconName = (name) => {
+  if (!name) return 'self_improvement';
   const nameLower = name.toLowerCase();
-
-  if (nameLower.includes('chanting')) return <svg className={iconProps} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>;
-  if (nameLower.includes('reading')) return <svg className={iconProps} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>;
-  if (nameLower.includes('lecture') || nameLower.includes('hearing')) return <svg className={iconProps} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>;
-  if (nameLower.includes('sleep') || nameLower.includes('rest')) return <svg className={iconProps} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>;
-  if (nameLower.includes('wake')) return <svg className={iconProps} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>;
-
-  return <svg className={iconProps} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>;
+  if (nameLower.includes('chanting') || nameLower.includes('japa')) return 'vibration';
+  if (nameLower.includes('reading') || nameLower.includes('scripture')) return 'auto_stories';
+  if (nameLower.includes('lecture') || nameLower.includes('hearing')) return 'headphones';
+  if (nameLower.includes('wake')) return 'wb_sunny';
+  if (nameLower.includes('sleep') || nameLower.includes('rest')) return 'bedtime';
+  return 'self_improvement';
 };
 
-// Colors based on activity type or index
+// Helper to map activity names/ids to icons (Material Symbol span for the Stitch design)
+const getActivityIcon = (name) => (
+  <span className="material-symbols-outlined">{getActivityIconName(name)}</span>
+);
+
+// Icon chip styling cycles through the Stitch design palette.
+// ActivityCard renders the chip via inline backgroundColor/color, so map the
+// design-system tokens (bg-primary-fixed/tertiary-fixed/secondary-fixed/primary-fixed-dim/indigo-50)
+// to their hex equivalents while keeping ActivityCard's prop contract intact.
 const getColors = (index) => {
   const palettes = [
-    { bg: '#eff6ff', text: '#3b82f6', bar: '#1a73e8' }, // blue
-    { bg: '#faf5ff', text: '#9333ea', bar: '#a855f7' }, // purple
-    { bg: '#f0fdfa', text: '#0f766e', bar: '#20c997' }, // teal
-    { bg: '#fff7ed', text: '#ea580c', bar: '#f97316' }, // orange
-    { bg: '#fef2f2', text: '#ef4444', bar: '#f87171' }, // red
+    { bg: '#ffdcc6', text: '#964900', bar: '#f58220' }, // primary-fixed / primary
+    { bg: '#ffdad7', text: '#9b423f', bar: '#9b423f' }, // tertiary-fixed / tertiary
+    { bg: '#ffdead', text: '#7e5703', bar: '#7e5703' }, // secondary-fixed / secondary
+    { bg: '#ffb786', text: '#964900', bar: '#964900' }, // primary-fixed-dim / primary
+    { bg: '#eef2ff', text: '#4338ca', bar: '#4338ca' }, // indigo-50 / indigo-700
   ];
   return palettes[index % palettes.length];
 };
@@ -62,7 +66,7 @@ const CounsellorDashboard = () => {
         setIsPushEnabled(true); // hide if not supported
         return;
       }
-      
+
       try {
         const registration = await navigator.serviceWorker.getRegistration();
         const browserSubscription = registration ? await registration.pushManager.getSubscription() : null;
@@ -70,7 +74,7 @@ const CounsellorDashboard = () => {
         if (userDetails?.user_id) {
           getRequest('/check-push-status', { user_id: userDetails.user_id }, async (response) => {
             const backendHasSub = response.data?.isSubscribed;
-            
+
             if (browserSubscription && !backendHasSub) {
               // DB deleted it, force unsubscribe on browser
               await browserSubscription.unsubscribe();
@@ -430,88 +434,104 @@ const CounsellorDashboard = () => {
     }
   };
 
+  const greetingName = userDetails?.name || userDetails?.first_name || 'Devotee';
+
   return (
-    <div className="min-h-screen bg-gradient-to-tr from-[#f1f5f9] via-[#f8fafc] to-[#eef2f6] font-sans pb-28 relative overflow-x-hidden">
+    <div className="bg-background min-h-screen pb-28 relative overflow-x-hidden">
 
-      {/* Container holding the mobile width cleanly if opened on desktop */}
-      <div className="w-full max-w-md mx-auto">
+      {/* Atmosphere */}
+      <div className="golden-glow fixed inset-0 pointer-events-none z-0"></div>
 
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 pt-10 pb-6">
-          <h1 className="text-[28px] font-extrabold text-[#0f172a] tracking-tight">Activities</h1>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => navigate('/counsellor/personal-analytics')}
-              className="flex items-center justify-center w-12 h-12 bg-white text-[#1a73e8] rounded-full active:scale-95 transition-all shadow-sm border border-gray-50"
-              title="My Personal Analytics"
-            >
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M5 9.2h3V19H5zM10.6 5h2.8v14h-2.8zm5.6 8H19v6h-2.8z" /></svg>
-            </button>
-            <button
-              onClick={() => setShowNotifications(true)}
-              className="relative w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center text-[#0f172a] hover:bg-gray-50 active:scale-95 transition-all"
-            >
-              {/* Bell Icon */}
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
-              {/* Notification Badge */}
-              {dummyNotifications.filter(n => !n.read).length > 0 && (
-                <span className="absolute top-2 right-2 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white border-2 border-white">
-                  {dummyNotifications.filter(n => !n.read).length}
-                </span>
-              )}
-            </button>
+      {/* Top App Bar */}
+      <header className="app-fixed sticky top-0 w-full z-50 flex justify-between items-center px-gutter py-base bg-surface/80 backdrop-blur-md border-b border-hairline">
+        <h1 className="font-serif-header text-headline-md-mobile text-tertiary">My Sadhana</h1>
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => navigate('/counsellor/personal-analytics')}
+            className="transition-opacity duration-200 hover:opacity-80"
+            title="My Personal Analytics"
+          >
+            <span className="material-symbols-outlined text-primary text-2xl">insights</span>
+          </button>
+          <button
+            onClick={() => setShowNotifications(true)}
+            className="relative transition-opacity duration-200 hover:opacity-80"
+          >
+            <span className="material-symbols-outlined text-primary text-2xl">notifications</span>
+            {/* Notification dot badge */}
+            <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-secondary border-2 border-surface rounded-full"></span>
+          </button>
+        </div>
+      </header>
+
+      <main className="relative z-10 px-gutter pt-6">
+
+        {/* Hero Greeting */}
+        <section className="mb-8">
+          <h2 className="font-headline-lg-mobile text-headline-lg-mobile text-on-surface-variant italic">Hari Bol, {greetingName}</h2>
+          <p className="font-body-md text-body-md text-outline">May your focus today be as steady as a flame.</p>
+        </section>
+
+        {/* 30-Day Date Strip */}
+        <section className="mb-10 -mx-gutter px-gutter overflow-hidden">
+          <div
+            ref={dateContainerRef}
+            className="flex gap-3 overflow-x-auto hide-scrollbar scroll-smooth py-2"
+          >
+            {dates.map((item) => (
+              <button
+                key={item.id}
+                onClick={() => handleDateSelect(item.id)}
+                className={`flex-shrink-0 flex flex-col items-center justify-center select-none transition-all ${item.active
+                  ? 'w-14 h-20 rounded-full bg-gradient-to-b from-primary-container to-secondary-container shadow-[0px_10px_30px_rgba(150,73,0,0.15)] text-white scale-110 mx-1'
+                  : 'w-12 h-16 rounded-full bg-surface-container-lowest border border-hairline text-on-surface'
+                  }`}
+              >
+                {item.active ? (
+                  <>
+                    <span className="font-label-md text-label-md uppercase tracking-wider">Today</span>
+                    <span className="font-headline-md text-headline-md font-extrabold leading-none">{item.date}</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="font-label-sm text-label-sm">{item.day.charAt(0) + item.day.slice(1).toLowerCase()}</span>
+                    <span className="font-body-lg text-body-lg font-bold">{item.date}</span>
+                  </>
+                )}
+              </button>
+            ))}
           </div>
-        </div>
-
-        {/* Dynamic Date Selector (Native Smooth Swiping) */}
-        <div
-          ref={dateContainerRef}
-          className="flex gap-4 px-6 overflow-x-auto pb-4 hide-scrollbar scroll-smooth"
-        >
-          {dates.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => handleDateSelect(item.id)}
-              className={`flex-shrink-0 flex flex-col items-center justify-center w-[72px] h-[90px] rounded-[20px] transition-all shadow-sm select-none ${item.active
-                ? 'bg-[#1a73e8] text-white shadow-[#1a73e8]/30 shadow-md'
-                : 'bg-white text-[#94a3b8] hover:bg-gray-50'
-                }`}
-            >
-              <span className={`text-[24px] font-extrabold leading-none mb-1 ${item.active ? 'text-white' : 'text-[#0f172a]'}`}>{item.date}</span>
-              <span className={`text-[12px] font-bold uppercase tracking-wider ${item.active ? 'text-white/90' : 'text-[#94a3b8]'}`}>{item.month}</span>
-            </button>
-          ))}
-        </div>
+        </section>
 
         {/* Push Notification Enable Banner */}
         {!isPushEnabled && (
-          <div className="px-6 mt-2 mb-4">
-            <div className="bg-white border border-[#1a73e8]/20 shadow-sm rounded-[16px] p-4 flex items-center justify-between">
+          <section className="mb-8 -mt-4">
+            <div className="bg-surface-container-lowest border border-hairline shadow-[0px_10px_30px_rgba(42,30,22,0.05)] rounded-xl p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#eff6ff] flex items-center justify-center text-[#1a73e8]">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+                <div className="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center">
+                  <span className="material-symbols-outlined text-primary">notifications_active</span>
                 </div>
                 <div>
-                  <p className="text-[#0f172a] font-bold text-sm">Enable Reminders</p>
-                  <p className="text-gray-500 text-[11px]">Get  push notifications</p>
+                  <p className="font-headline-md text-body-md font-semibold text-on-surface leading-tight">Enable Reminders</p>
+                  <p className="font-body-md text-label-sm text-outline">Get push notifications</p>
                 </div>
               </div>
               <button
                 onClick={handleEnablePushNotifications}
-                className="px-4 py-2 bg-[#1a73e8] text-white text-xs font-bold rounded-full hover:bg-[#155fc3] transition-colors shadow-md shadow-[#1a73e8]/20"
+                className="px-4 py-2 rounded-full bg-gradient-to-br from-primary-container to-secondary-container text-white font-label-sm text-label-sm shadow-[0px_10px_30px_rgba(245,130,32,0.2)] active:scale-95 transition-transform"
               >
                 Allow
               </button>
             </div>
-          </div>
+          </section>
         )}
 
-        {/* Activities List */}
-        <div className="px-6 mt-4">
+        {/* Sadhana Activities */}
+        <section className="space-y-card-gap">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center pt-10 gap-3">
-              <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-              <p className="text-gray-500 font-medium">Loading activities...</p>
+              <div className="w-8 h-8 border-4 border-primary-container border-t-transparent rounded-full animate-spin"></div>
+              <p className="font-body-md text-body-md text-outline">Loading activities...</p>
             </div>
           ) : activities.length > 0 ? (
             activities.map((act) => {
@@ -533,13 +553,12 @@ const CounsellorDashboard = () => {
             })
           ) : (
             <div className="text-center pt-10">
-              <p className="text-gray-500 font-medium text-lg">No activities found</p>
-              <p className="text-gray-400 text-sm">Tap the + button to add one</p>
+              <p className="font-headline-md text-headline-md text-on-surface">No activities found</p>
+              <p className="font-body-md text-body-md text-outline">Tap the + button to add one</p>
             </div>
           )}
-        </div>
-
-      </div>
+        </section>
+      </main>
 
       <NotificationsPanel
         isOpen={showNotifications}
@@ -606,9 +625,9 @@ const CounsellorDashboard = () => {
       {/* Floating Action Button (FAB) */}
       <button
         onClick={() => setIsNewActivityOpen(true)}
-        className="fixed bottom-[100px] right-[calc(50%-180px)] lg:right-10 w-[64px] h-[64px] bg-[#1a73e8] hover:bg-[#155fc3] text-white rounded-full flex items-center justify-center shadow-xl shadow-[#1a73e8]/30 transition-transform active:scale-90 z-40 lg:ml-auto"
+        className="app-fixed fixed bottom-24 right-6 w-16 h-16 rounded-full bg-gradient-to-br from-primary-container to-secondary-container text-white shadow-2xl flex items-center justify-center z-40 transition-transform active:scale-90"
       >
-        <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
+        <span className="material-symbols-outlined text-4xl">add</span>
       </button>
 
       {/* Reusable Bottom Navigation */}
@@ -622,16 +641,14 @@ const CounsellorDashboard = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             className={`fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-3 border w-max max-w-[90%] ${toastState.type === 'error'
-              ? 'bg-red-50 border-red-100 text-red-700'
-              : 'bg-green-50 border-green-100 text-green-700'
+              ? 'bg-error-container border-error/20 text-on-error-container'
+              : 'bg-[#E8F5E9] border-[#2E7D32]/20 text-[#2E7D32]'
               }`}
           >
-            {toastState.type === 'error' ? (
-              <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-            ) : (
-              <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
-            )}
-            <span className="text-[14px] font-bold truncate">{toastState.message}</span>
+            <span className="material-symbols-outlined text-xl flex-shrink-0">
+              {toastState.type === 'error' ? 'error' : 'check_circle'}
+            </span>
+            <span className="font-label-md text-label-md truncate">{toastState.message}</span>
           </motion.div>
         )}
       </AnimatePresence>

@@ -29,27 +29,30 @@ const IrregularMentees = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] font-sans pb-[84px]">
-      <div className="max-w-md mx-auto">
+    <div className="min-h-screen bg-background text-on-surface font-body-md pb-[84px]">
+      <div className="max-w-xl mx-auto">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 pt-10 pb-6 sticky top-0 bg-[#f8fafc] z-20">
-          <button
-            onClick={() => navigate(-1)}
-            className="w-10 h-10 flex items-center justify-center rounded-full bg-white shadow-sm text-[#64748b]"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
-            </svg>
+        <header className="sticky top-0 w-full z-50 flex justify-between items-center px-gutter py-base bg-surface/80 backdrop-blur-md border-b border-hairline">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => navigate(-1)}
+              className="w-10 h-10 flex items-center justify-center hover:opacity-80 transition-opacity duration-200"
+            >
+              <span className="material-symbols-outlined text-primary">arrow_back</span>
+            </button>
+            <div className="flex flex-col">
+              <h1 className="font-headline-md text-headline-md text-tertiary">Needs Attention</h1>
+              <span className="font-label-sm text-label-sm text-outline">
+                {irregularMentees.length} {irregularMentees.length === 1 ? 'Mentee' : 'Mentees'} with irregular patterns
+              </span>
+            </div>
+          </div>
+          <button className="w-10 h-10 flex items-center justify-center hover:opacity-80 transition-opacity duration-200">
+            <span className="material-symbols-outlined text-primary">notifications</span>
           </button>
-          <h1 className="text-[20px] font-black text-[#0f172a]">Irregular Mentees</h1>
-          <div className="w-10" /> {/* Spacer */}
-        </div>
+        </header>
 
-        <div className="px-6">
-          <p className="text-gray-400 font-bold text-sm mb-6 uppercase tracking-widest">
-            Attention Required ({irregularMentees.length})
-          </p>
-
+        <main className="px-container-padding py-base relative z-10">
           <AnimatePresence mode="wait">
             {isLoading ? (
               <motion.div
@@ -57,17 +60,19 @@ const IrregularMentees = () => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="flex flex-col items-center justify-center py-20"
+                className="flex flex-col items-center justify-center min-h-[530px] text-center space-y-6"
               >
-                <div className="w-12 h-12 border-4 border-blue-100 border-t-blue-600 rounded-full animate-spin mb-4" />
-                <p className="text-gray-400 font-bold">Analyzing sadhana patterns...</p>
+                <div className="w-12 h-12 border-4 border-primary-container border-t-transparent rounded-full animate-spin" />
+                <p className="font-headline-md text-headline-md text-primary animate-pulse">
+                  Reflecting on sadhana patterns…
+                </p>
               </motion.div>
             ) : irregularMentees.length > 0 ? (
               <motion.div
                 key="list"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="space-y-4"
+                className="space-y-4 pt-4"
               >
                 {irregularMentees.map((mentee, index) => (
                   <motion.div
@@ -76,31 +81,31 @@ const IrregularMentees = () => {
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: index * 0.05 }}
                     onClick={() => navigate(`/counsellor/mentee/${mentee.user_id}`)}
-                    className="bg-white rounded-[24px] p-5 shadow-sm border border-gray-50 flex items-center gap-4 active:scale-[0.98] transition-all cursor-pointer group"
+                    className="bg-surface-container-lowest border border-hairline rounded-2xl p-4 shadow-[0px_10px_30px_rgba(42,30,22,0.05)] flex items-center gap-4 group active:scale-[0.98] transition-all cursor-pointer"
                   >
                     <div className="relative">
-                      <img
-                        src={`https://ui-avatars.com/api/?name=${encodeURIComponent(mentee.name)}&background=random`}
-                        className="w-14 h-14 rounded-2xl object-cover border border-gray-100"
-                        alt={mentee.name}
-                      />
-                      <div className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 border-2 border-white rounded-full animate-pulse" />
+                      <div className="w-14 h-14 rounded-xl overflow-hidden border border-hairline">
+                        <img
+                          src={`https://ui-avatars.com/api/?name=${encodeURIComponent(mentee.name)}&background=random`}
+                          className="w-full h-full object-cover"
+                          alt={mentee.name}
+                        />
+                      </div>
+                      <div className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-error rounded-full border-2 border-surface-container-lowest animate-pulse" />
                     </div>
 
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-bold text-[16px] text-[#0f172a] truncate group-hover:text-blue-600 transition-colors">{mentee.name}</h3>
-                      <div className="flex flex-wrap gap-1.5 mt-1">
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-red-50 text-red-600 text-[10px] font-black uppercase tracking-tight">
-                          {mentee.irregularity_reason || "Needs Attention"}
+                    <div className="flex-grow min-w-0">
+                      <h3 className="font-headline-md text-on-surface truncate">{mentee.name}</h3>
+                      <div className="flex mt-1">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-error-container text-on-error-container border border-error/20">
+                          {mentee.irregularity_reason || 'Needs Attention'}
                         </span>
                       </div>
                     </div>
 
-                    <div className="text-gray-300 group-hover:text-blue-600 transition-colors">
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" />
-                      </svg>
-                    </div>
+                    <span className="material-symbols-outlined text-outline group-hover:text-primary transition-colors">
+                      chevron_right
+                    </span>
                   </motion.div>
                 ))}
               </motion.div>
@@ -109,19 +114,30 @@ const IrregularMentees = () => {
                 key="empty"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="flex flex-col items-center justify-center py-20 text-center"
+                className="flex flex-col items-center justify-center min-h-[530px] text-center px-8"
               >
-                <div className="w-20 h-20 bg-green-50 rounded-[32px] flex items-center justify-center mb-6">
-                  <svg className="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
+                <div className="w-32 h-32 mb-8 relative flex items-center justify-center">
+                  <div className="absolute inset-0 bg-secondary-fixed/30 rounded-full scale-150 blur-3xl" />
+                  <div className="relative bg-surface-container-lowest p-6 rounded-full shadow-lg border border-hairline">
+                    <span
+                      className="material-symbols-outlined text-primary text-6xl"
+                      style={{ fontVariationSettings: "'FILL' 1" }}
+                    >
+                      spa
+                    </span>
+                    <div className="absolute -bottom-2 -right-2 bg-secondary text-on-secondary rounded-full w-10 h-10 flex items-center justify-center border-4 border-background shadow-md">
+                      <span className="material-symbols-outlined text-2xl">check_circle</span>
+                    </div>
+                  </div>
                 </div>
-                <h3 className="text-lg font-black text-[#0f172a] mb-2">Everything's Perfect!</h3>
-                <p className="text-gray-400 font-bold px-10">All your mentees are consistent with their sadhana targets. Keep up the good work!</p>
+                <h2 className="font-headline-lg text-headline-lg-mobile text-primary mb-3">Everything's in harmony</h2>
+                <p className="font-body-md text-on-surface-variant max-w-xs mx-auto">
+                  All your mentees are following their spiritual rhythm beautifully today.
+                </p>
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
+        </main>
       </div>
       <CounsellorBottomNavigation />
     </div>

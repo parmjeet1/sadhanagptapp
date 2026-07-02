@@ -40,11 +40,11 @@ const AddMentorModal = ({ isOpen, onClose, onAdd }) => {
   const handleSearchChange = (e) => {
     const value = e.target.value;
     setSearchQuery(value);
-    
+
     if (selectedCounselor) {
       setSelectedCounselor(null);
     }
-    
+
     fetchCounselors(value);
   };
 
@@ -55,13 +55,23 @@ const AddMentorModal = ({ isOpen, onClose, onAdd }) => {
   };
 
   const handleAdd = () => {
-    // If a specific counselor isn't clicked, we could allow the text as fallback, but typically we want the selected object 
+    // If a specific counselor isn't clicked, we could allow the text as fallback, but typically we want the selected object
     if (selectedCounselor) {
       onAdd(selectedCounselor);
     } else if (searchQuery.trim()) {
       // Fallback: pass raw string like before (for backwards compatibility if no API matches)
       onAdd(searchQuery);
     }
+  };
+
+  // Derive avatar initials for search result chips
+  const getInitials = (counselor) => {
+    const source = (counselor.name || counselor.email || '?').trim();
+    const parts = source.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return source.slice(0, 2).toUpperCase();
   };
 
   return (
@@ -74,7 +84,7 @@ const AddMentorModal = ({ isOpen, onClose, onAdd }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[100]"
+            className="fixed inset-0 bg-inverse-surface/40 backdrop-blur-sm z-[100]"
           />
 
           {/* Modal */}
@@ -85,55 +95,60 @@ const AddMentorModal = ({ isOpen, onClose, onAdd }) => {
             transition={{ type: "spring", damping: 25, stiffness: 200 }}
             className="fixed bottom-0 left-0 right-0 z-[101] flex justify-center"
           >
-            <div className="w-full max-w-md bg-white rounded-t-[40px] p-8 pb-12 shadow-2xl">
+            <div className="w-full max-w-md bg-surface-container-lowest border border-hairline rounded-t-2xl p-8 pb-12 shadow-[0px_10px_30px_rgba(42,30,22,0.05)]">
               {/* Drag Handle / Close Touch Area */}
-              <div 
+              <div
                 onClick={onClose}
                 className="w-full flex justify-center mb-8 cursor-pointer group"
               >
-                <div className="w-12 h-1.5 bg-gray-100 rounded-full group-hover:bg-gray-200 transition-colors" />
+                <div className="w-12 h-1.5 bg-hairline rounded-full group-hover:bg-primary-fixed-dim transition-colors" />
               </div>
 
-              <h2 className="text-[24px] font-black text-[#0f172a] mb-2 tracking-tight">Add Mentor</h2>
-              <p className="text-[14px] font-medium text-gray-400 mb-8 tracking-tight leading-relaxed">
+              <h2 className="font-serif-header text-[26px] font-semibold text-tertiary mb-2 tracking-tight">Add Mentor</h2>
+              <p className="text-[14px] font-medium text-outline mb-8 tracking-tight leading-relaxed">
                 Enter the name or email address of the mentor you'd like to connect with.
               </p>
 
               <div className="space-y-6">
                 <div className="space-y-2 relative">
-                  <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest ml-1">Search Mentor</label>
+                  <label className="text-label-sm uppercase tracking-widest text-outline ml-1">Search Mentor</label>
                   <div className="relative">
                     <input
                       type="text"
                       placeholder="Name or email address..."
                       value={searchQuery}
                       onChange={handleSearchChange}
-                      className="w-full bg-[#f8fafc] text-[#0f172a] font-bold text-[16px] rounded-2xl py-4 px-6 outline-none border-2 border-transparent focus:border-[#fef3c7] focus:bg-white transition-all placeholder:text-gray-300"
+                      className="w-full bg-surface-container-low text-tertiary font-semibold text-[16px] rounded-xl py-4 px-6 outline-none border border-hairline focus:ring-2 focus:ring-primary-container focus:border-primary-container transition-all placeholder:text-outline/60"
                     />
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300">
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 text-outline">
                       {isSearching ? (
-                        <div className="w-5 h-5 border-2 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+                        <div className="w-5 h-5 border-2 border-primary-container border-t-transparent rounded-full animate-spin"></div>
                       ) : (
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                        <span className="material-symbols-outlined text-[24px]">search</span>
                       )}
                     </div>
                   </div>
 
                   {/* Search Results Dropdown */}
                   {counselors.length > 0 && !selectedCounselor && (
-                    <div className="absolute z-50 w-full mt-2 bg-white border border-[#e2e8f0] rounded-2xl shadow-xl overflow-hidden max-h-[220px] overflow-y-auto">
+                    <div className="absolute z-50 w-full mt-2 bg-surface-container-lowest border border-hairline rounded-xl shadow-[0px_10px_30px_rgba(42,30,22,0.05)] overflow-hidden max-h-[220px] overflow-y-auto">
                       {counselors.map((counselor) => (
                         <div
                           key={counselor.user_id}
                           onClick={() => handleSelectCounselor(counselor)}
-                          className="px-5 py-4 hover:bg-gray-50 border-b border-[#f1f5f9] last:border-none cursor-pointer group transition-colors"
+                          className="flex items-center gap-3 px-5 py-4 hover:bg-surface-container-low border-b border-hairline last:border-none cursor-pointer group transition-colors"
                         >
-                          <p className="text-[15px] font-bold text-[#0f172a] group-hover:text-[#f97316]">
-                            {counselor.name}
-                          </p>
-                          <p className="text-[13px] text-[#64748b]">
-                            {counselor.email}
-                          </p>
+                          <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center text-[14px] font-semibold">
+                            {getInitials(counselor)}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[15px] font-semibold text-tertiary group-hover:text-primary-container truncate">
+                              {counselor.name}
+                            </p>
+                            <p className="text-[13px] text-outline truncate">
+                              {counselor.email}
+                            </p>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -141,19 +156,19 @@ const AddMentorModal = ({ isOpen, onClose, onAdd }) => {
 
                   {/* Selected Indicator */}
                   {selectedCounselor && (
-                    <div className="mt-3 flex items-center gap-2 px-4 py-3 bg-orange-50 text-orange-700 rounded-xl text-sm border border-orange-100 animate-in fade-in slide-in-from-top-1">
-                      <svg className="w-4 h-4 text-orange-500" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                      </svg>
-                      <span className="font-bold">Mentor Selected</span>
+                    <div className="mt-3 flex items-center gap-2 px-4 py-3 bg-surface-container-low border border-hairline rounded-xl text-sm animate-in fade-in slide-in-from-top-1">
+                      <span className="flex-shrink-0 w-6 h-6 rounded-full bg-[#7C9A6E] text-white flex items-center justify-center">
+                        <span className="material-symbols-outlined text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>check</span>
+                      </span>
+                      <span className="font-semibold text-tertiary">Mentor Selected</span>
                       <button
                         onClick={() => {
                           setSelectedCounselor(null);
                           setSearchQuery('');
                         }}
-                        className="ml-auto text-orange-600 hover:text-orange-800 font-bold px-2 py-1 rounded hover:bg-orange-100/50 transition-colors"
+                        className="ml-auto text-tertiary hover:text-primary-container font-semibold px-2 py-1 rounded hover:bg-surface-container transition-colors"
                       >
-                         Clear
+                        Clear
                       </button>
                     </div>
                   )}
@@ -162,14 +177,14 @@ const AddMentorModal = ({ isOpen, onClose, onAdd }) => {
                 <div className="flex gap-4 pt-4">
                   <button
                     onClick={onClose}
-                    className="flex-1 py-4 rounded-2xl bg-gray-50 text-[#94a3b8] font-black text-[15px] hover:bg-gray-100 transition-all uppercase tracking-widest"
+                    className="flex-1 py-4 rounded-full bg-surface-container-lowest border border-hairline text-tertiary font-semibold text-[15px] hover:bg-surface-container-low transition-all uppercase tracking-widest"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleAdd}
                     disabled={!searchQuery.trim()}
-                    className="flex-[2] py-4 rounded-2xl bg-[#f97316] text-white font-black text-[15px] shadow-lg shadow-orange-500/20 active:scale-95 transition-all disabled:opacity-50 disabled:grayscale uppercase tracking-widest"
+                    className="flex-[2] py-4 rounded-full saffron-gradient text-white font-semibold text-[15px] shadow-[0px_10px_30px_rgba(42,30,22,0.05)] active:scale-95 transition-all disabled:opacity-50 disabled:grayscale uppercase tracking-widest"
                   >
                     Add Mentor
                   </button>

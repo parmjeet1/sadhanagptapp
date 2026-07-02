@@ -6,7 +6,7 @@ const RoleSelection = () => {
 
   const handleRoleSelect = (role) => {
 
-    
+
     // Maintain user as json.{} for role and other details
     // const userDetailsStr = sessionStorage.getItem('user_details');
     // const userDetails = userDetailsStr ? JSON.parse(userDetailsStr) : {};
@@ -28,58 +28,75 @@ localStorage.setItem("user_details", JSON.stringify(updatedUser));
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-white px-6 font-sans">
-      
-      {/* Heading */}
-      <h1 className="text-[28px] font-bold text-[#0f172a] mb-10 tracking-tight">
-        Tell us your role
-      </h1>
+    <div className="relative min-h-screen bg-background text-on-surface mandala-fade overflow-x-hidden">
+      {/* Soft golden hour glow */}
+      <div className="fixed inset-0 z-0 pointer-events-none golden-glow"></div>
 
-      {/* Cards Container */}
-      <div className="w-full max-w-sm flex flex-col gap-5">
-        
-        {/* Student Card */}
-        <button 
-          onClick={() => handleRoleSelect('student')}
-          className="flex flex-col items-center justify-center py-7 px-8 bg-white border border-[#edf2f7] rounded-[16px] shadow-[0_2px_12px_-4px_rgba(0,0,0,0.06)] hover:border-[#4285F4] hover:shadow-md transition-all duration-200 outline-none group active:scale-[0.98]"
-        >
-          <div className="text-[#4285F4] mb-3">
-            {/* List/Document with Pen Icon */}
-            <svg 
-              className="w-8 h-8 group-hover:scale-110 transition-transform duration-200" 
-              viewBox="0 0 24 24" 
-              fill="currentColor"
-            >
-              <path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h8v2H4z" />
-              <path d="M19.41 12.59l2 2-6.59 6.59-2.83.83.83-2.83z" />
-            </svg>
-          </div>
-          <span className="text-[16px] font-semibold text-[#0f172a]">
-            I am a Student
-          </span>
+      {/* Header */}
+      <header className="sticky top-0 w-full z-50 flex justify-between items-center px-4 py-2 bg-background/80 backdrop-blur-md border-b border-hairline">
+        <button className="text-primary hover:opacity-80 transition-all active:scale-[0.98]">
+          <span className="material-symbols-outlined">arrow_back</span>
         </button>
-
-        {/* Counselor Card */}
-        <button 
-          onClick={() => handleRoleSelect('counsellor')}
-          className="flex flex-col items-center justify-center py-7 px-8 bg-white border border-[#edf2f7] rounded-[16px] shadow-[0_2px_12px_-4px_rgba(0,0,0,0.06)] hover:border-[#4285F4] hover:shadow-md transition-all duration-200 outline-none group active:scale-[0.98]"
-        >
-          <div className="text-[#4285F4] mb-3">
-            {/* Counselor/Group Icon */}
-            <svg 
-              className="w-8 h-8 group-hover:scale-110 transition-transform duration-200" 
-              fill="currentColor" 
-              viewBox="0 0 24 24" 
-            >
-              <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-            </svg>
-          </div>
-          <span className="text-[16px] font-semibold text-[#0f172a]">
-            I am a Counselor
-          </span>
+        <span className="font-headline-md text-headline-md text-tertiary">SadhanaGPT</span>
+        <button className="text-primary hover:opacity-80 transition-all active:scale-[0.98]">
+          <span className="material-symbols-outlined">notifications</span>
         </button>
+      </header>
 
-      </div>
+      {/* Main */}
+      <main className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-64px)] px-6 py-10">
+        {/* Hero */}
+        <div className="text-center mb-10">
+          <h1 className="font-display text-headline-lg-mobile text-tertiary mb-2">Tell us your path</h1>
+          <p className="font-body-md text-body-md text-on-surface-variant max-w-[280px] mx-auto opacity-80">
+            Choose how you wish to engage with your spiritual discipline today.
+          </p>
+        </div>
+
+        {/* Role Cards */}
+        <div className="w-full max-w-sm flex flex-col gap-6">
+          {/* Student Card */}
+          <button
+            onClick={() => handleRoleSelect('student')}
+            className="group relative w-full overflow-hidden rounded-2xl p-8 flex flex-col items-center text-center bg-surface-container-lowest border border-hairline shadow-[0px_10px_30px_rgba(42,30,22,0.05)] transition-all duration-300 active:scale-[0.98]"
+          >
+            <div className="mb-6 p-4 rounded-full bg-surface-container-low transition-all duration-500 group-active:scale-110">
+              <span
+                className="material-symbols-outlined text-[48px] text-primary"
+                style={{ fontVariationSettings: "'FILL' 1" }}
+              >
+                potted_plant
+              </span>
+            </div>
+            <h2 className="font-headline-md text-headline-md text-on-surface mb-2">I am a Student</h2>
+            <p className="font-label-md text-label-md text-outline">Track my daily sadhana</p>
+          </button>
+
+          {/* Counsellor Card */}
+          <button
+            onClick={() => handleRoleSelect('counsellor')}
+            className="group relative w-full overflow-hidden rounded-2xl p-8 flex flex-col items-center text-center bg-surface-container-lowest border border-hairline shadow-[0px_10px_30px_rgba(42,30,22,0.05)] transition-all duration-300 active:scale-[0.98]"
+          >
+            <div className="mb-6 p-4 rounded-full bg-surface-container-low transition-all duration-500 group-active:scale-110">
+              <span
+                className="material-symbols-outlined text-[48px] text-primary"
+                style={{ fontVariationSettings: "'FILL' 1" }}
+              >
+                temple_hindu
+              </span>
+            </div>
+            <h2 className="font-headline-md text-headline-md text-on-surface mb-2">I am a Counsellor</h2>
+            <p className="font-label-md text-label-md text-outline">Mentor and guide devotees</p>
+          </button>
+        </div>
+
+        {/* Footer caption */}
+        <div className="mt-12">
+          <p className="font-label-md text-label-md text-outline uppercase tracking-widest opacity-60">
+            Deepen your devotion
+          </p>
+        </div>
+      </main>
     </div>
   );
 };

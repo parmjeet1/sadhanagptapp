@@ -45,10 +45,10 @@ const MarkdownMessage = ({ text }) => {
         const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
         return parts.map((part, i) => {
             if (part.startsWith('**') && part.endsWith('**')) {
-                return <strong key={i} className="font-black text-[#1a73e8]">{part.slice(2, -2)}</strong>;
+                return <strong key={i} className="font-bold text-tertiary">{part.slice(2, -2)}</strong>;
             }
             if (part.startsWith('*') && part.endsWith('*')) {
-                return <em key={i} className="italic text-gray-600">{part.slice(1, -1)}</em>;
+                return <em key={i} className="italic text-on-surface-variant">{part.slice(1, -1)}</em>;
             }
             return part;
         });
@@ -56,16 +56,15 @@ const MarkdownMessage = ({ text }) => {
 
     const renderLine = (line, idx) => {
         const cleanLine = line.trim();
-        if (!cleanLine) return <div key={idx} className="h-3" />;
+        if (!cleanLine) return <div key={idx} className="h-2" />;
 
         // Primary Headers (##)
         if (line.startsWith('## ')) {
             const title = line.replace('## ', '');
-            const isRoutine = title.toLowerCase().includes('routine');
             return (
-                <div key={idx} className={`mt-8 mb-4 flex items-center gap-3 ${isRoutine ? 'text-[#8b5cf6]' : 'text-[#1a73e8]'}`}>
-                    <div className={`w-1.5 h-6 rounded-full ${isRoutine ? 'bg-[#8b5cf6]' : 'bg-[#1a73e8]'}`} />
-                    <h2 className="text-[17px] font-black uppercase tracking-tight">{title}</h2>
+                <div key={idx} className="mt-6 mb-3 flex items-center gap-3 text-primary">
+                    <div className="w-1.5 h-6 rounded-full bg-primary-container" />
+                    <h2 className="font-headline-md text-headline-md leading-tight">{title}</h2>
                 </div>
             );
         }
@@ -75,16 +74,17 @@ const MarkdownMessage = ({ text }) => {
             const title = cleanLine.replace(/\*\*|:/g, '');
             const isStrength = title.toLowerCase().includes('strength');
             const isConflict = title.toLowerCase().includes('conflict') || title.toLowerCase().includes('improvement');
-            
+
             return (
-                <div key={idx} className={`mt-5 mb-2 flex items-center gap-2 px-3 py-1.5 rounded-xl w-fit ${
-                    isStrength ? 'bg-green-50 text-green-700' : 
-                    isConflict ? 'bg-amber-50 text-amber-700' : 'bg-gray-100 text-gray-700'
+                <div key={idx} className={`mt-5 mb-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border w-fit font-label-sm text-label-sm ${
+                    isStrength ? 'bg-surface-container text-on-surface-variant border-outline-variant' :
+                    isConflict ? 'bg-secondary-container text-on-secondary-fixed-variant border-secondary-fixed-dim' :
+                    'bg-surface-container text-on-surface-variant border-outline-variant'
                 }`}>
-                    <span className="text-[14px]">
-                       {isStrength ? '✨' : isConflict ? '🎯' : '📝'}
+                    <span className="material-symbols-outlined fill text-[14px]">
+                       {isStrength ? 'check_circle' : isConflict ? 'flare' : 'label'}
                     </span>
-                    <span className="text-[12px] font-black uppercase tracking-widest">{title}</span>
+                    <span>{title}</span>
                 </div>
             );
         }
@@ -93,9 +93,9 @@ const MarkdownMessage = ({ text }) => {
         if (line.match(/^[\*\-]\s+/)) {
             const content = line.replace(/^[\*\-]\s+/, '');
             return (
-                <div key={idx} className="flex items-start gap-3 my-2.5 pl-1">
-                    <div className="w-1.5 h-1.5 rounded-full bg-gray-200 mt-[8px] shrink-0" />
-                    <p className="text-[14.5px] leading-[1.6] text-[#334155] font-bold">
+                <div key={idx} className="flex items-start gap-3 my-2 pl-1">
+                    <div className="w-1.5 h-1.5 rounded-full bg-outline-variant mt-[10px] shrink-0" />
+                    <p className="font-body-md text-body-md text-on-surface-variant">
                         {renderInline(content)}
                     </p>
                 </div>
@@ -107,11 +107,11 @@ const MarkdownMessage = ({ text }) => {
             const num = line.match(/^(\d+)\./)[1];
             const content = line.replace(/^\d+\.\s+/, '');
             return (
-                <div key={idx} className="bg-white border border-gray-100 rounded-[20px] p-4 my-3 shadow-sm flex items-start gap-3">
-                    <span className="w-6 h-6 rounded-lg bg-[#1a73e8] text-white text-[11px] font-black flex items-center justify-center shrink-0">
+                <div key={idx} className="bg-surface-container-lowest border border-hairline rounded-2xl p-4 my-3 shadow-[0px_4px_15px_rgba(42,30,22,0.04)] flex items-start gap-3">
+                    <span className="w-7 h-7 rounded-full saffron-gradient text-white text-[12px] font-bold flex items-center justify-center shrink-0">
                         {num}
                     </span>
-                    <p className="text-[14px] leading-relaxed text-[#334155] font-bold">
+                    <p className="font-body-md text-body-md text-on-surface-variant pt-0.5">
                         {renderInline(content)}
                     </p>
                 </div>
@@ -119,7 +119,7 @@ const MarkdownMessage = ({ text }) => {
         }
 
         return (
-            <p key={idx} className="text-[14.5px] leading-[1.7] text-[#475569] my-1.5 font-bold">
+            <p key={idx} className="font-body-md text-body-md text-on-surface-variant my-1.5">
                 {renderInline(line)}
             </p>
         );
@@ -265,30 +265,34 @@ const AIChat = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#f8fafc] font-sans pb-40">
+        <div className="min-h-screen bg-background font-body-md pb-40 relative">
+            {/* Atmospheric Glow */}
+            <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[300px] h-[300px] bg-primary-container/10 blur-[100px] pointer-events-none -z-10"></div>
+            <div className="fixed bottom-0 right-0 w-[400px] h-[400px] bg-secondary-container/5 blur-[120px] pointer-events-none -z-10"></div>
+
             <div className="w-full max-w-md mx-auto relative min-h-screen flex flex-col">
 
                 {/* Header */}
-                <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-xl border-b border-gray-100 flex items-center justify-between px-6 py-5 max-w-md mx-auto shadow-sm">
+                <header className="fixed top-0 left-0 right-0 z-50 bg-surface/80 backdrop-blur-md border-b border-hairline flex items-center justify-between px-gutter py-base max-w-md mx-auto">
                     <div className="flex items-center gap-4">
-                        <button onClick={() => navigate(-1)} className="w-10 h-10 rounded-full flex items-center justify-center text-[#0f172a] hover:bg-gray-50 active:scale-90 transition-all border border-gray-100">
-                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" /></svg>
+                        <button onClick={() => navigate(-1)} className="text-primary transition-opacity duration-200 hover:opacity-80 active:scale-90">
+                            <span className="material-symbols-outlined">arrow_back</span>
                         </button>
-                        <div>
-                            <h1 className="text-[17px] font-black text-[#0f172a] leading-none tracking-tight">{userDetails?.name || ""}</h1>
-                            <div className="flex items-center gap-1.5 mt-1.5">
-                                <div className="w-2 h-2 rounded-full bg-[#1a73e8] animate-pulse"></div>
-                                <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest">Cognitive Analysis</p>
+                        <div className="flex flex-col">
+                            <h1 className="font-headline-md text-headline-md text-primary leading-tight">{userDetails?.name || ""}</h1>
+                            <div className="flex items-center gap-1.5">
+                                <div className="w-2 h-2 rounded-full bg-primary-container animate-pulse"></div>
+                                <span className="font-label-sm text-label-sm text-on-surface-variant">Reflecting…</span>
                             </div>
                         </div>
                     </div>
-                    <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center text-[#1a73e8]">
-                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 12a2 2 0 100-4 2 2 0 000 4z" /><path fillRule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clipRule="evenodd" /></svg>
-                    </div>
+                    <button className="text-primary transition-opacity duration-200 hover:opacity-80">
+                        <span className="material-symbols-outlined">settings</span>
+                    </button>
                 </header>
 
                 {/* Chat Area */}
-                <div className="flex-1 pt-28 px-4 space-y-5 overflow-y-auto pb-10">
+                <div className="flex-1 pt-28 px-container-padding space-y-8 overflow-y-auto pb-10 hide-scrollbar">
                     <AnimatePresence>
                         {messages.map((msg, idx) => (
                             <motion.div
@@ -298,23 +302,23 @@ const AIChat = () => {
                                 className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} items-start gap-3`}
                             >
                                 {msg.role === 'ai' && (
-                                    <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-[#1a73e8] to-[#6366f1] flex items-center justify-center text-white shrink-0 shadow-lg shadow-blue-500/20 mt-1">
-                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                                    <div className="w-10 h-10 rounded-full saffron-gradient flex items-center justify-center text-white shrink-0 shadow-lg shadow-primary-container/20 mt-1">
+                                        <span className="material-symbols-outlined fill text-[20px]">self_improvement</span>
                                     </div>
                                 )}
 
-                                <div className={`max-w-[85%] rounded-[24px] shadow-sm ${
+                                <div className={`max-w-[85%] shadow-[0px_10px_30px_rgba(42,30,22,0.05)] ${
                                     msg.role === 'user'
-                                        ? 'bg-[#1a73e8] rounded-tr-none px-5 py-4'
-                                        : 'bg-white border border-gray-100 rounded-tl-none px-5 py-4'
+                                        ? 'bg-primary-container text-white rounded-2xl rounded-tr-none px-5 py-4'
+                                        : 'bg-surface-container-lowest border border-hairline rounded-2xl rounded-tl-none px-5 py-4'
                                 }`}>
                                     {msg.role === 'user' ? (
-                                        <p className="text-[15px] leading-relaxed font-semibold text-white">{msg.text}</p>
+                                        <p className="font-body-md text-body-md leading-relaxed text-white">{msg.text}</p>
                                     ) : (
                                         <MarkdownMessage text={msg.text} />
                                     )}
-                                    <span className={`text-[10px] font-black uppercase tracking-widest mt-3 block ${
-                                        msg.role === 'user' ? 'text-white/50' : 'text-gray-300'
+                                    <span className={`font-label-sm text-[10px] uppercase tracking-widest mt-3 block ${
+                                        msg.role === 'user' ? 'text-white/60' : 'text-outline-variant'
                                     }`}>
                                         {msg.time}
                                     </span>
@@ -324,20 +328,19 @@ const AIChat = () => {
 
                         {isTyping && (
                             <motion.div
-                              key="typing-indicator" 
-                            initial={{ opacity: 0 }} 
-                            animate={{ opacity: 1 }}
-                             exit={{ opacity: 0, scale: 0.9 }}
-                             className="flex items-center gap-3">
-    <div className="w-9 h-9 rounded-2xl bg-gray-50 flex items-center justify-center shrink-0">
-     <div className="w-4 h-4 border-2 border-gray-200 border-t-blue-500 rounded-full animate-spin"></div>
-     </div>
-     <div className="bg-white border border-gray-100 px-5 py-4 rounded-[24px] rounded-tl-none">
-     <div className="flex gap-1.5">
-      <div className="w-1.5 h-1.5 bg-blue-400 rounded-full animate-bounce"></div>
-    <div className="w-1.5 h-1.5 bg-blue-400 rounded-full animate-bounce delay-100"></div>
-                                        <div className="w-1.5 h-1.5 bg-blue-400 rounded-full animate-bounce delay-200"></div>
-                                    </div>
+                                key="typing-indicator"
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                exit={{ opacity: 0, scale: 0.9 }}
+                                className="flex items-start gap-3"
+                            >
+                                <div className="w-10 h-10 rounded-full saffron-gradient flex items-center justify-center text-white shrink-0 shadow-lg shadow-primary-container/20 mt-1">
+                                    <span className="material-symbols-outlined fill text-[20px]">self_improvement</span>
+                                </div>
+                                <div className="flex gap-1.5 items-center bg-surface-container-lowest border border-hairline px-4 py-3 rounded-full shadow-[0px_4px_15px_rgba(42,30,22,0.04)]">
+                                    <div className="w-1.5 h-1.5 bg-primary-container rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+                                    <div className="w-1.5 h-1.5 bg-primary-container rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+                                    <div className="w-1.5 h-1.5 bg-primary-container rounded-full animate-bounce"></div>
                                 </div>
                             </motion.div>
                         )}
@@ -347,12 +350,12 @@ const AIChat = () => {
 
                 {/* Suggestion Chips */}
                 {!isTyping && (
-                    <div className="px-4 mb-3 flex gap-2 overflow-x-auto no-scrollbar">
+                    <div className="px-container-padding mb-3 flex gap-2 overflow-x-auto hide-scrollbar">
                         {['Perform Weekly Analysis', 'Best routine?', 'How to improve?'].map(chip => (
                             <button
                                 key={chip}
                                 onClick={() => handleSendMessage(null, chip)}
-                                className="px-4 py-2 bg-white border border-gray-100 rounded-full text-[12px] font-black text-gray-500 whitespace-nowrap shadow-sm hover:border-blue-200 hover:text-[#1a73e8] transition-all"
+                                className="px-4 py-2 bg-surface-container-lowest border border-hairline rounded-full font-label-sm text-label-sm text-tertiary whitespace-nowrap shadow-[0px_4px_15px_rgba(42,30,22,0.04)] hover:border-primary-container hover:text-primary transition-all"
                             >
                                 {chip}
                             </button>
@@ -361,23 +364,26 @@ const AIChat = () => {
                 )}
 
                 {/* Input Bar */}
-                <div className="bg-white/80 backdrop-blur-md border-t border-gray-100 px-4 py-4 pb-28">
+                <div className="bg-surface/90 backdrop-blur-md border-t border-hairline px-container-padding py-4 pb-28">
                     <form onSubmit={handleSendMessage} className="relative max-w-md mx-auto">
                         <input
                             type="text"
-                            placeholder="Deep dive into your progress..."
+                            placeholder="Share your spiritual journey..."
                             value={input}
                             onChange={(e) => setInput(e.target.value)}
-                            className="w-full bg-[#f8fafc] border-2 border-transparent focus:bg-white focus:border-blue-100 rounded-full py-4 pl-6 pr-14 text-[15px] font-bold text-[#0f172a] transition-all placeholder:text-gray-300 outline-none shadow-inner"
+                            className="w-full bg-surface-container-lowest border border-hairline focus:ring-1 focus:ring-primary-container rounded-full py-4 pl-6 pr-16 font-body-md text-body-md text-on-surface transition-all placeholder:text-outline-variant outline-none shadow-inner"
                         />
                         <button
                             type="submit"
                             disabled={!input.trim() || isTyping}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 bg-[#1a73e8] text-white rounded-full flex items-center justify-center shadow-lg shadow-blue-500/30 active:scale-90 transition-all disabled:opacity-30"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 w-12 h-12 saffron-gradient text-white rounded-full flex items-center justify-center shadow-lg shadow-primary-container/30 active:scale-90 transition-all disabled:opacity-30"
                         >
-                            <svg className="w-5 h-5 rotate-45 -mt-0.5 -ml-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M12 19l9-7-9-7V11H3v2h9v4z" /></svg>
+                            <span className="material-symbols-outlined fill text-[20px]">send</span>
                         </button>
                     </form>
+                    <div className="flex justify-center pt-3">
+                        <p className="font-label-sm text-label-sm text-outline-variant italic">Guided by the eternal wisdom of the Vedas.</p>
+                    </div>
                 </div>
 
             </div>

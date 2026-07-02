@@ -260,7 +260,7 @@ const ActivityCard = ({ activity, onProgressUpdate, onEdit, selectedDate }) => {
   if (isTimeType) displayPercentage = (currentVal / 1440) * 100;
 
   return (
-    <div className="relative w-full max-w-md mx-auto mb-4 rounded-2xl overflow-hidden shadow-[0_2px_15px_-3px_rgba(0,0,0,0.05)] border border-gray-100 bg-white group">
+    <div className="relative w-full mb-card-gap rounded-xl overflow-hidden border border-hairline shadow-[0px_10px_30px_rgba(42,30,22,0.05)] bg-surface-container-lowest group transition-all active:scale-[0.98]">
       <motion.div
         className="absolute inset-0 flex items-center justify-between px-6 z-0"
         style={{ background }}
@@ -280,21 +280,24 @@ const ActivityCard = ({ activity, onProgressUpdate, onEdit, selectedDate }) => {
         onDragEnd={handleCardDragEnd}
         animate={cardControls}
         style={{ x: isBoolean ? cardX : 0 }}
-        className="relative z-10 w-full h-full bg-white rounded-2xl p-5 select-none"
+        className="relative z-10 w-full h-full bg-surface-container-lowest rounded-xl p-5 select-none"
       >
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-full flex items-center justify-center`} style={{ backgroundColor: activity?.iconBgColor || '#f1f5f9', color: activity?.iconColor || '#64748b' }}>
+            <div
+              className={`w-12 h-12 rounded-full flex items-center justify-center ${activity?.iconChipClass ? `${activity.iconChipClass} ${activity?.iconSymbolClass || 'text-primary'}` : ''}`}
+              style={activity?.iconChipClass ? undefined : { backgroundColor: activity?.iconBgColor || '#ffdcc6', color: activity?.iconColor || '#964900' }}
+            >
               {activity?.iconSvg}
             </div>
             <div className="flex-1">
-              <h3 className="text-[17px] font-bold text-[#0f172a] leading-tight mb-0.5">{activity?.title || 'Activity'}</h3>
-              <div className="flex items-center gap-2">
-                <p className="text-[12px] font-bold text-[#94a3b8] uppercase tracking-wider">{activity?.type || 'Other'}</p>
+              <h3 className="font-headline-md text-headline-md text-on-surface leading-tight">{activity?.title || 'Activity'}</h3>
+              <div className="flex items-center gap-2 mt-0.5">
+                <p className="font-label-sm text-label-sm text-outline uppercase tracking-wider">{activity?.type || 'Other'}</p>
                 {String(activity?.visibility) === '1' ? (
-                  <span className="bg-[#fffbeb] text-[#f59e0b] border border-[#f59e0b]/20 text-[9px] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wider flex items-center gap-1"><svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg></span>
+                  <span className="material-symbols-outlined text-outline text-base" title="Private">visibility_off</span>
                 ) : (
-                  <span className="bg-[#eff6ff] text-[#1a73e8] border border-[#1a73e8]/20 text-[9px] font-bold px-1.5 py-0.5 rounded-md uppercase tracking-wider flex items-center gap-1"><svg className="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></span>
+                  <span className="material-symbols-outlined text-outline text-base" title="Shared">public</span>
                 )}
               </div>
             </div>
@@ -302,12 +305,12 @@ const ActivityCard = ({ activity, onProgressUpdate, onEdit, selectedDate }) => {
 
           <div className="relative flex items-center h-[26px]">
             {isSubmitting ? (
-              <div className="w-[18px] h-[18px] border-[2px] border-[#3b82f6] border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-[18px] h-[18px] border-[2px] border-primary-container border-t-transparent rounded-full animate-spin"></div>
             ) : toastMessage ? (
               <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className={`text-[10px] font-bold px-2 py-1 rounded-full whitespace-nowrap ${toastMessage.type === 'success' ? 'bg-[#dcfce7] text-[#166534]' : 'bg-[#fee2e2] text-[#991b1b]'}`}
+                className={`text-[10px] font-bold px-2 py-1 rounded-full whitespace-nowrap ${toastMessage.type === 'success' ? 'bg-[#E8F5E9] text-[#2E7D32]' : 'bg-error-container text-on-error-container'}`}
               >
                 {toastMessage.text}
               </motion.div>
@@ -317,20 +320,18 @@ const ActivityCard = ({ activity, onProgressUpdate, onEdit, selectedDate }) => {
                   e.stopPropagation();
                   if (onEdit) onEdit(activity);
                 }}
-                className="text-[#cbd5e1] hover:text-[#94a3b8] outline-none relative z-20 transition-colors flex items-center justify-center p-1"
+                className="text-outline-variant hover:text-outline outline-none relative z-20 transition-colors flex items-center justify-center p-1"
               >
-                <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                </svg>
+                <span className="material-symbols-outlined text-xl">edit</span>
               </button>
             )}
           </div>
         </div>
 
         {isTimeType ? (
-          <div className="w-full mb-3 mt-1 rounded-xl overflow-hidden shadow-sm border border-[#1a73e8]/20 bg-[#f8fafc] ring-2 ring-transparent focus-within:ring-[#1a73e8] transition-all">
-            <input 
-              type="time" 
+          <div className="w-full mb-3 mt-1 rounded-xl overflow-hidden border border-hairline bg-surface-container-low ring-2 ring-transparent focus-within:ring-primary-container transition-all">
+            <input
+              type="time"
               value={minutesTo24HourTime(currentVal)}
               onChange={(e) => {
                 const val = e.target.value;
@@ -342,16 +343,16 @@ const ActivityCard = ({ activity, onProgressUpdate, onEdit, selectedDate }) => {
                 setIsCompleted(true);
                 submitDailyReport(totalMins);
               }}
-              className="w-full bg-transparent text-[22px] font-black tracking-widest text-center text-[#1a73e8] px-4 py-3 outline-none"
+              className="w-full bg-transparent text-[22px] font-black tracking-widest text-center text-primary px-4 py-3 outline-none"
             />
           </div>
         ) : isBoolean ? (
-          <div className="bg-[#f1f5f9] p-1 rounded-[20px] flex items-center mb-4 mt-1 relative overflow-hidden h-[54px]">
+          <div className="bg-surface-variant p-1 rounded-[20px] flex items-center mb-4 mt-1 relative overflow-hidden h-[54px]">
             <motion.div
               initial={false}
-              animate={{ 
+              animate={{
                 x: currentVal === 1 ? '0%' : '100%',
-                backgroundColor: currentVal === 1 ? '#dcfce7' : '#fee2e2'
+                backgroundColor: currentVal === 1 ? '#E8F5E9' : '#ffdad6'
               }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
               className="absolute top-1 left-1 bottom-1 w-[calc(50%-4px)] rounded-[16px] shadow-sm z-0"
@@ -363,9 +364,9 @@ const ActivityCard = ({ activity, onProgressUpdate, onEdit, selectedDate }) => {
                 setIsCompleted(true);
                 submitDailyReport(1);
               }}
-              className={`flex-1 h-full relative z-10 font-black text-[13px] tracking-widest transition-colors flex items-center justify-center gap-2 ${currentVal === 1 ? 'text-[#166534]' : 'text-[#94a3b8]'}`}
+              className={`flex-1 h-full relative z-10 font-black text-[13px] tracking-widest transition-colors flex items-center justify-center gap-2 ${currentVal === 1 ? 'text-[#2E7D32]' : 'text-outline'}`}
             >
-              {currentVal === 1 && <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg>}
+              {currentVal === 1 && <span className="material-symbols-outlined fill text-base">check_circle</span>}
               YES
             </button>
             <button
@@ -375,9 +376,9 @@ const ActivityCard = ({ activity, onProgressUpdate, onEdit, selectedDate }) => {
                 setIsCompleted(false);
                 submitDailyReport(0);
               }}
-              className={`flex-1 h-full relative z-10 font-black text-[13px] tracking-widest transition-colors flex items-center justify-center gap-2 ${currentVal === 0 ? 'text-[#991b1b]' : 'text-[#94a3b8]'}`}
+              className={`flex-1 h-full relative z-10 font-black text-[13px] tracking-widest transition-colors flex items-center justify-center gap-2 ${currentVal === 0 ? 'text-on-error-container' : 'text-outline'}`}
             >
-              {currentVal === 0 && <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" /></svg>}
+              {currentVal === 0 && <span className="material-symbols-outlined fill text-base">cancel</span>}
               NO
             </button>
           </div>
@@ -385,34 +386,34 @@ const ActivityCard = ({ activity, onProgressUpdate, onEdit, selectedDate }) => {
           <div
             className="w-full py-4 -my-4 mb-3 relative cursor-pointer touch-none"
             ref={sliderRef}
-            onPointerDown={(e) => { 
-                e.target.setPointerCapture(e.pointerId); 
-                handlePointerDown(e); 
+            onPointerDown={(e) => {
+                e.target.setPointerCapture(e.pointerId);
+                handlePointerDown(e);
             }}
             onPointerMove={handlePointerMove}
-            onPointerUp={(e) => { 
+            onPointerUp={(e) => {
                 if (e.target.hasPointerCapture(e.pointerId)) {
-                    e.target.releasePointerCapture(e.pointerId); 
+                    e.target.releasePointerCapture(e.pointerId);
                 }
-                handlePointerUpOrLeave(e); 
+                handlePointerUpOrLeave(e);
             }}
             onPointerCancel={handlePointerUpOrLeave}
           >
-            <div className="w-full bg-[#f1f5f9] h-[8px] rounded-full relative pointer-events-none">
+            <div className="w-full bg-surface-variant h-[8px] rounded-full relative pointer-events-none">
               <motion.div
                 initial={false}
                 animate={{ width: `${Math.max(displayPercentage, 0.5)}%` }}
                 transition={{ type: "spring", bounce: 0, duration: 0.1 }}
                 className="absolute top-0 left-0 h-full rounded-full"
-                style={{ backgroundColor: isCompleted ? '#20c997' : (activity?.barColor || '#1a73e8') }}
+                style={{ backgroundColor: isCompleted ? '#4CAF50' : '#f58220' }}
               />
               {!isBoolean && (
                 <motion.div
                   initial={false}
                   animate={{ left: `${displayPercentage}%` }}
                   transition={{ type: "spring", bounce: 0, duration: 0.1 }}
-                  className="absolute top-1/2 -ml-3.5 -mt-3.5 w-7 h-7 bg-white border-[3px] rounded-full shadow-lg z-10 drop-shadow-[0_4px_6px_rgba(0,0,0,0.15)]"
-                  style={{ borderColor: isCompleted ? '#20c997' : (activity?.barColor || '#1a73e8') }}
+                  className="absolute top-1/2 -ml-3.5 -mt-3.5 w-7 h-7 bg-white border-[3px] rounded-full shadow-lg z-10 drop-shadow-[0_4px_6px_rgba(42,30,22,0.15)]"
+                  style={{ borderColor: isCompleted ? '#4CAF50' : '#f58220' }}
                 />
               )}
             </div>
@@ -421,22 +422,20 @@ const ActivityCard = ({ activity, onProgressUpdate, onEdit, selectedDate }) => {
 
         <div className="flex items-center justify-between mt-1">
           {isCompleted && !isDragging ? (
-            <div className="flex items-center gap-1.5 text-[#20c997] font-bold text-[14px]">
-              <svg className="w-[16px] h-[16px]" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
+            <div className="flex items-center gap-1.5 text-[#2E7D32] font-bold font-label-md text-label-md">
+              <span className="material-symbols-outlined fill text-base">check_circle</span>
               {isTimeType ? `Logged: ${minutesToTime(currentVal)}` : 'Completed'}
             </div>
           ) : (
-            <div className="text-[14px] font-bold text-[#0f172a]">
+            <div className="font-label-md text-label-md font-bold text-on-surface">
               {isTimeType ? `Pending Time Log` : (!isBoolean ? `${currentVal}${suffix} / ${maxVal}${suffix}` : (activity.progress || ''))}
             </div>
           )}
 
           {!isCompleted && activity.hint && !isTimeType && (
-            <div className="text-[10px] font-bold text-[#a78bfa] uppercase tracking-wider flex items-center gap-1 select-none">
+            <div className="text-[10px] font-bold text-outline uppercase tracking-wider flex items-center gap-1 select-none">
               {!isBoolean ? 'DRAG SLIDER TO UPDATE' : (activity.hint || 'TAP TO SELECT')}
-              <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
+              <span className="material-symbols-outlined text-sm">chevron_right</span>
             </div>
           )}
         </div>

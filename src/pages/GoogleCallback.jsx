@@ -51,12 +51,23 @@ const GoogleCallback = () => {
     }, [location, navigate]);
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50">
-            <div className="flex flex-col items-center gap-4">
-                <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-                <p className="text-gray-600 font-medium text-lg">Finishing login...</p>
+        <main className="relative min-h-screen flex flex-col items-center justify-center px-container-padding py-section-margin overflow-hidden bg-background font-body-md text-on-background">
+            {/* Background Elements */}
+            <div className="absolute inset-0 golden-glow pointer-events-none"></div>
+
+            {/* Content Container */}
+            <div className="relative z-10 w-full max-w-sm flex flex-col items-center text-center">
+                {/* Saffron Spinner */}
+                <div className="w-14 h-14 border-4 border-primary-container border-t-transparent rounded-full animate-spin"></div>
+
+                {/* Message */}
+                <h1 className="mt-8 font-headline-md text-headline-md text-tertiary">Finishing login…</h1>
+                <p className="mt-2 font-body-md text-body-md text-outline flex items-center gap-2">
+                    <span className="material-symbols-outlined text-[16px]">auto_awesome</span>
+                    Preparing your sanctuary
+                </p>
             </div>
-        </div>
+        </main>
     );
 };
 

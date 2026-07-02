@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import LogoIcon from '../components/shared/LogoIcon';
-import FooterNote from '../components/shared/FooterNote';
 import { postRequest } from '../services/api';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -74,128 +72,145 @@ const EmailLogin = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-tr from-[#f1f5f9] via-[#f8fafc] to-[#eef2f6] font-sans px-6">
-      <LogoIcon />
-      <h1 className="text-[32px] font-bold text-[#0f172a] mb-4 tracking-tight text-center">
-        Hare Krishna
-      </h1>
-      <p className="text-[16px] text-[#64748b] text-center mb-12 font-medium">
-        "Chant and be happy"
-      </p>
+    <div className="relative min-h-screen flex flex-col items-center justify-center bg-background p-gutter overflow-hidden">
+      {/* Subtle golden hour glow */}
+      <div className="fixed inset-0 golden-glow pointer-events-none"></div>
 
-      <div className="w-full max-w-[340px] bg-white p-6 rounded-[20px] shadow-sm border border-gray-100 flex flex-col items-center">
-        <AnimatePresence mode="wait">
-          {step === 'enterEmail' ? (
-            <motion.div
-              key="email"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              className="w-full space-y-4"
-            >
-              <div className="space-y-1 text-left w-full">
-                <label className="text-[13px] font-bold text-gray-700 ml-1">Email Address</label>
-                <input
-                  type="email"
-                  placeholder="name@example.com"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-gray-800 placeholder:text-gray-400"
-                  disabled={loading}
-                />
-              </div>
-              <button
-                onClick={handleSendOtp}
-                disabled={loading}
-                className="w-full bg-[#e86026] text-white py-3 rounded-xl font-bold shadow-md hover:bg-[#d55520] hover:shadow-lg transition-all disabled:opacity-70 flex justify-center items-center"
+      <main className="w-full max-w-[420px] z-10 flex flex-col items-center">
+        {/* Brand Header */}
+        <div className="text-center mb-10 space-y-2">
+          <div className="w-20 h-20 mx-auto mb-4 relative flex items-center justify-center">
+            <div className="absolute inset-0 bg-primary-container/20 rounded-full blur-xl"></div>
+            <div className="w-16 h-16 rounded-full border-2 border-outline-variant flex items-center justify-center bg-surface-container-lowest">
+              <span className="material-symbols-outlined text-primary text-4xl" style={{ fontVariationSettings: "'FILL' 1" }}>temple_hindu</span>
+            </div>
+          </div>
+          <h1 className="font-display text-display text-on-surface">SadhanaGPT</h1>
+          <p className="font-headline-md text-headline-md text-on-surface-variant italic opacity-80">Hare Krishna</p>
+        </div>
+
+        {/* Auth Card */}
+        <div className="w-full bg-surface-container-lowest rounded-xl border border-hairline p-8 shadow-[0px_10px_30px_rgba(42,30,22,0.05)] relative overflow-hidden">
+          <AnimatePresence mode="wait">
+            {step === 'enterEmail' ? (
+              <motion.div
+                key="email"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 20 }}
+                className="flex flex-col gap-6"
               >
-                {loading ? (
-                  <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                    <span>Sending...</span>
-                  </div>
-                ) : 'Receive OTP'}
-              </button>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="otp"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              className="w-full space-y-4"
-            >
-              <div className="text-center space-y-1 mb-2">
-                <p className="text-[13px] text-gray-500">OTP sent to</p>
-                <p className="font-bold text-gray-800">{email}</p>
-              </div>
-              <div className="space-y-1 text-left w-full">
-                <label className="text-[13px] font-bold text-gray-700 ml-1">Verification Code</label>
-                <input
-                  type="text"
-                  placeholder="Enter 6-digit code"
-                  value={otp}
-                  onChange={e => setOtp(e.target.value)}
-                  maxLength={6}
-                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-center text-xl tracking-[8px] font-bold text-gray-800 placeholder:text-gray-400 placeholder:tracking-normal placeholder:text-sm"
-                  disabled={loading}
-                />
-              </div>
-              <div className="space-y-3">
+                <div className="space-y-2">
+                  <label className="font-label-md text-label-md text-outline px-1">Email Address</label>
+                  <input
+                    type="email"
+                    placeholder="bhakta@sadhana.com"
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
+                    className="w-full h-14 bg-surface-container-low border-none rounded-xl px-4 font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-outline-variant"
+                    disabled={loading}
+                  />
+                </div>
                 <button
-                  onClick={handleVerifyOtp}
+                  onClick={handleSendOtp}
                   disabled={loading}
-                  className="w-full bg-[#e86026] text-white py-3 rounded-xl font-bold shadow-md hover:bg-[#d55520] hover:shadow-lg transition-all disabled:opacity-70 flex justify-center items-center"
+                  className="w-full saffron-gradient h-14 rounded-full font-label-md text-label-md text-white shadow-lg active:scale-95 transition-transform flex items-center justify-center gap-2 disabled:opacity-70 disabled:active:scale-100"
                 >
                   {loading ? (
-                    <div className="flex items-center gap-2">
+                    <>
                       <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                      <span>Verifying...</span>
-                    </div>
-                  ) : 'Verify & Login'}
+                      <span>Sending...</span>
+                    </>
+                  ) : (
+                    <>
+                      Receive OTP
+                      <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                    </>
+                  )}
                 </button>
-                <button
-                  onClick={() => setStep('enterEmail')}
-                  className="w-full text-[13px] font-medium text-gray-500 hover:text-gray-700 transition-colors"
-                >
-                  Use a different email
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="otp"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="flex flex-col gap-6"
+              >
+                <div className="text-center space-y-1">
+                  <p className="font-body-md text-body-md text-on-surface-variant">OTP sent to</p>
+                  <p className="font-label-md text-label-md text-primary font-semibold underline decoration-primary-container underline-offset-4">{email}</p>
+                </div>
+                <div className="py-4">
+                  <input
+                    type="text"
+                    placeholder="0 0 0 0 0 0"
+                    value={otp}
+                    onChange={e => setOtp(e.target.value)}
+                    maxLength={6}
+                    className="w-full text-center tracking-[1em] font-display text-display border-b-2 border-hairline bg-transparent focus:outline-none focus:border-primary transition-all placeholder:text-outline-variant/30"
+                    disabled={loading}
+                  />
+                </div>
+                <div className="space-y-4">
+                  <button
+                    onClick={handleVerifyOtp}
+                    disabled={loading}
+                    className="w-full saffron-gradient h-14 rounded-full font-label-md text-label-md text-white shadow-lg active:scale-95 transition-transform flex items-center justify-center gap-2 disabled:opacity-70 disabled:active:scale-100"
+                  >
+                    {loading ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                        <span>Verifying...</span>
+                      </>
+                    ) : 'Verify & Login'}
+                  </button>
+                  <button
+                    onClick={() => setStep('enterEmail')}
+                    className="w-full text-center font-label-sm text-label-sm text-outline hover:text-primary transition-colors"
+                  >
+                    Use a different email
+                  </button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
-      <button
-        onClick={() => navigate('/')}
-        className="mt-8 text-[14px] font-bold text-gray-500 hover:text-gray-800 hover:underline transition-colors"
-      >
-        Back to Google Login
-      </button>
+        {/* Secondary Login Options */}
+        <div className="mt-10 flex flex-col items-center gap-4">
+          <button
+            onClick={() => navigate('/')}
+            className="flex items-center gap-3 px-6 py-3 rounded-full bg-surface-variant/50 hover:bg-surface-variant border border-outline-variant/30 transition-all"
+          >
+            <span className="material-symbols-outlined text-primary text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>arrow_back</span>
+            <span className="font-label-md text-label-md text-on-surface-variant">Back to Google login</span>
+          </button>
+          <p className="font-label-sm text-label-sm text-outline opacity-60">Seek discipline, find peace.</p>
+        </div>
+      </main>
 
-      <div className="mt-auto py-8 z-10 w-full">
-        <FooterNote />
-      </div>
-
+      {/* Toast Notification */}
       <AnimatePresence>
         {toast.show && (
           <motion.div
             initial={{ opacity: 0, y: 50, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className={`fixed bottom-10 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-3 border ${toast.type === 'error' ? 'bg-red-50 border-red-100 text-red-700' : 'bg-green-50 border-green-100 text-green-700'
-              }`}
+            className={`fixed bottom-10 left-1/2 -translate-x-1/2 z-50 flex items-center gap-4 p-4 rounded-xl shadow-lg border w-[calc(100%-48px)] max-w-sm ${
+              toast.type === 'error'
+                ? 'bg-[#FBE9E7] border-[#FFCCBC]'
+                : 'bg-[#E8F5E9] border-[#C8E6C9]'
+            }`}
           >
-            {toast.type === 'error' ? (
-              <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            ) : (
-              <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-            )}
-            <span className="text-[14px] font-bold whitespace-nowrap">{toast.message}</span>
+            <div className={`text-white rounded-full p-1 flex items-center justify-center flex-shrink-0 ${toast.type === 'error' ? 'bg-[#D84315]' : 'bg-[#2E7D32]'}`}>
+              {toast.type === 'error' ? (
+                <span className="material-symbols-outlined text-lg">priority_high</span>
+              ) : (
+                <span className="material-symbols-outlined text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>eco</span>
+              )}
+            </div>
+            <p className={`font-body-md text-body-md ${toast.type === 'error' ? 'text-[#BF360C]' : 'text-[#1B5E20]'}`}>{toast.message}</p>
           </motion.div>
         )}
       </AnimatePresence>

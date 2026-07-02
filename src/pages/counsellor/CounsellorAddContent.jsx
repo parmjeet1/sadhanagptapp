@@ -182,639 +182,596 @@ const CounsellorAddContent = () => {
   };
 
   const contentTypes = [
-    {
-      id: 'quote',
-      title: 'Text Quote',
-      icon: (
-        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M6 17h3l2-4V7H5v6h3l-2 4zm8 0h3l2-4V7h-6v6h3l-2 4z" />
-        </svg>
-      )
-    },
-    {
-      id: 'Image',
-      title: 'Image',
-      icon: (
-        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
-        </svg>
-      )
-    },
-    {
-      id: 'YouTube',
-      title: 'YouTube',
-      icon: (
-        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z" />
-        </svg>
-      )
-    },
-    {
-      id: 'URL',
-      title: 'URL Link',
-      icon: (
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-        </svg>
-      )
-    }
+    { id: 'quote', title: 'Quote', icon: 'format_quote' },
+    { id: 'Image', title: 'Image', icon: 'image' },
+    { id: 'YouTube', title: 'YouTube', icon: 'smart_display' },
+    { id: 'URL', title: 'URL', icon: 'link' },
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafbfc] font-sans pb-28">
-      {/* Container holding the mobile width cleanly if opened on desktop */}
-      <div className="w-full max-w-md mx-auto relative bg-white min-h-screen shadow-sm">
+    <div className="relative min-h-screen bg-background font-body-md text-on-surface pb-28">
+      {/* Atmosphere */}
+      <div className="paper-grain"></div>
 
-        {/* Header */}
-        <div className="bg-white sticky top-0 z-20 border-b border-gray-100 px-6 py-6">
-          <div className="flex items-center justify-between mb-6">
-            <h1 className="text-[24px] font-black text-[#0f172a] tracking-tight">Content Hub</h1>
-            <div className="flex bg-gray-100/80 p-1 rounded-2xl">
-              <button
-                onClick={() => setActiveTab('Add')}
-                className={`px-5 py-2 rounded-xl text-[13px] font-black transition-all ${activeTab === 'Add' ? 'bg-white text-[#1a73e8] shadow-sm' : 'text-gray-500 hover:text-[#0f172a]'
-                  }`}
-              >
-                Create
-              </button>
-              <button
-                onClick={() => setActiveTab('View')}
-                className={`px-5 py-2 rounded-xl text-[13px] font-black transition-all ${activeTab === 'View' ? 'bg-white text-[#1a73e8] shadow-sm' : 'text-gray-500 hover:text-[#0f172a]'
-                  }`}
-              >
-                Library
-              </button>
-            </div>
-          </div>
+      {/* Header (TopAppBar Mirror) */}
+      <header className="app-fixed fixed top-0 left-0 w-full z-50 flex justify-between items-center px-gutter py-base bg-surface/80 backdrop-blur-md border-b border-hairline">
+        <div className="flex items-center gap-2">
+          <button onClick={() => navigate(-1)} className="flex items-center text-primary">
+            <span className="material-symbols-outlined">arrow_back</span>
+          </button>
+          <h1 className="font-headline-md text-headline-md-mobile text-tertiary">SadhanaGPT</h1>
+        </div>
+        <span className="material-symbols-outlined text-primary">notifications</span>
+      </header>
 
-          <div className="flex items-center text-gray-400 gap-2">
-            <div className={`w-2 h-2 rounded-full ${activeTab === 'Add' ? 'bg-orange-500 animate-pulse' : 'bg-blue-500'}`}></div>
-            <span className="text-[12px] font-bold uppercase tracking-widest">
-              {activeTab === 'Add' ? 'Publishing Mode' : 'Content Management'}
-            </span>
+      {/* Main Content Canvas */}
+      <main className="relative z-10 max-w-md mx-auto px-container-padding pt-24">
+        <div className="golden-glow absolute inset-0 -z-10 h-64"></div>
+
+        {/* Title and Tab Toggle */}
+        <div className="mb-8">
+          <h2 className="font-headline-lg-mobile text-headline-lg-mobile text-tertiary mb-6">Content Hub</h2>
+          <div className="flex gap-2">
+            <button
+              onClick={() => setActiveTab('Add')}
+              className={`flex-1 py-2.5 text-center rounded-full font-label-md text-label-md transition-all duration-300 ${activeTab === 'Add'
+                ? 'bg-primary-container text-white shadow-saffron'
+                : 'bg-surface-container-lowest border border-hairline text-outline'
+                }`}
+            >
+              Create
+            </button>
+            <button
+              onClick={() => setActiveTab('View')}
+              className={`flex-1 py-2.5 text-center rounded-full font-label-md text-label-md transition-all duration-300 ${activeTab === 'View'
+                ? 'bg-primary-container text-white shadow-saffron'
+                : 'bg-surface-container-lowest border border-hairline text-outline'
+                }`}
+            >
+              Library
+            </button>
           </div>
         </div>
 
         {/* Tab Content */}
-        <div className="px-5 pt-6 pb-20">
-          {activeTab === 'Add' ? (
-            <>
-              {/* Content Type Selector */}
-              <div className="mb-8">
-                <h2 className="text-[12px] font-bold text-[#64748b] tracking-wider mb-3">CONTENT TYPE</h2>
-                <div className="flex gap-3 overflow-x-auto hide-scrollbar pb-2 pt-1 -ml-1 pl-1">
-                  {contentTypes.map((type) => {
-                    const isActive = contentType === type.id;
-                    return (
-                      <button
-                        key={type.id}
-                        onClick={() => setContentType(type.id)}
-                        className={`flex-shrink-0 relative flex flex-col items-center justify-center w-[100px] h-[100px] rounded-full transition-all duration-200 border-2 active:scale-95 ${isActive
-                          ? 'bg-[#1a73e8] border-[#1a73e8] shadow-[0_4px_16px_rgba(26,115,232,0.4)] text-white'
-                          : 'bg-white border-gray-100 text-[#64748b] hover:border-gray-200 shadow-sm'
-                          }`}
-                      >
-                        <div className="mb-2">{type.icon}</div>
-                        <span className={`text-[12px] font-semibold ${isActive ? 'text-white' : 'text-[#64748b]'}`}>
-                          {type.title}
-                        </span>
-                        {isActive && (
-                          <div className="absolute bottom-3 w-1.5 h-1.5 rounded-full bg-white"></div>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+        {activeTab === 'Add' ? (
+          <section className="space-y-section-margin">
+            {/* Content Type Selectors */}
+            <div>
+              <h3 className="font-label-md text-label-md text-secondary uppercase tracking-widest mb-3">Content Type</h3>
+              <div className="grid grid-cols-4 gap-3">
+                {contentTypes.map((type) => {
+                  const isActive = contentType === type.id;
+                  return (
+                    <button
+                      key={type.id}
+                      onClick={() => setContentType(type.id)}
+                      className={`flex flex-col items-center justify-center p-3 rounded-xl transition-all duration-200 active:scale-95 ${isActive
+                        ? 'bg-primary-container text-white shadow-saffron'
+                        : 'bg-surface-container-lowest border border-hairline text-on-surface-variant hover:border-primary'
+                        }`}
+                    >
+                      <span className={`material-symbols-outlined mb-1 ${isActive ? 'text-white fill' : 'text-primary'}`}>
+                        {type.icon}
+                      </span>
+                      <span className={`text-[10px] font-label-sm uppercase tracking-wider ${isActive ? 'text-white' : 'text-on-surface-variant'}`}>
+                        {type.title}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
+            </div>
 
-              {/* Dynamic Content Input Area */}
-              <div className="mb-8">
-                <h2 className="text-[12px] font-bold text-[#64748b] tracking-wider mb-3 uppercase">
-                  {contentType === 'quote' ? 'QUOTE CONTENT' : contentType === 'Image' ? 'UPLOAD IMAGE' : contentType === 'YouTube' ? 'YOUTUBE LINK' : 'WEBSITE URL'}
-                </h2>
+            {/* Dynamic Content Input Area */}
+            <div className="space-y-4">
+              <h3 className="font-label-md text-label-md text-secondary uppercase tracking-widest">
+                {contentType === 'quote' ? 'Quote Content' : contentType === 'Image' ? 'Upload Image' : contentType === 'YouTube' ? 'YouTube Link' : 'Website URL'}
+              </h3>
 
-                {contentType === 'quote' && (
-                  <div className="border border-gray-200 rounded-[28px] overflow-hidden shadow-sm bg-white focus-within:border-[#1a73e8] focus-within:ring-1 focus-within:ring-[#1a73e8] transition-all">
-                    {/* Formatting Toolbar Mock */}
-                    <div className="flex items-center gap-2 p-3 border-b border-gray-100 bg-gray-50/50">
-                      <button className="w-8 h-8 rounded hover:bg-white hover:shadow-sm text-gray-500 flex items-center justify-center transition-all font-serif font-bold">B</button>
-                      <button className="w-8 h-8 rounded hover:bg-white hover:shadow-sm text-gray-500 flex items-center justify-center transition-all font-serif italic">I</button>
-                      <button className="w-8 h-8 rounded hover:bg-white hover:shadow-sm text-gray-500 flex items-center justify-center transition-all underline">U</button>
-                      <div className="w-px h-5 bg-gray-300 mx-1"></div>
-                      <button className="w-8 h-8 rounded hover:bg-white hover:shadow-sm text-gray-500 flex items-center justify-center transition-all">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z" /></svg>
-                      </button>
-                      <button className="w-8 h-8 rounded hover:bg-white hover:shadow-sm text-gray-500 flex items-center justify-center transition-all">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z" /></svg>
-                      </button>
-                    </div>
-                    <div className="relative">
-                      <textarea
-                        value={quoteContent}
-                        onChange={(e) => {
-                          if (e.target.value.length <= 500) setQuoteContent(e.target.value);
-                        }}
-                        placeholder="Type the inspirational quote here..."
-                        className="w-full min-h-[140px] p-5 text-[16px] text-[#0f172a] placeholder-[#94a3b8] focus:outline-none resize-none bg-transparent"
-                      />
-                      <div className="absolute bottom-3 right-5 text-[12px] font-medium text-[#c0cbd8]">
-                        {quoteContent.length}/500
-                      </div>
-                    </div>
+              {contentType === 'quote' && (
+                <div className="relative rounded-2xl bg-surface-container-lowest border border-hairline overflow-hidden shadow-paper focus-within:border-primary transition-all">
+                  {/* Formatting Toolbar */}
+                  <div className="flex items-center gap-4 px-4 py-2 bg-surface-container-low border-b border-outline-variant/30">
+                    <span className="material-symbols-outlined text-[20px] text-on-surface-variant cursor-pointer">format_bold</span>
+                    <span className="material-symbols-outlined text-[20px] text-on-surface-variant cursor-pointer">format_italic</span>
+                    <span className="material-symbols-outlined text-[20px] text-on-surface-variant cursor-pointer">format_list_bulleted</span>
+                    <div className="h-4 w-px bg-outline-variant mx-1"></div>
+                    <span className="material-symbols-outlined text-[20px] text-on-surface-variant cursor-pointer">sentiment_satisfied</span>
                   </div>
-                )}
-
-                {contentType === 'Image' && (
-                  <div
-                    onClick={() => document.getElementById('imageInput').click()}
-                    className="relative w-full min-h-[200px] border-2 border-dashed border-[#cbd5e1] rounded-[28px] bg-[#f8fafc] flex flex-col items-center justify-center hover:bg-[#f1f5f9] hover:border-[#94a3b8] transition-all cursor-pointer group overflow-hidden"
-                  >
-                    <input
-                      id="imageInput"
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
+                  <div className="relative">
+                    <textarea
+                      value={quoteContent}
                       onChange={(e) => {
-                        const file = e.target.files[0];
-                        if (file) {
-                          setSelectedImage(file);
-                          setImagePreview(URL.createObjectURL(file));
-                        }
+                        if (e.target.value.length <= 500) setQuoteContent(e.target.value);
                       }}
+                      placeholder="Share your realizations or a verse..."
+                      className="w-full min-h-[180px] p-4 bg-transparent border-none focus:outline-none text-body-md font-body-md text-on-surface placeholder-outline-variant resize-none"
                     />
+                    <div className="absolute bottom-3 right-4 text-label-sm font-label-sm text-outline-variant">
+                      {quoteContent.length}/500
+                    </div>
+                  </div>
+                </div>
+              )}
 
-                    {imagePreview ? (
-                      <div className="absolute inset-0 w-full h-full">
-                        <img src={imagePreview} className="w-full h-full object-cover" alt="Preview" />
-                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                          <p className="text-white font-bold text-[14px]">Change Image</p>
-                        </div>
+              {contentType === 'Image' && (
+                <div
+                  onClick={() => document.getElementById('imageInput').click()}
+                  className="relative w-full min-h-[200px] border-2 border-dashed border-outline-variant rounded-2xl bg-surface-container-low flex flex-col items-center justify-center hover:bg-surface-variant/30 transition-all cursor-pointer group overflow-hidden"
+                >
+                  <input
+                    id="imageInput"
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files[0];
+                      if (file) {
+                        setSelectedImage(file);
+                        setImagePreview(URL.createObjectURL(file));
+                      }
+                    }}
+                  />
+
+                  {imagePreview ? (
+                    <div className="absolute inset-0 w-full h-full">
+                      <img src={imagePreview} className="w-full h-full object-cover" alt="Preview" />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                        <p className="text-white font-label-md text-label-md">Change Image</p>
                       </div>
-                    ) : (
-                      <>
-                        <div className="w-14 h-14 rounded-full bg-white shadow-sm flex items-center justify-center text-[#1a73e8] mb-3 group-hover:scale-110 transition-transform">
-                          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                          </svg>
-                        </div>
-                        <p className="text-[14px] font-bold text-[#0f172a]">Click to upload image</p>
-                        <p className="text-[12px] text-[#94a3b8] mt-1">PNG, JPG or WEBP (max. 5MB)</p>
-                      </>
-                    )}
-                  </div>
-                )}
-
-                {contentType === 'YouTube' && (
-                  <div className="relative">
-                    <div className="absolute left-5 top-1/2 -translate-y-1/2 text-red-500">
-                      <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z" />
-                      </svg>
                     </div>
-                    <input
-                      type="text"
-                      value={youtubeLink}
-                      onChange={(e) => setYoutubeLink(e.target.value)}
-                      placeholder="Paste YouTube link here..."
-                      className="w-full p-5 pl-14 border border-gray-200 rounded-[28px] text-[16px] text-[#0f172a] placeholder-[#94a3b8] focus:outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] transition-all bg-white shadow-sm"
-                    />
+                  ) : (
+                    <>
+                      <span className="material-symbols-outlined text-primary-container text-3xl mb-2 group-hover:scale-110 transition-transform">add_a_photo</span>
+                      <p className="text-body-md font-body-md text-on-surface">Upload spiritual art or photos</p>
+                      <p className="text-label-sm font-label-sm text-outline mt-1">PNG, JPG or WEBP (max. 5MB)</p>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {contentType === 'YouTube' && (
+                <div className="relative">
+                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-tertiary">
+                    <span className="material-symbols-outlined">smart_display</span>
                   </div>
-                )}
+                  <input
+                    type="text"
+                    value={youtubeLink}
+                    onChange={(e) => setYoutubeLink(e.target.value)}
+                    placeholder="Paste YouTube link here..."
+                    className="w-full p-4 pl-12 bg-surface-container-lowest border border-hairline rounded-xl text-body-md font-body-md text-on-surface placeholder-outline-variant focus:outline-none focus:border-primary transition-all shadow-paper"
+                  />
+                </div>
+              )}
 
-                {contentType === 'URL' && (
-                  <div className="relative">
-                    <div className="absolute left-5 top-1/2 -translate-y-1/2 text-[#1a73e8]">
-                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                      </svg>
-                    </div>
-                    <input
-                      type="text"
-                      value={urlLink}
-                      onChange={(e) => setUrlLink(e.target.value)}
-                      placeholder="Paste website URL here..."
-                      className="w-full p-5 pl-14 border border-gray-200 rounded-[28px] text-[16px] text-[#0f172a] placeholder-[#94a3b8] focus:outline-none focus:border-[#1a73e8] focus:ring-1 focus:ring-[#1a73e8] transition-all bg-white shadow-sm"
-                    />
+              {contentType === 'URL' && (
+                <div className="relative">
+                  <div className="absolute left-4 top-1/2 -translate-y-1/2 text-primary">
+                    <span className="material-symbols-outlined">link</span>
                   </div>
-                )}
-              </div>
+                  <input
+                    type="text"
+                    value={urlLink}
+                    onChange={(e) => setUrlLink(e.target.value)}
+                    placeholder="Paste website URL here..."
+                    className="w-full p-4 pl-12 bg-surface-container-lowest border border-hairline rounded-xl text-body-md font-body-md text-on-surface placeholder-outline-variant focus:outline-none focus:border-primary transition-all shadow-paper"
+                  />
+                </div>
+              )}
+            </div>
 
-              {/* Multi-Audience Multi-Select */}
-              <div className="mb-8">
-                <h2 className="text-[12px] font-bold text-[#64748b] tracking-wider mb-3 uppercase">MANAGE AUDIENCE</h2>
+            {/* Multi-Audience Multi-Select */}
+            <div className="space-y-4">
+              <h3 className="font-label-md text-label-md text-secondary uppercase tracking-widest">Choose Audience</h3>
 
-                {isLoadingGroups ? (
-                  <div className="p-4 bg-gray-50 rounded-2xl flex items-center justify-center gap-2">
-                    <div className="w-4 h-4 border-2 border-[#1a73e8] border-t-transparent rounded-full animate-spin"></div>
-                    <span className="text-[13px] text-gray-500 font-bold">Loading groups...</span>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {/* Group Selector */}
-                    <div className="flex flex-wrap gap-2">
-                      {centers.map(center => {
-                        const isSelected = selectedAudience.some(a => a.center_id === center.center_id);
-                        return (
-                          <button
-                            key={center.center_id}
-                            onClick={() => toggleGroup(center.center_id)}
-                            className={`px-4 py-2 rounded-full text-[13px] font-bold transition-all border-2 ${isSelected
-                              ? 'bg-[#1a73e8] border-[#1a73e8] text-white'
-                              : 'bg-white border-gray-100 text-[#64748b] hover:border-gray-300'
-                              }`}
-                          >
-                            {center.name}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* Respective Labels Selector */}
-                    {selectedAudience.map(audienceItem => {
-                      const center = centers.find(c => c.center_id === audienceItem.center_id);
-                      const labels = currentGroupLabels[audienceItem.center_id] || [];
-
+              {isLoadingGroups ? (
+                <div className="p-4 bg-surface-container rounded-2xl flex items-center justify-center gap-2 border border-hairline">
+                  <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                  <span className="text-label-md font-label-md text-on-surface-variant">Loading groups...</span>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {/* Group Selector */}
+                  <div className="flex flex-wrap gap-2">
+                    {centers.map(center => {
+                      const isSelected = selectedAudience.some(a => a.center_id === center.center_id);
                       return (
-                        <div key={audienceItem.center_id} className="bg-[#f8fafc] rounded-[24px] p-5 border border-gray-100">
-                          <div className="flex items-center justify-between mb-1">
-                            <div className="flex items-center gap-2">
-                              <div className="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center">
-                                <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z" /></svg>
-                              </div>
-                              <span className="text-[14px] font-extrabold text-[#0f172a]">{center?.name}</span>
-                            </div>
-                            {audienceItem.labels.length === 0 && (
-                              <span className="bg-green-50 text-green-600 border border-green-200 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider">
-                                Broadcast to All
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-[11.5px] text-gray-500 leading-snug mb-4 font-medium pl-8">
-                            Target specific students, or leave unselected to broadcast to everyone in {center?.name}.
-                          </p>
-                          {labels.length > 0 ? (
-                            <div className="flex flex-wrap gap-2">
-                              {labels.map(lbl => {
-                                const isLabelSelected = audienceItem.labels.includes(lbl.id);
-                                return (
-                                  <button
-                                    key={lbl.id}
-                                    onClick={() => toggleLabel(audienceItem.center_id, lbl.id)}
-                                    className={`px-3 py-1.5 rounded-xl text-[12px] font-bold transition-all border-2 ${isLabelSelected
-                                      ? 'bg-blue-100 border-blue-200 text-blue-700'
-                                      : 'bg-white border-transparent text-gray-500 hover:border-gray-200'
-                                      }`}
-                                  >
-                                    {lbl.name}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          ) : (
-                            <p className="text-[12px] text-gray-400 font-medium italic">Getting labels...</p>
+                        <button
+                          key={center.center_id}
+                          onClick={() => toggleGroup(center.center_id)}
+                          className={`px-4 py-2 rounded-full text-label-sm font-label-sm transition-all flex items-center gap-2 ${isSelected
+                            ? 'bg-primary-container border border-primary-container text-white'
+                            : 'bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:border-primary'
+                            }`}
+                        >
+                          <span>{center.name}</span>
+                          {isSelected && (
+                            <span className="material-symbols-outlined fill text-[16px]">check_circle</span>
                           )}
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
-                )}
-              </div>
 
-              {/* Action Buttons */}
-              <div className="flex flex-col gap-4">
-                <button
-                  onClick={async () => {
-                    setIsPublishing(true);
-                    // Prepare flattened audience lists
-                    const group_ids = selectedAudience.map(a => a.center_id);
-                    const label_ids = selectedAudience.flatMap(a => a.labels);
+                  {/* Respective Labels Selector */}
+                  {selectedAudience.map(audienceItem => {
+                    const center = centers.find(c => c.center_id === audienceItem.center_id);
+                    const labels = currentGroupLabels[audienceItem.center_id] || [];
 
-                    // Prepare final content based on type
-                    let contentData = "";
-                    if (contentType === 'quote') contentData = quoteContent;
-                    if (contentType === 'YouTube') contentData = youtubeLink;
-                    if (contentType === 'URL') contentData = urlLink;
+                    return (
+                      <div key={audienceItem.center_id} className="bg-surface-container-low rounded-2xl p-5 border border-hairline">
+                        <div className="flex items-center justify-between mb-1">
+                          <div className="flex items-center gap-2">
+                            <div className="w-7 h-7 rounded-full bg-primary-fixed text-primary flex items-center justify-center">
+                              <span className="material-symbols-outlined text-[16px]">groups</span>
+                            </div>
+                            <span className="font-label-md text-label-md text-on-surface">{center?.name}</span>
+                          </div>
+                          {audienceItem.labels.length === 0 && (
+                            <span className="bg-secondary-container/40 text-secondary border border-secondary-fixed-dim/50 px-2 py-0.5 rounded-md text-[10px] font-label-sm uppercase tracking-wider">
+                              Broadcast to All
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-label-sm font-label-sm text-on-surface-variant leading-snug mb-4 pl-9">
+                          Target specific students, or leave unselected to broadcast to everyone in {center?.name}.
+                        </p>
+                        {labels.length > 0 ? (
+                          <div className="flex flex-wrap gap-2">
+                            {labels.map(lbl => {
+                              const isLabelSelected = audienceItem.labels.includes(lbl.id);
+                              return (
+                                <button
+                                  key={lbl.id}
+                                  onClick={() => toggleLabel(audienceItem.center_id, lbl.id)}
+                                  className={`px-3 py-1.5 rounded-xl text-label-sm font-label-sm transition-all border ${isLabelSelected
+                                    ? 'bg-primary-container border-primary-container text-white'
+                                    : 'bg-surface-container-lowest border-hairline text-on-surface-variant hover:border-primary'
+                                    }`}
+                                >
+                                  {lbl.name}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <p className="text-label-sm font-label-sm text-outline italic">Getting labels...</p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
-                    try {
-                      const formData = new FormData();
-                      const uid = userDetails?.user_id || localStorage.getItem('user_id');
+            {/* Action Buttons */}
+            <div className="flex flex-col gap-3 pt-2">
+              <button
+                onClick={async () => {
+                  setIsPublishing(true);
+                  // Prepare flattened audience lists
+                  const group_ids = selectedAudience.map(a => a.center_id);
+                  const label_ids = selectedAudience.flatMap(a => a.labels);
 
-                      formData.append('counsellor_id', uid);
-                      formData.append('user_id', uid);
+                  // Prepare final content based on type
+                  let contentData = "";
+                  if (contentType === 'quote') contentData = quoteContent;
+                  if (contentType === 'YouTube') contentData = youtubeLink;
+                  if (contentType === 'URL') contentData = urlLink;
 
-                      // Send 'quote' exactly as required by the backend
-                      const backendType = contentType.toLowerCase();
-                      formData.append('content_type', backendType);
+                  try {
+                    const formData = new FormData();
+                    const uid = userDetails?.user_id || localStorage.getItem('user_id');
 
-                      formData.append('group_ids', JSON.stringify(group_ids));
-                      formData.append('label_ids', JSON.stringify(label_ids));
+                    formData.append('counsellor_id', uid);
+                    formData.append('user_id', uid);
 
-                      if (contentType === 'Image' && selectedImage) {
-                        const compressed = await compressImage(selectedImage);
-                        formData.append('image', compressed);
-                        // If backend expects 'content' field even for images (as a title or placeholder)
-                        formData.append('content', "Image Shared");
-                      } else {
-                        formData.append('content', contentData);
+                    // Send 'quote' exactly as required by the backend
+                    const backendType = contentType.toLowerCase();
+                    formData.append('content_type', backendType);
+
+                    formData.append('group_ids', JSON.stringify(group_ids));
+                    formData.append('label_ids', JSON.stringify(label_ids));
+
+                    if (contentType === 'Image' && selectedImage) {
+                      const compressed = await compressImage(selectedImage);
+                      formData.append('image', compressed);
+                      // If backend expects 'content' field even for images (as a title or placeholder)
+                      formData.append('content', "Image Shared");
+                    } else {
+                      formData.append('content', contentData);
+                    }
+
+                    console.log("Publishing FormData payload...");
+
+                    postRequestWithFile(`/add-new-content?user_id=${uid}`, formData, (response) => {
+                      const { message, type } = processResponse(response?.data || response);
+
+                      // Prevent React crash: Extract string if message is an object
+                      let finalMessage = message;
+                      if (typeof message === 'object' && message !== null) {
+                        finalMessage = Object.values(message)[0];
                       }
 
-                      console.log("Publishing FormData payload...");
-
-                      postRequestWithFile(`/add-new-content?user_id=${uid}`, formData, (response) => {
-                        const { message, type } = processResponse(response?.data || response);
-
-                        // Prevent React crash: Extract string if message is an object
-                        let finalMessage = message;
-                        if (typeof message === 'object' && message !== null) {
-                          finalMessage = Object.values(message)[0];
-                        }
-
-                        if (type === 'success') {
-                          setSuccessMessage(finalMessage);
-                          // Reset form state and switch to Library tab
-                          setQuoteContent('');
-                          setYoutubeLink('');
-                          setUrlLink('');
-                          setSelectedImage(null);
-                          setImagePreview(null);
-                          setSelectedAudience([]);
-                          setActiveTab('View');
-                          setTimeout(() => setSuccessMessage(''), 3000);
-                        } else {
-                          setErrorMessage(finalMessage || "Failed to publish");
-                          setTimeout(() => setErrorMessage(''), 3000);
-                        }
-                        setIsPublishing(false);
-                      });
-                    } catch (err) {
-                      console.error("Publishing Error:", err);
-                      setErrorMessage("Error processing image");
+                      if (type === 'success') {
+                        setSuccessMessage(finalMessage);
+                        // Reset form state and switch to Library tab
+                        setQuoteContent('');
+                        setYoutubeLink('');
+                        setUrlLink('');
+                        setSelectedImage(null);
+                        setImagePreview(null);
+                        setSelectedAudience([]);
+                        setActiveTab('View');
+                        setTimeout(() => setSuccessMessage(''), 3000);
+                      } else {
+                        setErrorMessage(finalMessage || "Failed to publish");
+                        setTimeout(() => setErrorMessage(''), 3000);
+                      }
                       setIsPublishing(false);
-                    }
-                  }}
-                  disabled={selectedAudience.length === 0 || isPublishing}
-                  className="w-full bg-[#1a73e8] text-white rounded-[24px] py-4 text-[16px] font-bold shadow-md shadow-blue-500/20 active:scale-[0.98] transition-all flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isPublishing ? (
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                  ) : (
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-                    </svg>
+                    });
+                  } catch (err) {
+                    console.error("Publishing Error:", err);
+                    setErrorMessage("Error processing image");
+                    setIsPublishing(false);
+                  }
+                }}
+                disabled={selectedAudience.length === 0 || isPublishing}
+                className="w-full py-4 rounded-full saffron-gradient text-white font-label-md text-label-md shadow-saffron active:scale-95 transition-transform flex justify-center items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isPublishing ? (
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                ) : (
+                  <span className="material-symbols-outlined text-[20px]">send</span>
+                )}
+                {isPublishing ? 'Publishing...' : 'Publish to Hub'}
+              </button>
+              <button
+                onClick={() => navigate(-1)}
+                className="w-full text-outline bg-transparent py-3 font-label-md text-label-md active:opacity-70 transition-opacity"
+              >
+                Cancel
+              </button>
+            </div>
+          </section>
+        ) : (
+          <section className="space-y-6">
+            {/* Library Filters */}
+            <div className="p-5 rounded-2xl bg-secondary-container/20 border border-secondary-fixed-dim/50">
+              <div className="flex items-center gap-3 mb-5">
+                <span className="material-symbols-outlined text-secondary">tune</span>
+                <div>
+                  <h3 className="font-headline-md text-headline-md-mobile text-tertiary leading-none">Filter Library</h3>
+                  <p className="text-label-sm font-label-sm text-secondary uppercase tracking-wider mt-1">By target audience</p>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {/* Group Filter */}
+                <div>
+                  <p className="text-label-sm font-label-sm text-secondary uppercase tracking-widest mb-2 px-1">Center / Group</p>
+                  <select
+                    value={viewFilterGroup}
+                    onChange={(e) => {
+                      setViewFilterGroup(e.target.value);
+                      setViewFilterLabel('All');
+                      if (e.target.value !== 'All') fetchLabelsForGroup(e.target.value);
+                    }}
+                    className="w-full bg-surface-container-lowest border border-hairline focus:border-primary p-4 rounded-xl text-body-md font-body-md text-on-surface shadow-paper outline-none transition-all"
+                  >
+                    <option value="All">All Groups</option>
+                    {centers.map(c => <option key={c.center_id} value={c.center_id}>{c.name}</option>)}
+                  </select>
+                </div>
+
+                {/* Label Filter */}
+                <AnimatePresence>
+                  {viewFilterGroup !== 'All' && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                    >
+                      <p className="text-label-sm font-label-sm text-secondary uppercase tracking-widest mb-2 px-1">Specific Label</p>
+                      <select
+                        value={viewFilterLabel}
+                        onChange={(e) => setViewFilterLabel(e.target.value)}
+                        className="w-full bg-surface-container-lowest border border-hairline focus:border-primary p-4 rounded-xl text-body-md font-body-md text-on-surface shadow-paper outline-none transition-all"
+                      >
+                        <option value="All">All Labels</option>
+                        {(currentGroupLabels[viewFilterGroup] || []).map(l => (
+                          <option key={l.id} value={l.id}>{l.name}</option>
+                        ))}
+                      </select>
+                    </motion.div>
                   )}
-                  {isPublishing ? 'Publishing...' : 'Publish Post'}
-                </button>
-                <button
-                  onClick={() => navigate(-1)}
-                  className="w-full text-[#64748b] bg-transparent py-4 text-[16px] font-semibold active:opacity-70 transition-opacity"
-                >
-                  Cancel
-                </button>
-              </div>
-            </>
-          ) : (
-            <div className="space-y-8">
-              {/* Library Filters */}
-              <div className="bg-blue-50 rounded-[32px] p-6 border border-blue-100 shadow-sm">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 rounded-full bg-[#1a73e8] flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg>
-                  </div>
-                  <div>
-                    <h3 className="text-[15px] font-black text-[#0f172a]">Filter Library</h3>
-                    <p className="text-[12px] font-bold text-blue-600/60 uppercase racking-wider">By target audience</p>
-                  </div>
-                </div>
+                </AnimatePresence>
 
-                <div className="space-y-4">
-                  {/* Group Filter */}
-                  <div>
-                    <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1">Center / Group</p>
-                    <select
-                      value={viewFilterGroup}
-                      onChange={(e) => {
-                        setViewFilterGroup(e.target.value);
-                        setViewFilterLabel('All');
-                        if (e.target.value !== 'All') fetchLabelsForGroup(e.target.value);
-                      }}
-                      className="w-full bg-white border-2 border-transparent focus:border-blue-200 p-4 rounded-2xl text-[14px] font-bold text-[#0f172a] shadow-sm outline-none transition-all"
-                    >
-                      <option value="All">All Groups</option>
-                      {centers.map(c => <option key={c.center_id} value={c.center_id}>{c.name}</option>)}
-                    </select>
-                  </div>
-
-                  {/* Label Filter */}
-                  <AnimatePresence>
-                    {viewFilterGroup !== 'All' && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                      >
-                        <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1">Specific Label</p>
-                        <select
-                          value={viewFilterLabel}
-                          onChange={(e) => setViewFilterLabel(e.target.value)}
-                          className="w-full bg-white border-2 border-transparent focus:border-blue-200 p-4 rounded-2xl text-[14px] font-bold text-[#0f172a] shadow-sm outline-none transition-all"
-                        >
-                          <option value="All">All Labels</option>
-                          {(currentGroupLabels[viewFilterGroup] || []).map(l => (
-                            <option key={l.id} value={l.id}>{l.name}</option>
-                          ))}
-                        </select>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  {/* Content Type Filter */}
-                  <div>
-                    <p className="text-[11px] font-black text-gray-400 uppercase tracking-widest mb-2 px-1">Content Type</p>
-                    <select
-                      value={viewFilterType}
-                      onChange={(e) => setViewFilterType(e.target.value)}
-                      className="w-full bg-white border-2 border-transparent focus:border-blue-200 p-4 rounded-2xl text-[14px] font-bold text-[#0f172a] shadow-sm outline-none transition-all"
-                    >
-                      <option value="All">All Types</option>
-                      <option value="quote">Quotes / Text</option>
-                      <option value="image">Images</option>
-                      <option value="youtube">Videos</option>
-                      <option value="url">Links</option>
-                    </select>
-                  </div>
+                {/* Content Type Filter */}
+                <div>
+                  <p className="text-label-sm font-label-sm text-secondary uppercase tracking-widest mb-2 px-1">Content Type</p>
+                  <select
+                    value={viewFilterType}
+                    onChange={(e) => setViewFilterType(e.target.value)}
+                    className="w-full bg-surface-container-lowest border border-hairline focus:border-primary p-4 rounded-xl text-body-md font-body-md text-on-surface shadow-paper outline-none transition-all"
+                  >
+                    <option value="All">All Types</option>
+                    <option value="quote">Quotes / Text</option>
+                    <option value="image">Images</option>
+                    <option value="youtube">Videos</option>
+                    <option value="url">Links</option>
+                  </select>
                 </div>
               </div>
+            </div>
 
-              {/* Published Feed */}
-              <div className="space-y-6 min-h-[40vh]">
-                {isFetchingContent ? (
-                  <div className="flex flex-col items-center justify-center pt-20 gap-3">
-                    <div className="w-8 h-8 border-4 border-[#1a73e8] border-t-transparent rounded-full animate-spin"></div>
-                    <p className="text-gray-500 font-bold">Refreshing library...</p>
-                  </div>
-                ) : publishedContent.length > 0 ? (
-                  <AnimatePresence mode="popLayout">
-                    {publishedContent.map((item, idx) => (
-                      <motion.div
-                        key={item.id || idx}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: idx * 0.05 }}
-                        className="w-full"
-                      >
-                        {/* Quote / Text Format - Only if NOT a YouTube link */}
-                        {(item.content_type === 'quote' || item.content_type === 'text' || item.content_type === '') && !extractYouTubeId(item.content) && (
-                          <div className="bg-white rounded-[40px] p-8 shadow-[0_15px_40px_rgba(0,0,0,0.03)] border border-gray-50 border-l-8 border-l-blue-500">
-                            <div className="flex items-center justify-between mb-4">
-                              <div className="opacity-20">
-                                <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" /></svg>
-                              </div>
-                              <span className="text-[10px] font-black text-gray-300 uppercase tracking-widest">
+            {/* Published Feed */}
+            <div className="space-y-card-gap min-h-[40vh]">
+              {isFetchingContent ? (
+                <div className="flex flex-col items-center justify-center pt-20 gap-3">
+                  <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+                  <p className="text-on-surface-variant font-label-md text-label-md">Refreshing library...</p>
+                </div>
+              ) : publishedContent.length > 0 ? (
+                <AnimatePresence mode="popLayout">
+                  {publishedContent.map((item, idx) => (
+                    <motion.div
+                      key={item.id || idx}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: idx * 0.05 }}
+                      className="w-full"
+                    >
+                      {/* Quote / Text Format - Only if NOT a YouTube link */}
+                      {(item.content_type === 'quote' || item.content_type === 'text' || item.content_type === '') && !extractYouTubeId(item.content) && (
+                        <div className="p-6 rounded-2xl bg-tertiary border border-hairline shadow-paper">
+                          <div className="flex justify-between items-start mb-4">
+                            <span className="material-symbols-outlined fill text-white/30 text-3xl">format_quote</span>
+                            <span className="text-[10px] font-label-sm text-white/70 uppercase tracking-widest">
+                              {new Date(item.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                            </span>
+                          </div>
+                          <p className="font-headline-md text-headline-md-mobile text-white italic mb-4 leading-relaxed">
+                            {item.content}
+                          </p>
+                          <div className="flex items-center justify-between border-t border-white/20 pt-4">
+                            <span className="text-[10px] font-label-sm text-white uppercase tracking-widest bg-white/15 px-2 py-1 rounded-lg">Published Quote</span>
+                            <p className="text-label-sm font-label-sm text-white">View Details</p>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Image Format */}
+                      {(item.content_type === 'image' || item.content_type === 'image_quote') && (
+                        <div className="rounded-2xl bg-surface-container-lowest border border-hairline overflow-hidden shadow-paper">
+                          <div className="relative aspect-[4/5]">
+                            <img
+                              src={item.content.startsWith('http')
+                                ? item.content
+                                : `${import.meta.env.VITE_IMAGE_URL}${item.content.includes('/') ? item.content : '/uploads/content/' + item.content}`}
+                              className="absolute inset-0 w-full h-full object-cover"
+                              alt=""
+                            />
+                            <div className="absolute top-4 right-4 bg-surface/90 backdrop-blur-md px-3 py-1 rounded-full border border-hairline">
+                              <span className="text-[10px] font-label-md text-primary uppercase tracking-wider">
                                 {new Date(item.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                               </span>
                             </div>
-                            <h2 className="text-[18px] font-bold text-[#1e293b] leading-relaxed italic mb-6">
-                              {item.content}
-                            </h2>
-                            <div className="flex items-center justify-between pt-4 border-t border-gray-50">
-                              <span className="text-[10px] font-black text-blue-600 uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg">Published Quote</span>
-                              <p className="text-[11px] font-extrabold text-[#1a73e8]">View Details</p>
-                            </div>
                           </div>
-                        )}
-
-                        {/* Image Format */}
-                        {(item.content_type === 'image' || item.content_type === 'image_quote') && (
-                          <div className="bg-white rounded-[40px] overflow-hidden shadow-[0_15px_40px_rgba(0,0,0,0.03)] border border-gray-50">
-                            <div className="relative aspect-[4/5]">
-                              <img
-                                src={item.content.startsWith('http')
-                                  ? item.content
-                                  : `${import.meta.env.VITE_IMAGE_URL}${item.content.includes('/') ? item.content : '/uploads/content/' + item.content}`}
-                                className="absolute inset-0 w-full h-full object-cover"
-                                alt=""
-                              />
-                              <div className="absolute top-4 right-4">
-                                <span className="px-3 py-1.5 bg-black/50 backdrop-blur-md rounded-full text-[10px] font-black text-white uppercase tracking-widest border border-white/20">
-                                  {new Date(item.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                                </span>
-                              </div>
-                            </div>
-                            <div className="p-6 flex items-center justify-between">
-                              <span className="text-[10px] font-black text-blue-600 uppercase tracking-widest bg-blue-50 px-2 py-1 rounded-lg">Published Image</span>
-                              <p className="text-[11px] font-extrabold text-[#1a73e8]">View Details</p>
-                            </div>
+                          <div className="p-5 flex items-center justify-between">
+                            <span className="text-[10px] font-label-sm text-primary uppercase tracking-widest bg-primary-fixed px-2 py-1 rounded-lg">Published Image</span>
+                            <p className="text-label-sm font-label-sm text-primary">View Details</p>
                           </div>
-                        )}
-
-                        {/* YouTube Format - Catch by type OR by link detection */}
-                        {(item.content_type === 'youtube' || item.content_type === 'video' || extractYouTubeId(item.content)) && (
-                          <div className="bg-white rounded-[40px] overflow-hidden shadow-[0_15px_40px_rgba(0,0,0,0.03)] border border-gray-50">
-                            <div className="aspect-video bg-black">
-                              {extractYouTubeId(item.content) ? (
-                                <iframe
-                                  className="w-full h-full"
-                                  src={`https://www.youtube.com/embed/${extractYouTubeId(item.content)}`}
-                                  title="YouTube video player"
-                                  frameBorder="0"
-                                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                  allowFullScreen
-                                ></iframe>
-                              ) : (
-                                <div className="w-full h-full flex items-center justify-center text-white bg-gray-900 text-[12px] font-bold">
-                                  {item.content}
-                                </div>
-                              )}
-                            </div>
-                            <div className="p-6">
-                              <div className="flex items-center justify-between mb-4">
-                                <span className="text-[10px] font-black text-red-600 uppercase tracking-widest bg-red-50 px-2 py-1 rounded-lg flex items-center gap-2">
-                                  <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></div>
-                                  YouTube Post
-                                </span>
-                                <span className="text-[10px] font-black text-gray-300 uppercase tracking-widest">
-                                  {new Date(item.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                                </span>
-                              </div>
-                              <div className="flex items-center justify-between pt-4 border-t border-gray-50">
-                                <p className="text-[11px] font-medium text-gray-400 truncate max-w-[200px]">{item.content}</p>
-                                <p className="text-[11px] font-extrabold text-[#1a73e8] shrink-0 ml-4">View Details</p>
-                              </div>
-                            </div>
-                          </div>
-                        )}
-
-                        {/* URL / Link Format */}
-                        {(item.content_type === 'url') && (
-                          <div
-                            onClick={() => window.open(item.content, '_blank')}
-                            className="bg-white rounded-[40px] p-8 shadow-[0_15px_40px_rgba(0,0,0,0.03)] border border-gray-50 flex items-center gap-6 cursor-pointer active:scale-[0.98] transition-all"
-                          >
-                            <div className="w-14 h-14 rounded-[20px] bg-blue-50 flex items-center justify-center text-blue-600 flex-shrink-0">
-                              <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center justify-between mb-1">
-                                <h3 className="text-[15px] font-black text-[#1e293b]">Published Link</h3>
-                                <span className="text-[9px] font-black text-gray-300 uppercase tracking-widest">
-                                  {new Date(item.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
-                                </span>
-                              </div>
-                              <p className="text-[12px] font-medium text-gray-400 truncate">{item.content}</p>
-                            </div>
-                          </div>
-                        )}
-                      </motion.div>
-                    ))}
-                  </AnimatePresence>
-                ) : (
-                  <div className="flex flex-col items-center justify-center py-20 bg-gray-50 rounded-[40px] border border-dashed border-gray-200">
-                    <p className="text-gray-400 font-bold">No content found for this audience</p>
-                  </div>
-                )}
-
-                {/* Load More Button */}
-                {hasMoreContent && publishedContent.length >= 5 && (
-                  <div className="flex justify-center pt-2 pb-10">
-                    <button
-                      onClick={loadMoreLibrary}
-                      disabled={isFetchingMoreContents}
-                      className="px-8 py-3 bg-white border-2 border-gray-100 rounded-full text-[13px] font-black text-[#1a73e8] shadow-sm hover:border-gray-200 active:scale-95 transition-all flex items-center gap-2 disabled:opacity-50"
-                    >
-                      {isFetchingMoreContents ? (
-                        <div className="w-4 h-4 border-2 border-[#1a73e8] border-t-transparent rounded-full animate-spin"></div>
-                      ) : (
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" /></svg>
+                        </div>
                       )}
-                      {isFetchingMoreContents ? 'Loading...' : 'Load More Content'}
-                    </button>
-                  </div>
-                )}
-              </div>
+
+                      {/* YouTube Format - Catch by type OR by link detection */}
+                      {(item.content_type === 'youtube' || item.content_type === 'video' || extractYouTubeId(item.content)) && (
+                        <div className="rounded-2xl bg-surface-container-lowest border border-hairline overflow-hidden shadow-paper">
+                          <div className="aspect-video bg-black">
+                            {extractYouTubeId(item.content) ? (
+                              <iframe
+                                className="w-full h-full"
+                                src={`https://www.youtube.com/embed/${extractYouTubeId(item.content)}`}
+                                title="YouTube video player"
+                                frameBorder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowFullScreen
+                              ></iframe>
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-white bg-gray-900 text-label-sm font-label-sm">
+                                {item.content}
+                              </div>
+                            )}
+                          </div>
+                          <div className="p-5">
+                            <div className="flex items-center justify-between mb-4">
+                              <span className="text-[10px] font-label-sm text-tertiary uppercase tracking-widest bg-tertiary-fixed/40 px-2 py-1 rounded-lg flex items-center gap-2">
+                                <div className="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></div>
+                                YouTube Post
+                              </span>
+                              <span className="text-[10px] font-label-sm text-outline uppercase tracking-widest">
+                                {new Date(item.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between border-t border-outline-variant/20 pt-4">
+                              <p className="text-label-sm font-label-sm text-on-surface-variant truncate max-w-[200px]">{item.content}</p>
+                              <p className="text-label-sm font-label-sm text-primary shrink-0 ml-4">View Details</p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* URL / Link Format */}
+                      {(item.content_type === 'url') && (
+                        <div
+                          onClick={() => window.open(item.content, '_blank')}
+                          className="p-6 rounded-2xl bg-surface-container-lowest border border-hairline shadow-paper flex items-center gap-5 cursor-pointer active:scale-[0.98] transition-all"
+                        >
+                          <div className="w-14 h-14 rounded-xl bg-primary-fixed flex items-center justify-center text-primary flex-shrink-0">
+                            <span className="material-symbols-outlined text-[28px]">link</span>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between mb-1">
+                              <h3 className="font-label-md text-label-md text-on-surface">Published Link</h3>
+                              <span className="text-[9px] font-label-sm text-outline uppercase tracking-widest">
+                                {new Date(item.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                              </span>
+                            </div>
+                            <p className="text-label-sm font-label-sm text-on-surface-variant truncate">{item.content}</p>
+                          </div>
+                        </div>
+                      )}
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-20 bg-surface-container-low rounded-2xl border border-dashed border-outline-variant">
+                  <p className="text-outline font-label-md text-label-md">No content found for this audience</p>
+                </div>
+              )}
+
+              {/* Load More Button */}
+              {hasMoreContent && publishedContent.length >= 5 && (
+                <div className="flex justify-center pt-2 pb-10">
+                  <button
+                    onClick={loadMoreLibrary}
+                    disabled={isFetchingMoreContents}
+                    className="px-8 py-3 bg-surface-container-lowest border border-hairline rounded-full text-label-md font-label-md text-primary shadow-paper hover:border-primary active:scale-95 transition-all flex items-center gap-2 disabled:opacity-50"
+                  >
+                    {isFetchingMoreContents ? (
+                      <div className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                    ) : (
+                      <span className="material-symbols-outlined text-[18px]">expand_more</span>
+                    )}
+                    {isFetchingMoreContents ? 'Loading...' : 'Load More Content'}
+                  </button>
+                </div>
+              )}
             </div>
+          </section>
+        )}
+
+        {/* Feedback Toasts */}
+        <AnimatePresence>
+          {(successMessage || errorMessage) && (
+            <motion.div
+              initial={{ opacity: 0, y: 50 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 20 }}
+              className={`app-fixed fixed bottom-24 left-1/2 -translate-x-1/2 z-[100] px-6 py-3 rounded-2xl shadow-xl flex items-center gap-3 border ${successMessage ? 'bg-secondary-container/40 border-secondary-fixed-dim text-secondary' : 'bg-error-container border-error/30 text-on-error-container'
+                }`}
+            >
+              <span className="text-body-md font-label-md">{successMessage || errorMessage}</span>
+            </motion.div>
           )}
-
-          {/* Feedback Toasts */}
-          <AnimatePresence>
-            {(successMessage || errorMessage) && (
-              <motion.div
-                initial={{ opacity: 0, y: 50 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 20 }}
-                className={`fixed bottom-24 left-1/2 -translate-x-1/2 z-[100] px-6 py-3 rounded-2xl shadow-xl flex items-center gap-3 border ${successMessage ? 'bg-green-50 border-green-100 text-green-700' : 'bg-red-50 border-red-100 text-red-700'
-                  }`}
-              >
-                <span className="text-[14px] font-bold">{successMessage || errorMessage}</span>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-        </div>
-      </div>
+        </AnimatePresence>
+      </main>
 
       {/* Reusable Counsellor Bottom Navigation */}
       <CounsellorBottomNavigation />
-
     </div>
   );
 };

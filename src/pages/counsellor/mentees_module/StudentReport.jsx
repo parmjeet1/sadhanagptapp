@@ -40,10 +40,10 @@ const DailyTooltip = ({ dateStr, value, label, position }) => {
   return (
     <motion.div initial={{ opacity: 0, scale: 0.9, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9, y: 10 }}
       className="absolute z-50 pointer-events-none" style={{ left: position.x, top: -65, transform: 'translateX(-50%)' }}>
-      <div className="bg-[#0f172a]/95 backdrop-blur-md text-white px-4 py-2 rounded-2xl shadow-2xl relative border border-white/10 flex flex-col items-center">
-        <div className="text-[9px] font-black text-gray-400 uppercase tracking-[0.2em] mb-0.5">{displayDate}</div>
-        <div className="text-[15px] font-black whitespace-nowrap leading-tight">{value} <span className="text-[11px] font-bold text-gray-400">{label}</span></div>
-        <div className="absolute -bottom-1 w-3 h-3 bg-[#0f172a] rotate-45 border-r border-b border-white/5"></div>
+      <div className="bg-inverse-surface/95 backdrop-blur-md text-inverse-on-surface px-4 py-2 rounded-2xl shadow-2xl relative border border-white/10 flex flex-col items-center">
+        <div className="text-[9px] font-black text-secondary-fixed-dim uppercase tracking-[0.2em] mb-0.5">{displayDate}</div>
+        <div className="text-[15px] font-black whitespace-nowrap leading-tight">{value} <span className="text-[11px] font-bold text-inverse-on-surface/70">{label}</span></div>
+        <div className="absolute -bottom-1 w-3 h-3 bg-inverse-surface rotate-45 border-r border-b border-white/5"></div>
       </div>
     </motion.div>
   );
@@ -76,18 +76,18 @@ const MiniChart = ({ data, dates, color, label }) => {
   const formatY = (v) => isTimeType ? minutesToTime(Math.round(v)) : (Number(v) % 1 === 0 ? v : Number(v).toFixed(1));
   const skipFactor = Math.ceil(data.length / 8);
   return (
-    <div className="relative w-full h-40 mt-8 touch-none" onPointerMove={handleInteraction} onPointerLeave={() => setHoverIndex(null)} onTouchStart={handleInteraction} onTouchMove={handleInteraction} onTouchEnd={() => setTimeout(() => setHoverIndex(null), 1000)}>
+    <div className="relative w-full h-40 mt-2 touch-none" onPointerMove={handleInteraction} onPointerLeave={() => setHoverIndex(null)} onTouchStart={handleInteraction} onTouchMove={handleInteraction} onTouchEnd={() => setTimeout(() => setHoverIndex(null), 1000)}>
       <AnimatePresence>
         {hoverIndex !== null && <DailyTooltip dateStr={dates?.[hoverIndex] || ''} value={isTimeType ? minutesToTime(values[hoverIndex]) : data[hoverIndex]} label={isTimeType ? '' : label} position={tooltipPos} />}
       </AnimatePresence>
       <svg viewBox={`0 0 ${svgWidth} ${svgHeight}`} className="w-full h-full overflow-visible pointer-events-none">
-        <defs><linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={color} stopOpacity="0.2" /><stop offset="100%" stopColor={color} stopOpacity="0" /></linearGradient></defs>
-        <g className="opacity-60">
+        <defs><linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={color} stopOpacity="0.3" /><stop offset="100%" stopColor={color} stopOpacity="0" /></linearGradient></defs>
+        <g className="opacity-70">
           {yTicks.map((yVal, idx) => {
             const yPos = margin.top + height - ((yVal - min) / range) * height; const fVal = formatY(yVal); const split = String(fVal).split(' '); return (
               <g key={`y-${idx}`}>
-                <line x1={margin.left} y1={yPos} x2={margin.left + width} y2={yPos} stroke="#cbd5e1" strokeDasharray="3 3" strokeWidth="1" />
-                <text x={margin.left - 8} y={yPos} fontSize="10" fill="#64748b" textAnchor="end" fontWeight="bold">
+                <line x1={margin.left} y1={yPos} x2={margin.left + width} y2={yPos} stroke="#ddc1b0" strokeDasharray="3 3" strokeWidth="1" />
+                <text x={margin.left - 8} y={yPos} fontSize="10" fill="#8a7264" textAnchor="end" fontWeight="bold">
                   {split.length > 1 ? <><tspan x={margin.left - 8} dy="-2">{split[0]}</tspan><tspan x={margin.left - 8} dy="10" fontSize="8">{split[1]}</tspan></> : <tspan x={margin.left - 8} dy="3">{fVal}</tspan>}
                 </text>
               </g>
@@ -96,8 +96,8 @@ const MiniChart = ({ data, dates, color, label }) => {
           {points.map((p, idx) => {
             if (idx % skipFactor !== 0 && idx !== points.length - 1) return null; const d = dates?.[idx] ? new Date(dates[idx]) : null; const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]; return (
               <g key={`x-${idx}`}>
-                <line x1={p.x} y1={margin.top} x2={p.x} y2={margin.top + height} stroke="#cbd5e1" strokeDasharray="3 3" strokeWidth="1" />
-                {d && !isNaN(d.getTime()) && <text x={p.x} y={margin.top + height + 14} fontSize="9" fill="#94a3b8" textAnchor="middle" fontWeight="bold"><tspan x={p.x} dy="0">{d.getDate()}</tspan><tspan x={p.x} dy="10" fontSize="8">{months[d.getMonth()]}</tspan></text>}
+                <line x1={p.x} y1={margin.top} x2={p.x} y2={margin.top + height} stroke="#ddc1b0" strokeDasharray="3 3" strokeWidth="1" />
+                {d && !isNaN(d.getTime()) && <text x={p.x} y={margin.top + height + 14} fontSize="9" fill="#8a7264" textAnchor="middle" fontWeight="bold"><tspan x={p.x} dy="0">{d.getDate()}</tspan><tspan x={p.x} dy="10" fontSize="8">{months[d.getMonth()]}</tspan></text>}
               </g>
             );
           })}
@@ -119,7 +119,7 @@ const MiniChart = ({ data, dates, color, label }) => {
 // --- End Premium Chart ---
 
 const DUMMY_CHART = ({ label }) => (
-  <div className="w-full h-40 mt-4 flex items-center justify-center text-gray-300 text-[12px] border border-dashed border-gray-200 rounded-xl">No data for {label}</div>
+  <div className="w-full h-40 mt-2 flex items-center justify-center text-outline/50 text-[12px] border border-dashed border-hairline rounded-xl">No data for {label}</div>
 );
 
 
@@ -176,7 +176,7 @@ const StudentReport = () => {
     setIsSending(true);
     postRequest('/cusotm-notification', { user_id: userDetails.user_id, student_id: id, heading: '', description: notificationDesc }, (res) => {
       setIsSending(false);
-      // Handle both { status: 1 } and { success: true } API response wrappers 
+      // Handle both { status: 1 } and { success: true } API response wrappers
       if (res.data?.status === 1 || res.data?.success === true) {
         setIsNotificationModalOpen(false);
         showToast('Notification Sent!');
@@ -197,61 +197,95 @@ const StudentReport = () => {
   const studentInfo = reportData?.student || location.state?.student || { name: 'Loading...' };
 
   return (
-    <div className="min-h-screen bg-white pb-28">
-      <AnimatePresence>{toastMessage && (<motion.div initial={{ y: -20 }} animate={{ y: 0 }} exit={{ y: -20 }} className="fixed top-24 left-0 right-0 z-50 flex justify-center"><div className="bg-gray-800 text-white px-6 py-3 rounded-full shadow-xl font-bold text-sm">{toastMessage}</div></motion.div>)}</AnimatePresence>
-      <div className="flex items-center justify-between px-6 py-6 border-b border-gray-50">
-        <button onClick={() => navigate(-1)}><svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg></button>
-        <h1 className="font-black text-lg">Mentee Report</h1>
-        <div className="w-6" />
-      </div>
-      <div className="px-6 py-8 max-w-md mx-auto">
-        <div className="flex flex-col items-center mb-8">
-          <img src={studentInfo.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(studentInfo.name)}&background=random&color=fff&bold=true`} className="w-24 h-24 rounded-full border-4 border-blue-50 mb-4 shadow-md" />
-          <h2 className="text-2xl font-black text-center">{studentInfo.name}</h2>
-          <p className="text-blue-500 font-bold text-sm mt-1 mb-5">{studentInfo.center_name || 'No Group'} • {studentInfo.label_name || 'No Label'}</p>
+    <div className="min-h-screen bg-background font-body-md text-on-surface pb-32">
+      <div className="golden-glow fixed inset-0 pointer-events-none" />
+      <AnimatePresence>{toastMessage && (<motion.div initial={{ y: -20 }} animate={{ y: 0 }} exit={{ y: -20 }} className="fixed top-24 left-0 right-0 z-50 flex justify-center"><div className="bg-inverse-surface text-inverse-on-surface px-6 py-3 rounded-full shadow-xl font-bold text-sm">{toastMessage}</div></motion.div>)}</AnimatePresence>
 
-          <div className="grid grid-cols-3 gap-2 w-full">
-            <div className="bg-gray-50 rounded-2xl p-3 flex flex-col items-center text-center">
-              <span className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">Label</span>
-              <span className="text-[13px] font-black text-gray-800 leading-tight">{studentInfo.label_name || '—'}</span>
+      {/* Top App Bar */}
+      <header className="sticky top-0 w-full z-40 flex justify-between items-center px-gutter py-base bg-surface/80 backdrop-blur-md border-b border-hairline">
+        <div className="flex items-center gap-4">
+          <button onClick={() => navigate(-1)} aria-label="Go back" className="text-primary hover:opacity-80 transition-opacity">
+            <span className="material-symbols-outlined text-[28px]">arrow_back</span>
+          </button>
+          <h1 className="font-headline-md text-headline-md-mobile text-primary">Mentee Report</h1>
+        </div>
+        <button className="text-primary hover:opacity-80 transition-opacity">
+          <span className="material-symbols-outlined">more_vert</span>
+        </button>
+      </header>
+
+      <main className="relative max-w-md mx-auto px-container-padding pt-6 pb-8">
+        {/* Profile Block */}
+        <section className="flex flex-col items-center mb-section-margin">
+          <div className="relative mb-4">
+            <div className="w-24 h-24 rounded-full border-[3px] border-hairline p-1 shadow-sm">
+              <img src={studentInfo.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(studentInfo.name)}&background=f58220&color=fff&bold=true`} className="w-full h-full rounded-full object-cover" />
             </div>
-            <div className="bg-gray-50 rounded-2xl p-3 flex flex-col items-center text-center">
-              <span className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">Birthday</span>
-              <span className="text-[13px] font-black text-gray-800 leading-tight">{formatDateSnippet(studentInfo.birthday)}</span>
+            <div className="absolute bottom-0 right-0 bg-primary w-6 h-6 rounded-full flex items-center justify-center border-2 border-surface">
+              <span className="material-symbols-outlined text-[14px] text-on-primary" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
             </div>
-            <div className="bg-gray-50 rounded-2xl p-3 flex flex-col items-center text-center">
-              <span className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-1">Joined</span>
-              <span className="text-[13px] font-black text-gray-800 leading-tight">{formatDateSnippet(studentInfo.created_at)}</span>
+          </div>
+          <h2 className="font-headline-lg-mobile text-headline-lg-mobile text-on-surface mb-1 text-center">{studentInfo.name}</h2>
+          <p className="font-label-md text-label-md text-primary-container mb-6 flex items-center gap-1.5">
+            {studentInfo.center_name || 'No Group'} • {studentInfo.label_name || 'No Label'}
+          </p>
+
+          {/* 3-cell stat grid */}
+          <div className="grid grid-cols-3 gap-3 w-full">
+            <div className="bg-surface-container-low border border-hairline rounded-2xl p-3 flex flex-col items-center shadow-paper">
+              <span className="font-label-sm text-label-sm text-outline mb-1 uppercase tracking-wider">Label</span>
+              <span className="font-body-md text-body-md text-on-surface font-semibold leading-tight text-center">{studentInfo.label_name || '—'}</span>
+            </div>
+            <div className="bg-surface-container-low border border-hairline rounded-2xl p-3 flex flex-col items-center shadow-paper">
+              <span className="font-label-sm text-label-sm text-outline mb-1 uppercase tracking-wider">Birthday</span>
+              <span className="font-body-md text-body-md text-on-surface font-semibold leading-tight text-center">{formatDateSnippet(studentInfo.birthday)}</span>
+            </div>
+            <div className="bg-surface-container-low border border-hairline rounded-2xl p-3 flex flex-col items-center shadow-paper overflow-hidden">
+              <span className="font-label-sm text-label-sm text-outline mb-1 uppercase tracking-wider">Joined</span>
+              <span className="font-body-md text-body-md text-on-surface font-semibold leading-tight text-center">{formatDateSnippet(studentInfo.created_at)}</span>
             </div>
           </div>
 
-          <div className="mt-3 flex items-center gap-2 text-gray-400 font-bold text-xs">
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" /></svg>
+          <div className="mt-3 flex items-center gap-2 text-outline font-medium text-xs">
+            <span className="material-symbols-outlined text-[16px]">mail</span>
             <span>{studentInfo.email || 'N/A'}</span>
           </div>
-        </div>
-        <div className="flex p-1 bg-gray-50 rounded-full mb-8">
-          {['7 Days', 'Month', 'Custom'].map(t => <button key={t} onClick={() => setActiveTab(t)} className={`flex-1 py-2 rounded-full font-bold text-sm transition-all ${activeTab === t ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-400'}`}>{t}</button>)}
-        </div>
-        {activeTab === 'Custom' && (
-          <div className="flex gap-4 mb-8">
-            <input type="date" value={customStartDate} onChange={e => setCustomStartDate(e.target.value)} className="flex-1 p-3 bg-gray-50 rounded-xl" />
-            <input type="date" value={customEndDate} onChange={e => setCustomEndDate(e.target.value)} className="flex-1 p-3 bg-gray-50 rounded-xl" />
+        </section>
+
+        {/* Filter Control */}
+        <section className="mb-8">
+          <div className="bg-surface-container-lowest p-1 rounded-full flex gap-1 border border-hairline">
+            {['7 Days', 'Month', 'Custom'].map(t => (
+              <button key={t} onClick={() => setActiveTab(t)} className={`flex-1 py-2 rounded-full font-label-md text-label-md transition-all ${activeTab === t ? 'bg-primary-container text-on-primary' : 'text-on-surface-variant hover:text-primary'}`}>{t}</button>
+            ))}
           </div>
-        )}
-        {isLoading ? <div className="text-center py-20 font-bold text-gray-400">Loading analysis...</div> : (
-          <div className="space-y-10">
+          {activeTab === 'Custom' && (
+            <div className="mt-4 flex items-center gap-2">
+              <input type="date" value={customStartDate} onChange={e => setCustomStartDate(e.target.value)} className="flex-1 bg-surface-container-low border border-hairline rounded-xl h-10 px-3 text-body-md focus:ring-1 focus:ring-primary" />
+              <span className="text-on-surface-variant">to</span>
+              <input type="date" value={customEndDate} onChange={e => setCustomEndDate(e.target.value)} className="flex-1 bg-surface-container-low border border-hairline rounded-xl h-10 px-3 text-body-md focus:ring-1 focus:ring-primary" />
+            </div>
+          )}
+        </section>
+
+        {isLoading ? (
+          <div className="text-center py-20 font-bold text-on-surface-variant">Loading analysis...</div>
+        ) : (
+          <div className="space-y-6">
             {reportData?.activities_analytics?.map(act => (
-              <div key={act.activity_id}>
-                <div className="flex justify-between items-center mb-4">
-                  <span className="font-black">{act.name}</span>
-                  <span className="text-xs font-bold text-gray-400">{act.label}: {formatValue(act.value)}</span>
+              <div key={act.activity_id} className="bg-surface-container-lowest border border-hairline rounded-2xl p-5 shadow-paper">
+                <div className="flex justify-between items-start mb-2">
+                  <h3 className="font-headline-md text-headline-md text-on-surface">{act.name}</h3>
+                  <div className="text-right">
+                    <span className="text-primary font-bold text-headline-md">{formatValue(act.value)}</span>
+                    <span className="block text-label-sm text-on-surface-variant uppercase tracking-wider">{act.label}</span>
+                  </div>
                 </div>
                 {act.daily_data && act.daily_data.length > 0 ? (
                   <MiniChart
                     data={act.daily_data.map(d => d.count)}
                     dates={act.daily_data.map(d => d.activity_date)}
-                    color={act.color || '#1a73e8'}
+                    color={act.color || '#964900'}
                     label={act.label}
                   />
                 ) : (
@@ -261,31 +295,52 @@ const StudentReport = () => {
             ))}
           </div>
         )}
-      </div>
-      <div className="fixed bottom-[80px] left-0 right-0 px-6 py-4 max-w-md mx-auto bg-white/80 backdrop-blur-md flex gap-3">
-        <button onClick={() => navigate(`/counsellor/mentee/${id}/conversation`, { state: { student: studentInfo } })} className="flex-1 py-4 bg-indigo-600 rounded-2xl font-black text-sm text-white shadow-lg shadow-indigo-500/30 flex items-center justify-center gap-2">
+      </main>
+
+      {/* Fixed Bottom Action Bar */}
+      <div className="fixed bottom-[80px] left-0 right-0 z-40 px-4 pt-4 pb-4 max-w-md mx-auto bg-surface/90 backdrop-blur-xl border-t border-hairline flex gap-3">
+        <button onClick={() => navigate(`/counsellor/mentee/${id}/conversation`, { state: { student: studentInfo } })} className="flex-1 h-14 rounded-full bg-tertiary text-on-tertiary font-label-md text-label-md flex items-center justify-center gap-2 shadow-paper hover:brightness-110 active:scale-95 transition-all">
+          <span className="material-symbols-outlined text-[20px]">edit_note</span>
           Counselling Notes
         </button>
-        <button onClick={() => setIsNotificationModalOpen(true)} className="flex-1 py-4 bg-blue-600 rounded-2xl font-black text-sm text-white shadow-lg shadow-blue-500/30 flex items-center justify-center gap-2">
-          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M21 6.5C21 8.98 18.76 11 16 11s-5-2.02-5-4.5S13.24 2 16 2s5 2.02 5 4.5zM16 3c-2.21 0-4 1.12-4 2.5S13.79 8 16 8s4-1.12 4-2.5S18.21 3 16 3zm-1 13H4a2 2 0 0 1-2-2v-1c0-2.66 5.33-4 8-4 .92 0 2.06.17 3.18.47A7.5 7.5 0 0 0 13 11.1C12.12 10.96 11.08 10.9 10 10.9 7.33 10.9 2 12.13 2 14v1h13v-1c0-.34.04-.67.1-1l.9.1zm-5-5C7.24 11 5 8.98 5 6.5S7.24 2 10 2c1.26 0 2.41.44 3.27 1.15A6.58 6.58 0 0 0 11 6.5c0 1.56.62 2.98 1.63 4.03A5.33 5.33 0 0 1 10 11z" /></svg>
+        <button onClick={() => setIsNotificationModalOpen(true)} className="flex-1 h-14 rounded-full saffron-gradient text-on-primary font-label-md text-label-md flex items-center justify-center gap-2 shadow-paper hover:brightness-110 active:scale-95 transition-all">
+          <span className="material-symbols-outlined text-[20px]">send</span>
           Notify
         </button>
       </div>
+
+      {/* Bottom Sheet Modal */}
       <AnimatePresence>
         {isNotificationModalOpen && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm" onClick={() => setIsNotificationModalOpen(false)}>
-            <motion.div initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', damping: 25, stiffness: 300 }} className="bg-white w-full max-w-md p-8 rounded-t-3xl shadow-2xl relative" onClick={(e) => e.stopPropagation()}>
-              <button onClick={() => setIsNotificationModalOpen(false)} className="absolute top-6 right-6 p-2 bg-gray-50 text-gray-400 rounded-full hover:bg-gray-100 hover:text-gray-600 transition-colors">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
-              </button>
-              <h2 className="text-xl font-black mb-6 pr-10">Send Notification</h2>
-              <textarea value={notificationDesc} onChange={e => setNotificationDesc(e.target.value)} placeholder="Message..." rows={4} className="w-full p-4 bg-gray-50 rounded-xl mb-6 outline-none border border-transparent focus:border-blue-100" />
-              <button onClick={handleSendNotification} disabled={isSending} className="w-full bg-blue-600 text-white py-4 rounded-2xl font-black shadow-lg shadow-blue-600/20">{isSending ? 'Sending...' : 'Send Now'}</button>
-              <button onClick={() => setIsNotificationModalOpen(false)} className="w-full py-4 text-gray-400 font-bold">Cancel</button>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[60] flex items-end justify-center bg-black/40 backdrop-blur-sm" onClick={() => setIsNotificationModalOpen(false)}>
+            <motion.div initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ type: 'spring', damping: 25, stiffness: 300 }} className="bg-surface-container-lowest w-full max-w-md p-6 rounded-t-2xl border-t border-hairline shadow-paper relative" onClick={(e) => e.stopPropagation()}>
+              <div className="w-12 h-1.5 bg-outline-variant/30 rounded-full mx-auto mb-6"></div>
+              <div className="flex items-center gap-4 mb-6">
+                <div className="w-12 h-12 rounded-full overflow-hidden border border-hairline">
+                  <img src={studentInfo.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(studentInfo.name)}&background=f58220&color=fff&bold=true`} className="w-full h-full object-cover" />
+                </div>
+                <div>
+                  <h4 className="font-headline-md text-headline-md text-on-surface leading-tight">Send Notification</h4>
+                  <p className="text-label-sm text-on-surface-variant">To: {studentInfo.name}</p>
+                </div>
+              </div>
+              <div className="mb-6">
+                <label className="block font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest mb-2 px-1">Message</label>
+                <textarea value={notificationDesc} onChange={e => setNotificationDesc(e.target.value)} placeholder="Type your encouragement or feedback..." rows={4} className="w-full bg-surface-container-low border border-hairline rounded-2xl p-4 focus:ring-1 focus:ring-primary focus:border-primary text-body-md resize-none placeholder:text-on-surface-variant/40 outline-none" />
+              </div>
+              <div className="space-y-3">
+                <button onClick={handleSendNotification} disabled={isSending} className="w-full h-14 rounded-full saffron-gradient text-on-primary font-label-md text-label-md flex items-center justify-center gap-2 shadow-lg disabled:opacity-60">
+                  {isSending ? 'Sending...' : 'Send Encouragement'}
+                </button>
+                <button onClick={() => setIsNotificationModalOpen(false)} className="w-full h-12 rounded-full text-on-surface-variant font-label-md text-label-md flex items-center justify-center">
+                  Cancel
+                </button>
+              </div>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
+
       <CounsellorBottomNavigation />
     </div>
   );

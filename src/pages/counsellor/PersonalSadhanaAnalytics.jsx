@@ -84,10 +84,10 @@ const DailyTooltip = ({ dateStr, value, label, position }) => {
       transform: 'translateX(-50%)' 
     }}
   >
-    <div className="bg-[#0f172a]/95 backdrop-blur-md text-white px-4 py-2 rounded-2xl shadow-2xl relative border border-white/10 flex flex-col items-center">
-      <div className="text-[9px] font-black text-gray-400 uppercase tracking-[0.2em] mb-0.5">{displayDate}</div>
-      <div className="text-[15px] font-black whitespace-nowrap leading-tight">{value} <span className="text-[11px] font-bold text-gray-400">{label}</span></div>
-      <div className="absolute -bottom-1 w-3 h-3 bg-[#0f172a] rotate-45 border-r border-b border-white/5"></div>
+    <div className="bg-[#3b2e25]/95 backdrop-blur-md text-[#ffede4] px-4 py-2 rounded-2xl shadow-2xl relative border border-white/10 flex flex-col items-center">
+      <div className="text-[9px] font-black text-[#ffede4]/60 uppercase tracking-[0.2em] mb-0.5">{displayDate}</div>
+      <div className="text-[15px] font-black whitespace-nowrap leading-tight">{value} <span className="text-[11px] font-bold text-[#ffede4]/60">{label}</span></div>
+      <div className="absolute -bottom-1 w-3 h-3 bg-[#3b2e25] rotate-45 border-r border-b border-white/5"></div>
     </div>
   </motion.div>
   );
@@ -188,8 +188,8 @@ const MiniChart = ({ data, dates, color, label }) => {
               const splitVal = String(fVal).split(' ');
               return (
                  <g key={`y-${idx}`}>
-                   <line x1={margin.left} y1={yPos} x2={margin.left + width} y2={yPos} stroke="#cbd5e1" strokeDasharray="3 3" strokeWidth="1" />
-                   <text x={margin.left - 8} y={yPos} fontSize="10" fill="#64748b" textAnchor="end" fontWeight="bold">
+                   <line x1={margin.left} y1={yPos} x2={margin.left + width} y2={yPos} stroke="#ddc1b0" strokeDasharray="3 3" strokeWidth="1" />
+                   <text x={margin.left - 8} y={yPos} fontSize="10" fill="#8a7264" textAnchor="end" fontWeight="bold">
                      {splitVal.length > 1 ? (
                         <>
                          <tspan x={margin.left - 8} dy="-2">{splitVal[0]}</tspan>
@@ -214,9 +214,9 @@ const MiniChart = ({ data, dates, color, label }) => {
               const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
               return (
                  <g key={`x-${idx}`}>
-                   <line x1={p.x} y1={margin.top} x2={p.x} y2={margin.top + height} stroke="#cbd5e1" strokeDasharray="3 3" strokeWidth="1" />
+                   <line x1={p.x} y1={margin.top} x2={p.x} y2={margin.top + height} stroke="#ddc1b0" strokeDasharray="3 3" strokeWidth="1" />
                    {d && (
-                     <text x={p.x} y={margin.top + height + 14} fontSize="9" fill="#94a3b8" textAnchor="middle" fontWeight="bold">
+                     <text x={p.x} y={margin.top + height + 14} fontSize="9" fill="#8a7264" textAnchor="middle" fontWeight="bold">
                        <tspan x={p.x} dy="0">{d.getDate()}</tspan>
                        <tspan x={p.x} dy="10" fontSize="8">{months[d.getMonth()]}</tspan>
                      </text>
@@ -351,20 +351,21 @@ const PersonalSadhanaAnalytics = () => {
           const t = (act.activity_type || act.type || '').toLowerCase();
           const l = (act.label || '').toLowerCase();
           
-          let resolvedColor = act.color || '#1a73e8';
+          let resolvedColor = act.color || '#f58220';
           let resolvedLabel = act.label || 'Count';
-          
+
           // Detect if it is a time type based on type or label or name
           const isTimeNode = t === 'time' || l.includes('time') || l.includes('target') || n.includes('time');
 
+          // Saffron design palette: line stroke is primary-container (#f58220) across all charts
           if (isTimeNode) {
-            resolvedColor = '#06b6d4';
+            resolvedColor = '#f58220';
             resolvedLabel = 'Time';
-          } else if (n.includes('chant')) { resolvedColor = '#1a73e8'; resolvedLabel = 'Rounds'; }
-          else if (n.includes('read')) { resolvedColor = '#a855f7'; resolvedLabel = 'Pages'; }
-          else if (n.includes('meditat') || n.includes('hear') || l.includes('min')) { resolvedColor = '#20c997'; resolvedLabel = 'Mins'; }
-          else if (t === 'numb' || t === 'count') { resolvedColor = '#f59e0b'; resolvedLabel = 'Count'; }
-          else if (t === 'boolean' || t === 'yes/no' || t === 'yes_no') { resolvedColor = '#10b981'; resolvedLabel = 'Times'; }
+          } else if (n.includes('chant')) { resolvedColor = '#f58220'; resolvedLabel = 'Rounds'; }
+          else if (n.includes('read')) { resolvedColor = '#f58220'; resolvedLabel = 'Pages'; }
+          else if (n.includes('meditat') || n.includes('hear') || l.includes('min')) { resolvedColor = '#f58220'; resolvedLabel = 'Mins'; }
+          else if (t === 'numb' || t === 'count') { resolvedColor = '#f58220'; resolvedLabel = 'Count'; }
+          else if (t === 'boolean' || t === 'yes/no' || t === 'yes_no') { resolvedColor = '#f58220'; resolvedLabel = 'Times'; }
 
           // Clean up time values and handle formatting
           let displayVal = act.value ?? act.average_count ?? 0;
@@ -396,78 +397,76 @@ const PersonalSadhanaAnalytics = () => {
   }, [activeTab, fromDate, toDate, userDetails]);
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] font-sans pb-28 relative overflow-x-hidden">
-      <div className="w-full max-w-md mx-auto">
-        
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 pt-10 pb-6">
-          <button 
-            onClick={() => navigate('/counsellor/dashboard')}
-            className="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center text-[#0f172a] active:scale-95 transition-all"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
-          </button>
-          
-          <div className="flex flex-col items-center">
-            <h1 className="text-[20px] font-extrabold text-[#0f172a] tracking-tight mt-1">My Sadhana</h1>
-          </div>
-          
-          <button 
-            onClick={() => setShowNotifications(true)}
-            className="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center text-[#0f172a] active:scale-95 transition-all relative"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
-          </button>
-        </div>
+    <div className="min-h-screen bg-background font-['Plus_Jakarta_Sans',sans-serif] pb-28 relative overflow-x-hidden text-on-surface">
+      {/* Sticky Top App Bar */}
+      <header className="sticky top-0 w-full z-50 flex justify-between items-center px-4 py-3 bg-surface/80 backdrop-blur-md border-b border-hairline">
+        <button
+          onClick={() => navigate('/counsellor/dashboard')}
+          className="w-10 h-10 flex items-center justify-center text-tertiary transition-opacity hover:opacity-80 active:scale-95"
+        >
+          <span className="material-symbols-outlined">arrow_back_ios_new</span>
+        </button>
 
-        {/* Tabs / Segmented Control */}
-        <div className="px-6 mb-6">
-          <div className="bg-white p-1.5 rounded-[24px] shadow-sm flex items-center justify-between">
+        <h1 className="font-['EB_Garamond',serif] text-[24px] leading-8 font-medium text-tertiary">My Sadhana</h1>
+
+        <button
+          onClick={() => setShowNotifications(true)}
+          className="w-10 h-10 flex items-center justify-center text-tertiary transition-opacity hover:opacity-80 active:scale-95 relative"
+        >
+          <span className="material-symbols-outlined">notifications</span>
+        </button>
+      </header>
+
+      <main className="w-full max-w-md mx-auto px-6 pt-2">
+
+        {/* Segmented Control */}
+        <section className="mt-6">
+          <div className="flex bg-surface-container-lowest p-1 rounded-full border border-hairline">
             {tabs.map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`flex-1 py-3 rounded-[20px] text-[15px] font-bold transition-all ${
-                  activeTab === tab 
-                    ? 'bg-[#1a73e8] text-white shadow-md shadow-blue-500/20' 
-                    : 'text-gray-400 hover:text-gray-600'
+                className={`flex-1 py-2 text-center rounded-full text-[14px] font-semibold tracking-[0.05em] transition-all ${
+                  activeTab === tab
+                    ? 'bg-primary-container text-white shadow-sm'
+                    : 'text-outline hover:text-primary'
                 }`}
               >
                 {tab}
               </button>
             ))}
           </div>
-        </div>
+        </section>
 
         {/* Custom Date Picker Section */}
         <AnimatePresence>
           {activeTab === 'Custom' && (
-            <motion.div 
+            <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              className="px-6 mb-8 overflow-hidden"
+              className="mt-6 overflow-hidden"
             >
-              <div className="bg-white p-6 rounded-[32px] shadow-sm border border-gray-50 flex items-center gap-4">
+              <div className="bg-surface-container-low p-5 rounded-2xl border border-hairline flex items-center gap-4">
                 <div className="flex-1 space-y-1.5">
-                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-2">From</label>
-                  <input 
-                    type="date" 
+                  <label className="text-[10px] font-bold text-outline uppercase tracking-widest ml-1">From</label>
+                  <input
+                    type="date"
                     value={fromDate}
                     onChange={(e) => setFromDate(e.target.value)}
-                    className="w-full bg-[#f8fafc] text-[#0f172a] font-bold text-[14px] rounded-2xl py-3 px-4 outline-none border border-transparent focus:border-blue-100 transition-all cursor-pointer"
+                    className="w-full bg-surface-container-lowest text-on-surface font-semibold text-[14px] rounded-xl py-3 px-4 outline-none border border-hairline focus:border-primary-container transition-all cursor-pointer"
                   />
                 </div>
-                <div className="text-gray-300 pt-5">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                <div className="text-outline pt-5">
+                  <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
                 </div>
                 <div className="flex-1 space-y-1.5">
-                  <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-2">To</label>
-                  <input 
-                    type="date" 
+                  <label className="text-[10px] font-bold text-outline uppercase tracking-widest ml-1">To</label>
+                  <input
+                    type="date"
                     value={toDate}
                     onChange={(e) => setToDate(e.target.value)}
-                    className="w-full bg-[#f8fafc] text-[#0f172a] font-bold text-[14px] rounded-2xl py-3 px-4 outline-none border border-transparent focus:border-blue-100 transition-all cursor-pointer"
+                    className="w-full bg-surface-container-lowest text-on-surface font-semibold text-[14px] rounded-xl py-3 px-4 outline-none border border-hairline focus:border-primary-container transition-all cursor-pointer"
                   />
                 </div>
               </div>
@@ -475,76 +474,76 @@ const PersonalSadhanaAnalytics = () => {
           )}
         </AnimatePresence>
 
-        {/* Date Range Label (Shown when not in custom mode or as header) */}
+        {/* Date Range Label */}
         {activeTab !== 'Custom' && (
-          <div className="text-center mb-8">
-            <span className="text-[16px] font-bold text-gray-400">
+          <div className="text-center mt-6">
+            <span className="text-[15px] font-semibold text-outline">
                {activeTab === 'Weekly' ? 'Last 7 Days' : 'Last 30 Days'}
             </span>
           </div>
         )}
 
         {/* Cards List */}
-        <div className="px-6 space-y-8 min-h-[50vh]">
+        <div className="mt-8 flex flex-col gap-6 min-h-[50vh]">
           {isLoading ? (
             <div className="flex flex-col items-center justify-center pt-20 gap-3">
-              <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-              <p className="text-gray-500 font-medium">Loading analytics...</p>
+              <div className="w-8 h-8 border-4 border-primary-container border-t-transparent rounded-full animate-spin"></div>
+              <p className="text-outline font-medium">Loading analytics...</p>
             </div>
           ) : activitiesData.length > 0 ? (
-            activitiesData.map((activity, idx) => (
-            <motion.div
-              key={activity.name}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.1 }}
-              className="bg-white rounded-[40px] p-8 shadow-[0_15px_40px_rgba(0,0,0,0.03)] border border-gray-50 flex flex-col relative overflow-visible group"
-            >
-              {/* Badge */}
-              <div className="absolute top-8 right-8">
-                <span className={`px-4 py-1.5 rounded-full text-[12px] font-extrabold flex items-center gap-1.5 ${
-                  activity.trend === 'Stable' 
-                    ? 'bg-[#f0f7ff] text-[#1a73e8]' 
-                    : 'bg-[#f0fdf4] text-[#16a34a]'
-                }`}>
-                  {activity.trend !== 'Stable' && (
-                    <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clipRule="evenodd" /></svg>
-                  )}
-                  {activity.trend}
-                </span>
-              </div>
+            activitiesData.map((activity, idx) => {
+              const isStable = activity.trend === 'Stable';
+              return (
+              <motion.div
+                key={activity.name}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: idx * 0.1 }}
+                className="bg-surface-container-lowest rounded-2xl p-6 shadow-[0px_10px_30px_rgba(42,30,22,0.05)] border border-hairline flex flex-col relative overflow-visible group"
+              >
+                {/* Header row: label + trend badge */}
+                <div className="flex justify-between items-start mb-2">
+                  <span className="text-[12px] font-semibold text-outline uppercase tracking-widest">{activity.name}</span>
+                  <div className={`flex items-center gap-1 px-2 py-0.5 rounded-full border ${
+                    isStable
+                      ? 'bg-surface-container-high text-on-surface-variant border-hairline'
+                      : 'bg-green-50 text-green-700 border-green-100'
+                  }`}>
+                    <span className="material-symbols-outlined text-[14px]">{isStable ? 'remove' : 'trending_up'}</span>
+                    <span className="text-[10px] font-semibold uppercase tracking-wide">{activity.trend}</span>
+                  </div>
+                </div>
 
-              <div className="mb-2">
-                <span className="text-[12px] font-black text-gray-300 uppercase tracking-[0.14em]">{activity.name}</span>
-                <div className="mt-2 flex items-baseline gap-2">
-                  <span className={`${String(activity.value).length > 6 ? 'text-[32px]' : 'text-[48px]'} font-black text-[#0f172a] leading-none tracking-tight`}>
+                {/* Metric */}
+                <div className="flex items-baseline gap-2 mb-2">
+                  <span className={`${String(activity.value).length > 6 ? 'text-[32px]' : 'text-[40px]'} font-['EB_Garamond',serif] font-semibold text-tertiary leading-none tracking-tight`}>
                     {activity.value}
                   </span>
-                  <span className="text-[17px] font-bold text-gray-400">{activity.label}</span>
+                  <span className="text-[16px] font-normal text-outline">{activity.label}</span>
                 </div>
-              </div>
 
-              {/* Interative Premium Chart */}
-              <MiniChart 
-                data={activity.data} 
-                dates={activity.dates}
-                color={activity.color} 
-                label={activity.label}
-              />
-            </motion.div>
-          ))
-        ) : (
+                {/* Interactive Premium Chart */}
+                <MiniChart
+                  data={activity.data}
+                  dates={activity.dates}
+                  color={activity.color}
+                  label={activity.label}
+                />
+              </motion.div>
+              );
+            })
+          ) : (
             <div className="text-center pt-10">
-              <p className="text-gray-500 font-medium text-lg">No analytics data found</p>
+              <p className="text-outline font-medium text-lg">No analytics data found</p>
             </div>
-        )}
+          )}
         </div>
 
-      </div>
+      </main>
 
       {/* Overlays */}
       <NotificationsPanel isOpen={showNotifications} onClose={() => setShowNotifications(false)} />
-      
+
       <CounsellorBottomNavigation />
     </div>
   );

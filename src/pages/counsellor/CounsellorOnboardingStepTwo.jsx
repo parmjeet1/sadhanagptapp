@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { postRequest, getRequest } from '../../services/api';
 import { processResponse } from '../../utils/apiUtils';
-import {  AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 
 const CounsellorOnboardingStepTwo = () => {
   const navigate = useNavigate();
@@ -38,7 +38,7 @@ const CounsellorOnboardingStepTwo = () => {
       try {
         const rawData = userDataParam || userParam;
         initialDetails = JSON.parse(decodeURIComponent(rawData));
-       
+
         localStorage.setItem('user_details', JSON.stringify(initialDetails));
         setUserDetails(initialDetails);
         window.history.replaceState({}, document.title, window.location.pathname);
@@ -75,7 +75,7 @@ const CounsellorOnboardingStepTwo = () => {
        } else if (res && Array.isArray(res.temples)) {
            templeData = res.temples;
        }
-       
+
        if (Array.isArray(templeData) && templeData.length > 0) {
            setTemples(templeData);
        } else {
@@ -93,7 +93,7 @@ const CounsellorOnboardingStepTwo = () => {
 
   const handleContinue = async () => {
     const userRole = userDetails?.userRole || 'counsellor';
-    
+
     const finalData = {
       name: formData.name,
       email: formData.email,
@@ -105,10 +105,10 @@ const CounsellorOnboardingStepTwo = () => {
       added_from: "Web App",
       google_id: userDetails?.google_id || userDetails?.id,
       profile: userDetails?.picture || null
-      
+
     };
 
-   
+
     postRequest('/on-boarding', finalData, (response) => {
       const { message, type } = processResponse(response);
       const res = response.data;
@@ -118,12 +118,12 @@ const CounsellorOnboardingStepTwo = () => {
           const existingDetails = JSON.parse(localStorage.getItem('user_details') || '{}');
           const updatedDetails = {
             ...existingDetails,
-            ...(res.data || res) 
+            ...(res.data || res)
           };
           localStorage.setItem('user_details', JSON.stringify(updatedDetails));
           setUserDetails(res.data);
         }
-       navigate('/counsellor/dashboard'); 
+       navigate('/counsellor/dashboard');
         // showToast(message || "Onboarding completed successfully!", "success");
         // setTimeout(() => navigate('/counsellor/dashboard'), 1500);
       } else {
@@ -133,113 +133,143 @@ const CounsellorOnboardingStepTwo = () => {
     });
   };
 
-  return (
-    <div className="min-h-screen bg-white flex justify-center font-sans">
-      <div className="w-full max-w-md bg-white flex flex-col relative">
+  const isDisabled = !formData.name || !formData.email || !formData.mobile || !formData.templeId;
 
-        <div className="pt-6 pb-2 px-6 flex flex-col gap-4 sticky top-0 bg-white z-10 w-full">
-          <div className="flex items-center justify-between">
+  return (
+    <div className="min-h-screen bg-background text-on-background font-body-md flex justify-center selection:bg-primary-fixed">
+      <div className="w-full max-w-md bg-background flex flex-col relative min-h-screen">
+
+        {/* Sticky Top Header */}
+        <header className="sticky top-0 z-50 bg-surface/80 backdrop-blur-md px-6 py-4 border-b border-hairline">
+          <div className="flex items-center justify-between mb-4">
             <button
               onClick={() => navigate(-1)}
-              className="p-1 -ml-1 text-[#0f172a] hover:bg-gray-50 rounded-full transition-colors"
+              className="w-10 h-10 flex items-center justify-start text-on-surface-variant hover:opacity-80 transition-opacity"
             >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
+              <span className="material-symbols-outlined">arrow_back</span>
             </button>
-            <div className="flex items-center gap-1.5">
-              <div className="w-2 h-2 rounded-full bg-gray-200" />
-              <div className="w-8 h-2 rounded-full bg-blue-600" />
+            {/* Progress dots — final counsellor step: 2 dots, 2nd active */}
+            <div className="flex items-center gap-2">
+              <div className="w-2.5 h-2.5 rounded-full bg-surface-container-high" />
+              <div className="w-8 h-2.5 rounded-full bg-primary-container" />
             </div>
+            <div className="w-10" />
           </div>
-          <div>
-            <h1 className="text-[28px] font-extrabold text-[#0f172a] tracking-tight leading-tight"> Almost there </h1>
-            <p className="text-[15px] font-medium text-[#64748b] mt-1.5 leading-relaxed"> Complete your Counsellor profile </p>
-          </div>
-        </div>
+        </header>
 
-        <div className="flex-1 overflow-y-auto px-6 pt-6 pb-24 hide-scrollbar">
-          <div className="flex flex-col gap-5">
-            <div>
-              <label className="block text-[13px] font-bold text-[#475569] uppercase tracking-wider mb-2 ml-1"> Full Name </label>
+        {/* Scrollable Content */}
+        <main className="flex-1 overflow-y-auto px-6 pt-8 pb-32 hide-scrollbar">
+          {/* Hero Section */}
+          <section className="mb-10">
+            <h1 className="font-display text-headline-lg-mobile text-tertiary mb-2">Almost there</h1>
+            <p className="font-body-md text-body-md text-outline">Complete your Counsellor profile</p>
+          </section>
+
+          {/* Form Section */}
+          <div className="space-y-6">
+            <div className="space-y-1.5">
+              <label className="block font-label-sm text-label-sm text-outline uppercase tracking-wider ml-1">Full Name</label>
               <input
                 type="text"
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                placeholder="Enter your name"
-                className="w-full bg-[#f8fafc] border-2 border-transparent focus:border-blue-500 focus:bg-white text-[#0f172a] text-[15px] font-semibold px-4 py-3.5 rounded-xl outline-none transition-all placeholder:font-medium placeholder:text-gray-400"
+                placeholder="Arjuna Pandava"
+                className="w-full bg-surface-container-low border border-hairline rounded-xl px-4 py-3.5 text-on-surface placeholder:text-outline-variant outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/40 transition-all"
               />
             </div>
-            <div>
-              <label className="block text-[13px] font-bold text-[#475569] uppercase tracking-wider mb-2 ml-1"> Email Address </label>
+
+            <div className="space-y-1.5">
+              <label className="block font-label-sm text-label-sm text-outline uppercase tracking-wider ml-1">Email Address</label>
               <input
                 type="email"
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
-                placeholder="Enter your email"
-                className="w-full bg-[#f8fafc] border-2 border-transparent focus:border-blue-500 focus:bg-white text-[#0f172a] text-[15px] font-semibold px-4 py-3.5 rounded-xl outline-none transition-all placeholder:font-medium placeholder:text-gray-400"
+                placeholder="devotee@sadhana.com"
+                className="w-full bg-surface-container-low border border-hairline rounded-xl px-4 py-3.5 text-on-surface placeholder:text-outline-variant outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/40 transition-all"
               />
             </div>
-            <div>
-              <label className="block text-[13px] font-bold text-[#475569] uppercase tracking-wider mb-2 ml-1"> Mobile Number </label>
-              <input
-                type="tel"
-                name="mobile"
-                value={formData.mobile}
-                onChange={handleChange}
-                placeholder="Enter your mobile number"
-                className="w-full bg-[#f8fafc] border-2 border-transparent focus:border-blue-500 focus:bg-white text-[#0f172a] text-[15px] font-semibold px-4 py-3.5 rounded-xl outline-none transition-all placeholder:font-medium placeholder:text-gray-400"
-              />
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="block font-label-sm text-label-sm text-outline uppercase tracking-wider ml-1">Mobile</label>
+                <input
+                  type="tel"
+                  name="mobile"
+                  value={formData.mobile}
+                  onChange={handleChange}
+                  placeholder="+91 00000 00000"
+                  className="w-full bg-surface-container-low border border-hairline rounded-xl px-4 py-3.5 text-on-surface placeholder:text-outline-variant outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/40 transition-all"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block font-label-sm text-label-sm text-outline uppercase tracking-wider ml-1">Date of Birth</label>
+                <input
+                  type="date"
+                  name="birthday"
+                  value={formData.birthday}
+                  onChange={handleChange}
+                  className="w-full bg-surface-container-low border border-hairline rounded-xl px-4 py-3.5 text-on-surface placeholder:text-outline-variant outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/40 transition-all"
+                />
+              </div>
             </div>
-            <div>
-              <label className="block text-[13px] font-bold text-[#475569] uppercase tracking-wider mb-2 ml-1">Birthday </label>
-              <input
-                type="date"
-                name="birthday"
-                value={formData.birthday}
-                onChange={handleChange}
-                placeholder="Enter your Birth Date"
-                className="w-full bg-[#f8fafc] border-2 border-transparent focus:border-blue-500 focus:bg-white text-[#0f172a] text-[15px] font-semibold px-4 py-3.5 rounded-xl outline-none transition-all placeholder:font-medium placeholder:text-gray-400"
-              />
+
+            <div className="flex items-center gap-2 px-1 opacity-70">
+              <span className="material-symbols-outlined text-[16px] text-outline">lock</span>
+              <span className="font-label-sm text-label-sm text-outline">Your data is kept sacred and never shared.</span>
             </div>
-            <div className="relative">
-              <label className="block text-[13px] font-bold text-[#475569] uppercase tracking-wider mb-2 ml-1"> Temple / Center Name </label>
-              <div className="relative">
-                  <select
-                    name="templeId"
-                    value={formData.templeId}
-                    onChange={handleChange}
-                    disabled={isFetchingTemples || temples.length === 0}
-                    className="w-full appearance-none bg-[#f8fafc] border-2 border-transparent focus:border-blue-500 focus:bg-white text-[#0f172a] text-[15px] font-semibold px-4 py-3.5 pr-10 rounded-xl outline-none transition-all disabled:opacity-60"
-                  >
-                    <option value="" disabled className="text-gray-400">
-                      {isFetchingTemples ? "Fetching temples..." : "Select your base temple..."}
-                    </option>
-                    {temples.map(temple => {
-                        const id = temple.temple_id || temple.id;
-                        const name = temple.temple_name || temple.name;
-                        return <option key={id} value={id}>{name}</option>;
-                    })}
-                  </select>
-                  <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-500">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" /></svg>
-                  </div>
+
+            {/* Divider */}
+            <div className="py-4">
+              <hr className="border-hairline" />
+            </div>
+
+            {/* Temple / Centre Section */}
+            <div className="space-y-4">
+              <div className="flex flex-col gap-1">
+                <label className="font-headline-md text-headline-md text-tertiary font-display">Find your centre</label>
+                <p className="font-label-sm text-label-sm text-outline">Select the temple or centre you serve</p>
+              </div>
+              <div className="relative group">
+                <select
+                  name="templeId"
+                  value={formData.templeId}
+                  onChange={handleChange}
+                  disabled={isFetchingTemples || temples.length === 0}
+                  className="w-full appearance-none bg-surface-container-low border border-hairline rounded-xl px-4 py-3.5 pr-12 text-on-surface outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/40 transition-all disabled:opacity-60"
+                >
+                  <option value="" disabled>
+                    {isFetchingTemples ? "Fetching temples..." : "Select your base temple..."}
+                  </option>
+                  {temples.map(temple => {
+                    const id = temple.temple_id || temple.id;
+                    const name = temple.temple_name || temple.name;
+                    return <option key={id} value={id}>{name}</option>;
+                  })}
+                </select>
+                <span className="material-symbols-outlined pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-outline">expand_more</span>
               </div>
             </div>
           </div>
-        </div>
+        </main>
 
-        <div className="fixed sm:absolute bottom-0 left-0 right-0 p-6 bg-white border-t border-gray-100 z-20">
+        {/* Sticky Bottom Navigation */}
+        <footer className="fixed sm:absolute bottom-0 left-0 right-0 p-4 bg-surface/90 backdrop-blur-md border-t border-hairline z-40">
           <button
             onClick={handleContinue}
-            disabled={!formData.name || !formData.email || !formData.mobile || !formData.templeId}
-            className="w-full bg-[#1a73e8] disabled:bg-gray-300 disabled:shadow-none hover:bg-[#155fc3] text-white font-bold py-4 rounded-xl shadow-[0_4px_14px_rgba(26,115,232,0.3)] transition-all active:scale-[0.98] outline-none"
+            disabled={isDisabled}
+            className={`w-full font-label-md text-label-md py-4 rounded-full transition-transform active:scale-95 ${
+              isDisabled
+                ? 'bg-surface-variant text-outline cursor-not-allowed'
+                : 'saffron-gradient text-white shadow-[0px_10px_30px_rgba(42,30,22,0.15)]'
+            }`}
           >
-            Continue to Dashboard
+            Continue
           </button>
-        </div>
+          <div className="h-safe" />
+        </footer>
 
         <AnimatePresence>
           {toast.show && (
@@ -248,7 +278,7 @@ const CounsellorOnboardingStepTwo = () => {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 20, scale: 0.95 }}
               className={`fixed bottom-28 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-xl shadow-2xl flex items-center gap-3 border w-max max-w-[90%] ${
-                toast.type === 'error' ? 'bg-red-50 border-red-100 text-red-700' : 'bg-green-50 border-green-100 text-green-700'
+                toast.type === 'error' ? 'bg-error-container border-error-container text-on-error-container' : 'bg-secondary-container border-secondary-container text-on-secondary-container'
               }`}
             >
               <div className="font-bold text-[14px]">{toast.message}</div>

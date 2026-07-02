@@ -6,84 +6,99 @@ const UnderConstruction = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] font-sans flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
-      
-      {/* Decorative Background Elements */}
-      <div className="absolute top-10 left-10 w-32 h-32 bg-blue-100 rounded-full mix-blend-multiply filter blur-2xl opacity-70 animate-blob"></div>
-      <div className="absolute top-20 right-10 w-32 h-32 bg-purple-100 rounded-full mix-blend-multiply filter blur-2xl opacity-70 animate-blob animation-delay-2000"></div>
-      <div className="absolute -bottom-8 left-20 w-32 h-32 bg-indigo-100 rounded-full mix-blend-multiply filter blur-2xl opacity-70 animate-blob animation-delay-4000"></div>
+    <div className="min-h-screen bg-background font-body-lg flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
 
-      <div className="w-full max-w-sm mx-auto relative z-10 flex flex-col items-center mt-[-10vh]">
-        
-        {/* Animated Icon Container */}
-        <motion.div 
+      {/* Decorative Golden-Glow Orbs */}
+      <motion.div
+        animate={{ x: [0, 40, -20, 0], y: [0, 60, 100, 0], scale: [1, 1.1, 0.9, 1] }}
+        transition={{ repeat: Infinity, duration: 20, ease: "easeInOut" }}
+        className="golden-glow absolute -top-20 -left-20 w-[400px] h-[400px] bg-[#E7D4A8] rounded-full blur-[80px] opacity-40 z-0"
+      ></motion.div>
+      <motion.div
+        animate={{ x: [0, -30, 15, 0], y: [0, -40, 30, 0], scale: [1, 0.9, 1.1, 1] }}
+        transition={{ repeat: Infinity, duration: 20, ease: "easeInOut", delay: -5 }}
+        className="golden-glow absolute bottom-0 right-0 w-[300px] h-[300px] bg-primary-fixed rounded-full blur-[80px] opacity-40 z-0"
+      ></motion.div>
+      <motion.div
+        animate={{ x: [0, 25, -15, 0], y: [0, 50, 80, 0], scale: [1, 1.1, 0.9, 1] }}
+        transition={{ repeat: Infinity, duration: 20, ease: "easeInOut", delay: -12 }}
+        className="golden-glow absolute top-1/2 left-1/3 w-[250px] h-[250px] bg-secondary-fixed rounded-full blur-[80px] opacity-40 z-0"
+      ></motion.div>
+
+      <main className="relative z-10 flex flex-col items-center text-center max-w-lg w-full">
+
+        {/* Central Medallion */}
+        <motion.div
           initial={{ scale: 0.8, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", stiffness: 200, damping: 15 }}
-          className="w-32 h-32 bg-white rounded-full shadow-2xl flex items-center justify-center relative mb-8 border-[6px] border-[#f1f5f9]"
+          className="relative w-40 h-40 mb-12 flex items-center justify-center"
         >
-          {/* Construction SVG */}
-          <div className="absolute inset-0 flex items-center justify-center text-[#1a73e8]">
-            <svg className="w-16 h-16" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12.75 3.5a1.25 1.25 0 0 0-1.5 0l-7.75 5.5A1.25 1.25 0 0 0 4.25 11h15.5a1.25 1.25 0 0 0 .75-2l-7.75-5.5z" opacity="0.3" />
-              <path d="M4 11a1 1 0 0 0-1 1v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a1 1 0 0 0-1-1H4zm3 7a1 1 0 1 1 0-2h10a1 1 0 1 1 0 2H7z" />
-              <path fillRule="evenodd" d="M12.75 3.5a1.25 1.25 0 0 0-1.5 0l-7.75 5.5A1.25 1.25 0 0 0 4.25 11h15.5a1.25 1.25 0 0 0 .75-2l-7.75-5.5zm-1.02.43a.5.5 0 0 1 .54 0l7.75 5.5a.5.5 0 0 1-.27.92H4.25a.5.5 0 0 1-.27-.92l7.75-5.5z" clipRule="evenodd" />
-            </svg>
-          </div>
-          
-          {/* Rotating Gears */}
-          <motion.div 
+          {/* Spinning Outer Ring with gold accent */}
+          <motion.div
             animate={{ rotate: 360 }}
-            transition={{ repeat: Infinity, duration: 8, ease: "linear" }}
-            className="absolute -top-4 -right-4 w-12 h-12 bg-[#f97316] rounded-full shadow-lg flex items-center justify-center text-white"
+            transition={{ repeat: Infinity, duration: 12, ease: "linear" }}
+            className="absolute inset-0 border border-[#E7D4A8]/40 rounded-full"
           >
-            <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#E7D4A8] rounded-full shadow-sm"></div>
           </motion.div>
+
+          {/* Ivory Medallion */}
+          <div className="w-32 h-32 bg-surface-container-lowest rounded-full border border-hairline flex items-center justify-center shadow-[0px_10px_30px_rgba(42,30,22,0.05)] transition-transform duration-700 hover:scale-105">
+            <span className="material-symbols-outlined text-primary text-5xl opacity-80">yard</span>
+          </div>
         </motion.div>
 
-        {/* Text Content */}
-        <motion.h1 
+        {/* Typography Section */}
+        <motion.div
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.1 }}
-          className="text-[28px] font-black text-[#0f172a] tracking-tight leading-tight mb-3"
+          className="space-y-4 mb-section-margin"
         >
-          Coming Soon
-        </motion.h1>
-        
-        <motion.p 
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="text-[15px] font-medium text-[#64748b] mb-10 leading-relaxed px-4"
-        >
-          We are currently working hard behind the scenes to build this feature. It will be available very soon!
-        </motion.p>
+          <h1 className="font-display text-display text-tertiary tracking-tight">
+            Coming Soon
+          </h1>
+          <p className="font-body-lg text-body-lg text-on-surface-variant px-4">
+            A sacred digital space for your daily spiritual discipline is currently being prepared with love.
+          </p>
+        </motion.div>
 
-        {/* Buttons */}
-        <motion.div 
+        {/* Action Buttons */}
+        <motion.div
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.3 }}
-          className="w-full flex justify-center gap-4 px-2"
+          className="flex flex-col sm:flex-row items-center gap-4 w-full"
         >
           <button
             onClick={() => navigate(-1)}
-            className="flex-1 bg-white border-2 border-gray-100 hover:border-gray-200 hover:bg-gray-50 text-[#475569] font-bold py-3.5 px-4 rounded-xl transition-all active:scale-95 shadow-sm outline-none flex items-center justify-center gap-2"
+            className="w-full sm:w-1/2 px-8 py-3 rounded-full border border-hairline text-tertiary font-label-md text-label-md bg-surface-container-lowest hover:bg-surface-container-low transition-all duration-300 shadow-sm active:scale-95"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
             Go Back
           </button>
-          
+
           <button
             onClick={() => navigate('/')}
-            className="flex-1 bg-[#1a73e8] hover:bg-[#155fc3] text-white font-bold py-3.5 px-4 rounded-xl shadow-lg shadow-blue-500/30 transition-all active:scale-95 outline-none"
+            className="w-full sm:w-1/2 px-8 py-3 rounded-full saffron-gradient text-white font-label-md text-label-md shadow-[0px_10px_30px_rgba(150,73,0,0.2)] hover:opacity-90 active:scale-95 transition-all duration-300"
           >
             Go Home
           </button>
         </motion.div>
-        
-      </div>
+
+        {/* Subtle Footer Text */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 0.4 }}
+          transition={{ delay: 0.4 }}
+          className="mt-section-margin"
+        >
+          <p className="font-label-sm text-label-sm text-on-surface uppercase tracking-[0.2em]">
+            SadhanaGPT • Divine Accountability
+          </p>
+        </motion.div>
+
+      </main>
     </div>
   );
 };

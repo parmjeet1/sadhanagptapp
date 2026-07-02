@@ -35,7 +35,7 @@ const AddGroupModal = ({ isOpen, onClose, onSave }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={handleClose}
-            className="fixed inset-0 bg-[#0f172a]/40 backdrop-blur-[2px] z-50 transition-opacity"
+            className="fixed inset-0 bg-inverse-surface/40 backdrop-blur-sm z-50 transition-opacity"
           />
 
           {/* Modal Content */}
@@ -52,31 +52,31 @@ const AddGroupModal = ({ isOpen, onClose, onSave }) => {
                 handleClose();
               }
             }}
-            className="fixed bottom-0 left-0 right-0 w-full max-w-md mx-auto bg-white rounded-t-[32px] z-50 px-6 pb-8 pt-4 shadow-2xl"
+            className="fixed bottom-0 left-0 right-0 w-full max-w-md mx-auto bg-surface-container-lowest border border-hairline rounded-t-2xl z-50 px-6 pb-8 pt-4 shadow-[0px_10px_30px_rgba(42,30,22,0.05)]"
           >
             {/* Drag Handle Base - clickable area */}
-            <div 
+            <div
               onClick={handleClose}
               className="w-full h-6 absolute top-0 left-0 flex items-center justify-center cursor-pointer cursor-grab active:cursor-grabbing"
             >
-              <div className="w-12 h-1.5 bg-gray-200 rounded-full" />
+              <div className="w-10 h-1.5 bg-outline-variant rounded-full" />
             </div>
 
             {/* Header */}
             <div className="flex justify-between items-center mb-6 mt-4">
-              <h2 className="text-[20px] font-bold text-[#0f172a] tracking-tight">Add New Group</h2>
-              <button 
+              <h2 className="text-[20px] font-serif-header text-tertiary tracking-tight">Add New Group</h2>
+              <button
                 onClick={handleClose}
-                className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors"
+                className="w-8 h-8 rounded-full bg-surface-container-low border border-hairline flex items-center justify-center text-outline hover:text-tertiary transition-colors"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
+                <span className="material-symbols-outlined text-[18px]">close</span>
               </button>
             </div>
 
             {/* Form */}
             <div className="space-y-4">
               <div>
-                <label className="block text-[14px] font-medium text-[#1e293b] mb-2">Group Name</label>
+                <label className="block text-label-sm text-outline uppercase mb-2">Group Name</label>
                 <input
                   type="text"
                   value={groupName}
@@ -85,36 +85,34 @@ const AddGroupModal = ({ isOpen, onClose, onSave }) => {
                     if (e.target.value.trim()) setError('');
                   }}
                   placeholder="Enter group name"
-                  className={`w-full border ${error && !groupName.trim() ? 'border-red-200 focus:border-red-400 focus:ring-red-400' : 'border-[#e2e8f0] focus:border-[#1a73e8] focus:ring-[#1a73e8]'} rounded-2xl px-5 py-3.5 text-[15px] text-[#0f172a] placeholder:text-gray-400 focus:ring-1 outline-none transition-all`}
+                  className={`w-full bg-surface-container-low border ${error && !groupName.trim() ? 'border-error focus:border-error focus:ring-error/40' : 'border-hairline focus:border-primary focus:ring-primary-container'} rounded-xl px-5 py-3.5 text-[15px] text-tertiary placeholder:text-outline focus:ring-2 outline-none transition-all`}
                 />
               </div>
 
               <div>
-                <label className="block text-[14px] font-medium text-[#1e293b] mb-2">
+                <label className="block text-label-sm text-outline uppercase mb-2">
                   City
-                  <span className="ml-1 text-[12px] font-normal text-gray-400">(optional)</span>
+                  <span className="ml-1 normal-case text-[12px] font-normal text-outline-variant">(optional)</span>
                 </label>
                 <input
                   type="text"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   placeholder="Enter city"
-                  className="w-full border border-[#e2e8f0] focus:border-[#1a73e8] focus:ring-[#1a73e8] rounded-2xl px-5 py-3.5 text-[15px] text-[#0f172a] placeholder:text-gray-400 focus:ring-1 outline-none transition-all"
+                  className="w-full bg-surface-container-low border border-hairline focus:border-primary focus:ring-primary-container rounded-xl px-5 py-3.5 text-[15px] text-tertiary placeholder:text-outline focus:ring-2 outline-none transition-all"
                 />
               </div>
 
                 {/* Error Message */}
                 <AnimatePresence>
                   {error && (
-                    <motion.div 
+                    <motion.div
                       initial={{ opacity: 0, height: 0, marginTop: 0 }}
                       animate={{ opacity: 1, height: 'auto', marginTop: 8 }}
                       exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                      className="flex items-center gap-1.5 text-red-500 overflow-hidden"
+                      className="flex items-center gap-1.5 text-error overflow-hidden"
                     >
-                      <svg className="w-[14px] h-[14px]" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                      </svg>
+                      <span className="material-symbols-outlined text-[16px]">error</span>
                       <span className="text-[13px] font-medium">{error}</span>
                     </motion.div>
                   )}
@@ -123,15 +121,15 @@ const AddGroupModal = ({ isOpen, onClose, onSave }) => {
 
             {/* Actions */}
             <div className="mt-8 space-y-3">
-              <button 
+              <button
                 onClick={handleSubmit}
-                className="w-full py-4 rounded-full bg-[#1a73e8] hover:bg-[#155fc3] text-white font-bold text-[16px] shadow-lg shadow-[#1a73e8]/30 active:scale-[0.98] transition-all"
+                className="w-full py-4 rounded-full saffron-gradient text-white font-bold text-[16px] shadow-[0px_10px_30px_rgba(42,30,22,0.05)] active:scale-[0.98] transition-all"
               >
                 Submit
               </button>
-              <button 
+              <button
                 onClick={handleClose}
-                className="w-full py-4 rounded-full text-[#475569] font-bold text-[16px] hover:bg-gray-50 active:scale-95 transition-all"
+                className="w-full py-4 rounded-full bg-surface-container-lowest border border-hairline text-tertiary font-bold text-[16px] active:scale-95 transition-all"
               >
                 Cancel
               </button>
