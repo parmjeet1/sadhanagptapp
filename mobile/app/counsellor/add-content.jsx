@@ -13,15 +13,16 @@ import {
 import { useRouter } from "expo-router";
 import { WebView } from "react-native-webview";
 import { MotiView } from "moti";
-import { LinearGradient } from "expo-linear-gradient";
 import Screen from "../../src/components/Screen";
 import BottomNav from "../../src/components/BottomNav";
 import Icon from "../../src/components/Icon";
-import { COLORS, SAFFRON_GRADIENT } from "../../src/theme";
+import { COLORS } from "../../src/theme";
 import { IMAGE_URL } from "../../src/config";
 import { getRequest, postRequestWithFile } from "../../src/services/api";
 import { processResponse } from "../../src/utils/apiUtils";
 import { useUser } from "../../src/hooks/useUser";
+import { LiveCounsellorArea } from "../../src/reading-lecture/components/LiveAreas";
+import { TabBar } from "../../src/reading-lecture/components/Areas";
 
 // Image upload requires expo-image-picker (native FileReader/canvas has no RN equivalent).
 // It is NOT installed in this build, so the Image path is disabled gracefully while
@@ -36,10 +37,10 @@ const extractYouTubeId = (url) => {
 };
 
 const contentTypes = [
-  { id: "quote", title: "Quote", icon: "format_quote" },
+  { id: "quote", title: "Text Quote", icon: "format_quote" },
   { id: "Image", title: "Image", icon: "image" },
   { id: "YouTube", title: "YouTube", icon: "smart_display" },
-  { id: "URL", title: "URL", icon: "link" },
+  { id: "URL", title: "URL Link", icon: "link" },
 ];
 
 const TYPE_FILTER_OPTIONS = [
@@ -53,11 +54,27 @@ const TYPE_FILTER_OPTIONS = [
 const fmtDate = (d) =>
   new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
+// Blue-web card shadow: shadow-[0_15px_40px_rgba(0,0,0,0.03)]
+const cardShadow = {
+  shadowColor: "#000",
+  shadowOpacity: 0.04,
+  shadowRadius: 24,
+  shadowOffset: { width: 0, height: 12 },
+  elevation: 3,
+};
+
 const CounsellorAddContent = () => {
   const router = useRouter();
   const { userDetails } = useUser();
 
-  const [activeTab, setActiveTab] = useState("Add"); // 'Add' or 'View'
+  const [activeTab, setActiveTab] = useState("Add"); // 'Add' (Post) or 'View' (Library); only used when one of those tabs is open
+  const [section, setSection] = useState("hearing"); // 'hearing' | 'reading' | 'mentees' | 'library' | 'post'
+  const isArea = ["reading", "hearing", "mentees"].includes(section);
+  const pickSection = (k) => {
+    setSection(k);
+    if (k === "library") setActiveTab("View");
+    if (k === "post") setActiveTab("Add");
+  };
   const [contentType, setContentType] = useState("quote");
   const [quoteContent, setQuoteContent] = useState("");
   const [youtubeLink, setYoutubeLink] = useState("");
@@ -130,12 +147,12 @@ const CounsellorAddContent = () => {
   };
 
   useEffect(() => {
-    if (activeTab === "View") {
+    if (activeTab === "View" && !isArea) {
       setContentPage(1);
       fetchPublishedContent(1, false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, viewFilterGroup, viewFilterLabel, viewFilterType]);
+  }, [activeTab, isArea, viewFilterGroup, viewFilterLabel, viewFilterType]);
 
   const loadMoreLibrary = () => {
     if (isFetchingMoreContents || !hasMoreContent) return;
@@ -234,6 +251,7 @@ const CounsellorAddContent = () => {
           setUrlLink("");
           setSelectedAudience([]);
           setActiveTab("View");
+          setSection("library");
           setTimeout(() => setSuccessMessage(""), 3000);
         } else {
           setErrorMessage(finalMessage || "Failed to publish");
@@ -254,81 +272,98 @@ const CounsellorAddContent = () => {
   const labelName = (gid, lid) =>
     (currentGroupLabels[gid] || []).find((l) => l.id === lid)?.name;
 
-  // ---- Render helpers ----
+  // ---- Header (title + Hear & Read tab bar + status row) ----
 
-  const renderTabToggle = () => (
-    <View className="mb-8">
-      <Text className="font-display text-3xl text-tertiary mb-6">Content Hub</Text>
-      <View className="flex-row gap-2">
-        <Pressable
-          onPress={() => setActiveTab("Add")}
-          className={`flex-1 py-2.5 items-center rounded-full ${
-            activeTab === "Add"
-              ? "bg-primary-container"
-              : "bg-surface-container-lowest border border-hairline"
-          }`}
-        >
-          <Text
-            className="font-label-md text-label-md"
-            style={{ color: activeTab === "Add" ? "#fff" : COLORS.outline }}
-          >
-            Create
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => setActiveTab("View")}
-          className={`flex-1 py-2.5 items-center rounded-full ${
-            activeTab === "View"
-              ? "bg-primary-container"
-              : "bg-surface-container-lowest border border-hairline"
-          }`}
-        >
-          <Text
-            className="font-label-md text-label-md"
-            style={{ color: activeTab === "View" ? "#fff" : COLORS.outline }}
-          >
-            Library
-          </Text>
-        </Pressable>
+  const renderHeader = () => (
+    <View className="bg-white border-b border-gray-100 px-6 py-6">
+      <Text className="text-[24px] font-sans-extrabold text-[#0f172a] tracking-tight mb-4">
+        Hear & Read
+      </Text>
+      <View className="mb-4">
+        <TabBar
+          tabs={[
+            ["hearing", "Hearing"],
+            ["reading", "Reading"],
+            ["mentees", "Mentees Report"],
+            ["library", "Library"],
+            ["post", "Post"],
+          ]}
+          value={section}
+          onChange={pickSection}
+        />
       </View>
+
+      {!isArea && (
+        <View className="flex-row items-center gap-2">
+          <View
+            className="w-2 h-2 rounded-full"
+            style={{ backgroundColor: activeTab === "Add" ? "#f97316" : "#3b82f6" }}
+          />
+          <Text className="text-[12px] font-sans-bold text-gray-400 uppercase tracking-widest">
+            {activeTab === "Add" ? "Publishing Mode" : "Content Management"}
+          </Text>
+        </View>
+      )}
     </View>
   );
 
+  // ---- Content Type selector (round pills) ----
+
   const renderContentTypeSelector = () => (
     <View className="mb-8">
-      <Text className="font-label-md text-label-md text-secondary uppercase tracking-widest mb-3">
+      <Text className="text-[12px] font-sans-bold text-[#64748b] tracking-wider mb-3 uppercase">
         Content Type
       </Text>
-      <View className="flex-row gap-3">
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: 12, paddingVertical: 6, paddingHorizontal: 4 }}
+      >
         {contentTypes.map((type) => {
           const isActive = contentType === type.id;
           return (
             <Pressable
               key={type.id}
               onPress={() => setContentType(type.id)}
-              className={`flex-1 items-center justify-center p-3 rounded-xl active:opacity-90 ${
-                isActive
-                  ? "bg-primary-container"
-                  : "bg-surface-container-lowest border border-hairline"
-              }`}
+              className="items-center justify-center rounded-full active:opacity-90"
+              style={{
+                width: 100,
+                height: 100,
+                borderWidth: 2,
+                backgroundColor: isActive ? "#1a73e8" : "#ffffff",
+                borderColor: isActive ? "#1a73e8" : "#f3f4f6",
+                ...(isActive ? activeCircleShadow : cardSoftShadow),
+              }}
             >
-              <Icon
-                name={type.icon}
-                size={22}
-                color={isActive ? "#fff" : COLORS.primary}
-              />
+              <View className="mb-2">
+                <Icon name={type.icon} size={26} color={isActive ? "#fff" : "#64748b"} />
+              </View>
               <Text
-                className="text-[10px] font-label-sm uppercase tracking-wider mt-1"
-                style={{ color: isActive ? "#fff" : COLORS.onSurfaceVariant }}
+                className="text-[12px] font-sans-semibold"
+                style={{ color: isActive ? "#fff" : "#64748b" }}
               >
                 {type.title}
               </Text>
+              {isActive && (
+                <View
+                  className="rounded-full"
+                  style={{
+                    position: "absolute",
+                    bottom: 12,
+                    width: 6,
+                    height: 6,
+                    backgroundColor: "#fff",
+                  }}
+                />
+              )}
             </Pressable>
           );
         })}
-      </View>
+      </ScrollView>
     </View>
   );
+
+  // ---- Dynamic input per content type ----
 
   const dynamicHeading =
     contentType === "quote"
@@ -339,28 +374,58 @@ const CounsellorAddContent = () => {
       ? "YouTube Link"
       : "Website URL";
 
+  const ToolbarButton = ({ children, italic, underline }) => (
+    <View className="w-8 h-8 rounded items-center justify-center">
+      <Text
+        className="text-[15px] font-sans-bold text-gray-500"
+        style={{
+          fontStyle: italic ? "italic" : "normal",
+          textDecorationLine: underline ? "underline" : "none",
+        }}
+      >
+        {children}
+      </Text>
+    </View>
+  );
+
   const renderDynamicInput = () => (
     <View className="mb-8">
-      <Text className="font-label-md text-label-md text-secondary uppercase tracking-widest mb-4">
+      <Text className="text-[12px] font-sans-bold text-[#64748b] tracking-wider mb-3 uppercase">
         {dynamicHeading}
       </Text>
 
       {contentType === "quote" && (
-        <View className="rounded-2xl bg-surface-container-lowest border border-hairline overflow-hidden">
+        <View
+          className="border border-gray-200 rounded-[28px] overflow-hidden bg-white"
+          style={cardSoftShadow}
+        >
+          {/* Formatting toolbar mock */}
+          <View className="flex-row items-center gap-2 p-3 border-b border-gray-100 bg-gray-50">
+            <ToolbarButton>B</ToolbarButton>
+            <ToolbarButton italic>I</ToolbarButton>
+            <ToolbarButton underline>U</ToolbarButton>
+            <View className="w-px h-5 bg-gray-300 mx-1" />
+            <View className="w-8 h-8 rounded items-center justify-center">
+              <Icon name="notes" size={16} color="#6b7280" />
+            </View>
+            <View className="w-8 h-8 rounded items-center justify-center">
+              <Icon name="format_list_bulleted" size={16} color="#6b7280" />
+            </View>
+          </View>
           <View className="relative">
             <TextInput
               value={quoteContent}
               onChangeText={(t) => {
                 if (t.length <= 500) setQuoteContent(t);
               }}
-              placeholder="Share your realizations or a verse..."
-              placeholderTextColor={COLORS.outlineVariant}
+              placeholder="Type the inspirational quote here..."
+              placeholderTextColor="#94a3b8"
               multiline
               textAlignVertical="top"
-              className="p-4 font-body-md text-body-md text-on-surface"
-              style={{ minHeight: 180 }}
+              className="p-5 text-[16px] text-[#0f172a] font-sans"
+              style={{ minHeight: 140 }}
             />
-            <Text className="absolute bottom-3 right-4 text-label-sm font-label-sm text-outline-variant">
+            <Text className="absolute bottom-3 right-5 text-[12px] font-sans-medium text-[#c0cbd8]">
               {quoteContent.length}/500
             </Text>
           </View>
@@ -368,65 +433,79 @@ const CounsellorAddContent = () => {
       )}
 
       {contentType === "Image" && (
-        <View className="w-full border-2 border-dashed border-outline-variant rounded-2xl bg-surface-container-low items-center justify-center px-6 py-10">
-          <Icon name="add_a_photo" size={30} color={COLORS.primaryContainer} />
-          <Text className="text-body-md font-body-md text-on-surface mt-2 text-center">
+        <View
+          className="w-full border-2 border-dashed border-[#cbd5e1] rounded-[28px] bg-[#f8fafc] items-center justify-center px-6 py-10"
+          style={{ minHeight: 200 }}
+        >
+          <View
+            className="w-14 h-14 rounded-full bg-white items-center justify-center mb-3"
+            style={cardSoftShadow}
+          >
+            <Icon name="add_a_photo" size={26} color="#1a73e8" />
+          </View>
+          <Text className="text-[14px] font-sans-bold text-[#0f172a] text-center">
             Image upload available on device build
           </Text>
-          <Text className="text-label-sm font-label-sm text-outline mt-1 text-center">
+          <Text className="text-[12px] font-sans text-[#94a3b8] mt-1 text-center">
             Use quote, YouTube, or URL content here
           </Text>
         </View>
       )}
 
       {contentType === "YouTube" && (
-        <View className="relative flex-row items-center bg-surface-container-lowest border border-hairline rounded-xl">
-          <View className="pl-4">
-            <Icon name="smart_display" size={22} color={COLORS.tertiary} />
+        <View
+          className="relative flex-row items-center bg-white border border-gray-200 rounded-[28px]"
+          style={cardSoftShadow}
+        >
+          <View className="pl-5">
+            <Icon name="smart_display" size={24} color="#ef4444" />
           </View>
           <TextInput
             value={youtubeLink}
             onChangeText={setYoutubeLink}
             placeholder="Paste YouTube link here..."
-            placeholderTextColor={COLORS.outlineVariant}
+            placeholderTextColor="#94a3b8"
             autoCapitalize="none"
             autoCorrect={false}
-            className="flex-1 p-4 pl-3 font-body-md text-body-md text-on-surface"
+            className="flex-1 p-5 pl-3 text-[16px] text-[#0f172a] font-sans"
           />
         </View>
       )}
 
       {contentType === "URL" && (
-        <View className="relative flex-row items-center bg-surface-container-lowest border border-hairline rounded-xl">
-          <View className="pl-4">
-            <Icon name="link" size={22} color={COLORS.primary} />
+        <View
+          className="relative flex-row items-center bg-white border border-gray-200 rounded-[28px]"
+          style={cardSoftShadow}
+        >
+          <View className="pl-5">
+            <Icon name="link" size={24} color="#1a73e8" />
           </View>
           <TextInput
             value={urlLink}
             onChangeText={setUrlLink}
             placeholder="Paste website URL here..."
-            placeholderTextColor={COLORS.outlineVariant}
+            placeholderTextColor="#94a3b8"
             autoCapitalize="none"
             autoCorrect={false}
-            className="flex-1 p-4 pl-3 font-body-md text-body-md text-on-surface"
+            className="flex-1 p-5 pl-3 text-[16px] text-[#0f172a] font-sans"
           />
         </View>
       )}
     </View>
   );
 
+  // ---- Manage Audience ----
+
   const renderAudience = () => (
     <View className="mb-8">
-      <Text className="font-label-md text-label-md text-secondary uppercase tracking-widest mb-4">
-        Choose Audience
+      <Text className="text-[12px] font-sans-bold text-[#64748b] tracking-wider mb-3 uppercase">
+        Manage Audience
       </Text>
 
       {isLoadingGroups ? (
-        <View className="p-4 bg-surface-container rounded-2xl flex-row items-center justify-center gap-2 border border-hairline">
-          <ActivityIndicator size="small" color={COLORS.primary} />
-          <Text className="text-label-md font-label-md text-on-surface-variant">
-            Loading groups...
-          </Text>
+        <View className="p-4 bg-gray-50 rounded-2xl flex-row items-center justify-center gap-2">
+          <ActivityIndicator size="small" color="#1a73e8" />
+          <Text className="text-[13px] text-gray-500 font-sans-bold">Loading groups...</Text>
         </View>
       ) : (
         <View className="gap-4">
@@ -440,21 +519,19 @@ const CounsellorAddContent = () => {
                 <Pressable
                   key={center.center_id}
                   onPress={() => toggleGroup(center.center_id)}
-                  className={`px-4 py-2 rounded-full flex-row items-center gap-2 ${
-                    isSelected
-                      ? "bg-primary-container border border-primary-container"
-                      : "bg-surface-container-lowest border border-outline-variant"
-                  }`}
+                  className="px-4 py-2 rounded-full active:opacity-90"
+                  style={{
+                    borderWidth: 2,
+                    backgroundColor: isSelected ? "#1a73e8" : "#ffffff",
+                    borderColor: isSelected ? "#1a73e8" : "#f3f4f6",
+                  }}
                 >
                   <Text
-                    className="text-label-sm font-label-sm"
-                    style={{ color: isSelected ? "#fff" : COLORS.onSurfaceVariant }}
+                    className="text-[13px] font-sans-bold"
+                    style={{ color: isSelected ? "#fff" : "#64748b" }}
                   >
                     {center.name}
                   </Text>
-                  {isSelected && (
-                    <Icon name="check_circle" size={16} color="#fff" />
-                  )}
                 </Pressable>
               );
             })}
@@ -470,28 +547,28 @@ const CounsellorAddContent = () => {
             return (
               <View
                 key={audienceItem.center_id}
-                className="bg-surface-container-low rounded-2xl p-5 border border-hairline"
+                className="bg-[#f8fafc] rounded-[24px] p-5 border border-gray-100"
               >
                 <View className="flex-row items-center justify-between mb-1">
                   <View className="flex-row items-center gap-2 flex-1">
-                    <View className="w-7 h-7 rounded-full bg-primary-fixed items-center justify-center">
-                      <Icon name="groups" size={16} color={COLORS.primary} />
+                    <View className="w-6 h-6 rounded-full bg-blue-100 items-center justify-center">
+                      <Icon name="groups" size={14} color="#2563eb" />
                     </View>
-                    <Text className="font-label-md text-label-md text-on-surface">
+                    <Text className="text-[14px] font-sans-extrabold text-[#0f172a]">
                       {center?.name}
                     </Text>
                   </View>
                   {audienceItem.labels.length === 0 && (
-                    <View className="bg-secondary-container/40 border border-secondary-fixed-dim/50 px-2 py-0.5 rounded-md">
-                      <Text className="text-[10px] font-label-sm text-secondary uppercase tracking-wider">
+                    <View className="bg-green-50 border border-green-200 px-2 py-0.5 rounded-md">
+                      <Text className="text-[10px] font-sans-bold text-green-600 uppercase tracking-wider">
                         Broadcast to All
                       </Text>
                     </View>
                   )}
                 </View>
-                <Text className="text-label-sm font-label-sm text-on-surface-variant mb-4 pl-9">
-                  Target specific students, or leave unselected to broadcast to
-                  everyone in {center?.name}.
+                <Text className="text-[11.5px] font-sans-medium text-gray-500 leading-snug mb-4 pl-8">
+                  Target specific students, or leave unselected to broadcast to everyone in{" "}
+                  {center?.name}.
                 </Text>
                 {labels.length > 0 ? (
                   <View className="flex-row flex-wrap gap-2">
@@ -500,22 +577,17 @@ const CounsellorAddContent = () => {
                       return (
                         <Pressable
                           key={lbl.id}
-                          onPress={() =>
-                            toggleLabel(audienceItem.center_id, lbl.id)
-                          }
-                          className={`px-3 py-1.5 rounded-xl border ${
-                            isLabelSelected
-                              ? "bg-primary-container border-primary-container"
-                              : "bg-surface-container-lowest border-hairline"
-                          }`}
+                          onPress={() => toggleLabel(audienceItem.center_id, lbl.id)}
+                          className="px-3 py-1.5 rounded-xl active:opacity-90"
+                          style={{
+                            borderWidth: 2,
+                            backgroundColor: isLabelSelected ? "#dbeafe" : "#ffffff",
+                            borderColor: isLabelSelected ? "#bfdbfe" : "transparent",
+                          }}
                         >
                           <Text
-                            className="text-label-sm font-label-sm"
-                            style={{
-                              color: isLabelSelected
-                                ? "#fff"
-                                : COLORS.onSurfaceVariant,
-                            }}
+                            className="text-[12px] font-sans-bold"
+                            style={{ color: isLabelSelected ? "#1d4ed8" : "#6b7280" }}
                           >
                             {lbl.name}
                           </Text>
@@ -524,7 +596,7 @@ const CounsellorAddContent = () => {
                     })}
                   </View>
                 ) : (
-                  <Text className="text-label-sm font-label-sm text-outline italic">
+                  <Text className="text-[12px] font-sans-medium text-gray-400 italic">
                     Getting labels...
                   </Text>
                 )}
@@ -536,41 +608,30 @@ const CounsellorAddContent = () => {
     </View>
   );
 
+  // ---- Action Buttons ----
+
   const renderActionButtons = () => (
-    <View className="gap-3 pt-2">
+    <View className="gap-4">
       <Pressable
         onPress={handlePublish}
         disabled={publishDisabled}
-        className="active:opacity-90"
-        style={{ opacity: publishDisabled ? 0.5 : 1 }}
+        className="w-full rounded-[24px] py-4 flex-row justify-center items-center gap-2 active:opacity-90"
+        style={{ backgroundColor: "#1a73e8", opacity: publishDisabled ? 0.5 : 1, ...blueShadow }}
       >
-        <LinearGradient
-          colors={SAFFRON_GRADIENT}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={{
-            height: 56,
-            borderRadius: 999,
-            alignItems: "center",
-            justifyContent: "center",
-            flexDirection: "row",
-          }}
-        >
-          {isPublishing ? (
-            <ActivityIndicator size="small" color="#fff" />
-          ) : (
-            <Icon name="send" size={20} color="#fff" />
-          )}
-          <Text className="font-label-md text-label-md ml-2" style={{ color: "#fff" }}>
-            {isPublishing ? "Publishing..." : "Publish to Hub"}
-          </Text>
-        </LinearGradient>
+        {isPublishing ? (
+          <ActivityIndicator size="small" color="#fff" />
+        ) : (
+          <Icon name="send" size={20} color="#fff" />
+        )}
+        <Text className="text-[16px] font-sans-bold" style={{ color: "#fff" }}>
+          {isPublishing ? "Publishing..." : "Publish Post"}
+        </Text>
       </Pressable>
       <Pressable
         onPress={() => router.back()}
-        className="w-full py-3 items-center active:opacity-70"
+        className="w-full py-4 items-center active:opacity-70"
       >
-        <Text className="text-outline font-label-md text-label-md">Cancel</Text>
+        <Text className="text-[16px] font-sans-semibold text-[#64748b]">Cancel</Text>
       </Pressable>
     </View>
   );
@@ -588,25 +649,31 @@ const CounsellorAddContent = () => {
   const currentTypeLabel =
     TYPE_FILTER_OPTIONS.find((o) => o.value === viewFilterType)?.label || "All Types";
 
-  const SelectRow = ({ label, value, onPress }) => (
+  const SelectRow = ({ value, onPress }) => (
     <Pressable
       onPress={onPress}
-      className="w-full flex-row items-center justify-between bg-surface-container-lowest border border-hairline p-4 rounded-xl active:opacity-90"
+      className="w-full flex-row items-center justify-between bg-white p-4 rounded-2xl active:opacity-90"
+      style={cardSoftShadow}
     >
-      <Text className="text-body-md font-body-md text-on-surface" numberOfLines={1}>
+      <Text className="text-[14px] font-sans-bold text-[#0f172a]" numberOfLines={1}>
         {value}
       </Text>
-      <Icon name="expand_more" size={20} color={COLORS.outline} />
+      <Icon name="expand_more" size={20} color="#94a3b8" />
     </Pressable>
   );
 
   const renderFilters = () => (
-    <View className="p-5 rounded-2xl bg-secondary-container/20 border border-secondary-fixed-dim/50 mb-6">
-      <View className="flex-row items-center gap-3 mb-5">
-        <Icon name="tune" size={22} color={COLORS.secondary} />
+    <View className="bg-blue-50 rounded-[32px] p-6 border border-blue-100 mb-6" style={cardSoftShadow}>
+      <View className="flex-row items-center gap-3 mb-6">
+        <View
+          className="w-10 h-10 rounded-full items-center justify-center"
+          style={{ backgroundColor: "#1a73e8", ...blueShadow }}
+        >
+          <Icon name="filter_list" size={20} color="#fff" />
+        </View>
         <View>
-          <Text className="font-display text-xl text-tertiary">Filter Library</Text>
-          <Text className="text-label-sm font-label-sm text-secondary uppercase tracking-wider mt-1">
+          <Text className="text-[15px] font-sans-extrabold text-[#0f172a]">Filter Library</Text>
+          <Text className="text-[12px] font-sans-bold text-blue-600/60 uppercase tracking-wider">
             By target audience
           </Text>
         </View>
@@ -615,7 +682,7 @@ const CounsellorAddContent = () => {
       <View className="gap-4">
         {/* Group Filter */}
         <View>
-          <Text className="text-label-sm font-label-sm text-secondary uppercase tracking-widest mb-2 px-1">
+          <Text className="text-[11px] font-sans-extrabold text-gray-400 uppercase tracking-widest mb-2 px-1">
             Center / Group
           </Text>
           <SelectRow value={currentGroupLabel} onPress={() => openPicker("group")} />
@@ -628,7 +695,7 @@ const CounsellorAddContent = () => {
             animate={{ opacity: 1 }}
             transition={{ type: "timing", duration: 250 }}
           >
-            <Text className="text-label-sm font-label-sm text-secondary uppercase tracking-widest mb-2 px-1">
+            <Text className="text-[11px] font-sans-extrabold text-gray-400 uppercase tracking-widest mb-2 px-1">
               Specific Label
             </Text>
             <SelectRow value={currentLabelLabel} onPress={() => openPicker("label")} />
@@ -637,7 +704,7 @@ const CounsellorAddContent = () => {
 
         {/* Content Type Filter */}
         <View>
-          <Text className="text-label-sm font-label-sm text-secondary uppercase tracking-widest mb-2 px-1">
+          <Text className="text-[11px] font-sans-extrabold text-gray-400 uppercase tracking-widest mb-2 px-1">
             Content Type
           </Text>
           <SelectRow value={currentTypeLabel} onPress={() => openPicker("type")} />
@@ -680,13 +747,13 @@ const CounsellorAddContent = () => {
       <Modal transparent visible animationType="fade" onRequestClose={() => setPicker(null)}>
         <Pressable
           onPress={() => setPicker(null)}
-          style={{ flex: 1, backgroundColor: "rgba(37,25,17,0.4)", justifyContent: "flex-end" }}
+          style={{ flex: 1, backgroundColor: "rgba(15,23,42,0.4)", justifyContent: "flex-end" }}
         >
           <Pressable
-            className="bg-surface-container-lowest rounded-t-3xl p-4 pb-8"
+            className="bg-white rounded-t-3xl p-4 pb-8"
             onPress={(e) => e.stopPropagation()}
           >
-            <View className="h-1.5 w-12 self-center rounded-full bg-outline-variant mb-4" />
+            <View className="h-1.5 w-12 self-center rounded-full bg-gray-200 mb-4" />
             <ScrollView style={{ maxHeight: 360 }}>
               {options.map((opt) => (
                 <Pressable
@@ -695,9 +762,9 @@ const CounsellorAddContent = () => {
                     onSelect(opt.value);
                     setPicker(null);
                   }}
-                  className="py-3.5 px-2 border-b border-hairline active:opacity-70"
+                  className="py-3.5 px-2 border-b border-gray-100 active:opacity-70"
                 >
-                  <Text className="text-body-md font-body-md text-on-surface">{opt.label}</Text>
+                  <Text className="text-[15px] font-sans-medium text-[#0f172a]">{opt.label}</Text>
                 </Pressable>
               ))}
             </ScrollView>
@@ -728,30 +795,32 @@ const CounsellorAddContent = () => {
         from={{ opacity: 0, translateY: 20 }}
         animate={{ opacity: 1, translateY: 0 }}
         transition={{ type: "timing", duration: 300, delay: idx * 50 }}
-        className="w-full mb-4"
+        className="w-full mb-6"
       >
         {/* Quote / Text */}
         {isQuote && (
           <View
-            className="p-6 rounded-2xl bg-tertiary border border-hairline"
-            style={cardShadow}
+            className="bg-white rounded-[40px] p-8 border border-gray-50"
+            style={{ borderLeftWidth: 8, borderLeftColor: "#3b82f6", ...cardShadow }}
           >
-            <View className="flex-row justify-between items-start mb-4">
-              <Icon name="format_quote" size={30} color="rgba(255,255,255,0.3)" />
-              <Text className="text-[10px] font-label-sm text-white/70 uppercase tracking-widest">
+            <View className="flex-row items-center justify-between mb-4">
+              <View style={{ opacity: 0.2 }}>
+                <Icon name="format_quote" size={32} color="#1a73e8" />
+              </View>
+              <Text className="text-[10px] font-sans-extrabold text-gray-300 uppercase tracking-widest">
                 {fmtDate(item.created_at)}
               </Text>
             </View>
-            <Text className="font-display text-xl text-white italic mb-4 leading-relaxed">
+            <Text className="text-[18px] font-sans-bold text-[#1e293b] leading-relaxed italic mb-6">
               {item.content}
             </Text>
-            <View className="flex-row items-center justify-between border-t border-white/20 pt-4">
-              <View className="bg-white/15 px-2 py-1 rounded-lg">
-                <Text className="text-[10px] font-label-sm text-white uppercase tracking-widest">
+            <View className="flex-row items-center justify-between pt-4 border-t border-gray-50">
+              <View className="bg-blue-50 px-2 py-1 rounded-lg">
+                <Text className="text-[10px] font-sans-extrabold text-blue-600 uppercase tracking-widest">
                   Published Quote
                 </Text>
               </View>
-              <Text className="text-label-sm font-label-sm text-white">View Details</Text>
+              <Text className="text-[11px] font-sans-extrabold text-[#1a73e8]">View Details</Text>
             </View>
           </View>
         )}
@@ -759,7 +828,7 @@ const CounsellorAddContent = () => {
         {/* Image */}
         {isImage && (
           <View
-            className="rounded-2xl bg-surface-container-lowest border border-hairline overflow-hidden"
+            className="bg-white rounded-[40px] overflow-hidden border border-gray-50"
             style={cardShadow}
           >
             <View className="relative" style={{ aspectRatio: 4 / 5 }}>
@@ -776,19 +845,22 @@ const CounsellorAddContent = () => {
                 style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
                 resizeMode="cover"
               />
-              <View className="absolute top-4 right-4 bg-surface/90 px-3 py-1 rounded-full border border-hairline">
-                <Text className="text-[10px] font-label-md text-primary uppercase tracking-wider">
+              <View
+                className="absolute top-4 right-4 px-3 py-1.5 rounded-full border border-white/20"
+                style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+              >
+                <Text className="text-[10px] font-sans-extrabold text-white uppercase tracking-widest">
                   {fmtDate(item.created_at)}
                 </Text>
               </View>
             </View>
-            <View className="p-5 flex-row items-center justify-between">
-              <View className="bg-primary-fixed px-2 py-1 rounded-lg">
-                <Text className="text-[10px] font-label-sm text-primary uppercase tracking-widest">
+            <View className="p-6 flex-row items-center justify-between">
+              <View className="bg-blue-50 px-2 py-1 rounded-lg">
+                <Text className="text-[10px] font-sans-extrabold text-blue-600 uppercase tracking-widest">
                   Published Image
                 </Text>
               </View>
-              <Text className="text-label-sm font-label-sm text-primary">View Details</Text>
+              <Text className="text-[11px] font-sans-extrabold text-[#1a73e8]">View Details</Text>
             </View>
           </View>
         )}
@@ -796,7 +868,7 @@ const CounsellorAddContent = () => {
         {/* YouTube */}
         {isYouTube && (
           <View
-            className="rounded-2xl bg-surface-container-lowest border border-hairline overflow-hidden"
+            className="bg-white rounded-[40px] overflow-hidden border border-gray-50"
             style={cardShadow}
           >
             <View style={{ aspectRatio: 16 / 9, backgroundColor: "#000" }}>
@@ -810,32 +882,32 @@ const CounsellorAddContent = () => {
                 />
               ) : (
                 <View className="flex-1 items-center justify-center bg-gray-900">
-                  <Text className="text-white text-label-sm font-label-sm px-4 text-center">
+                  <Text className="text-white text-[12px] font-sans-bold px-4 text-center">
                     {item.content}
                   </Text>
                 </View>
               )}
             </View>
-            <View className="p-5">
+            <View className="p-6">
               <View className="flex-row items-center justify-between mb-4">
-                <View className="bg-tertiary-fixed/40 px-2 py-1 rounded-lg flex-row items-center gap-2">
-                  <View className="w-1.5 h-1.5 rounded-full bg-tertiary" />
-                  <Text className="text-[10px] font-label-sm text-tertiary uppercase tracking-widest">
+                <View className="bg-red-50 px-2 py-1 rounded-lg flex-row items-center gap-2">
+                  <View className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: "#ef4444" }} />
+                  <Text className="text-[10px] font-sans-extrabold text-red-600 uppercase tracking-widest">
                     YouTube Post
                   </Text>
                 </View>
-                <Text className="text-[10px] font-label-sm text-outline uppercase tracking-widest">
+                <Text className="text-[10px] font-sans-extrabold text-gray-300 uppercase tracking-widest">
                   {fmtDate(item.created_at)}
                 </Text>
               </View>
-              <View className="flex-row items-center justify-between border-t border-outline-variant/20 pt-4">
+              <View className="flex-row items-center justify-between pt-4 border-t border-gray-50">
                 <Text
-                  className="text-label-sm font-label-sm text-on-surface-variant flex-1"
+                  className="text-[11px] font-sans-medium text-gray-400 flex-1"
                   numberOfLines={1}
                 >
                   {item.content}
                 </Text>
-                <Text className="text-label-sm font-label-sm text-primary ml-4">
+                <Text className="text-[11px] font-sans-extrabold text-[#1a73e8] ml-4">
                   View Details
                 </Text>
               </View>
@@ -847,23 +919,23 @@ const CounsellorAddContent = () => {
         {isUrl && (
           <Pressable
             onPress={() => Linking.openURL(item.content)}
-            className="p-6 rounded-2xl bg-surface-container-lowest border border-hairline flex-row items-center gap-5 active:opacity-90"
+            className="bg-white rounded-[40px] p-8 border border-gray-50 flex-row items-center gap-6 active:opacity-90"
             style={cardShadow}
           >
-            <View className="w-14 h-14 rounded-xl bg-primary-fixed items-center justify-center">
-              <Icon name="link" size={28} color={COLORS.primary} />
+            <View className="w-14 h-14 rounded-[20px] bg-blue-50 items-center justify-center">
+              <Icon name="link" size={28} color="#2563eb" />
             </View>
             <View className="flex-1">
               <View className="flex-row items-center justify-between mb-1">
-                <Text className="font-label-md text-label-md text-on-surface">
+                <Text className="text-[15px] font-sans-extrabold text-[#1e293b]">
                   Published Link
                 </Text>
-                <Text className="text-[9px] font-label-sm text-outline uppercase tracking-widest">
+                <Text className="text-[9px] font-sans-extrabold text-gray-300 uppercase tracking-widest">
                   {fmtDate(item.created_at)}
                 </Text>
               </View>
               <Text
-                className="text-label-sm font-label-sm text-on-surface-variant"
+                className="text-[12px] font-sans-medium text-gray-400"
                 numberOfLines={1}
               >
                 {item.content}
@@ -883,16 +955,14 @@ const CounsellorAddContent = () => {
       <View style={{ minHeight: 320 }}>
         {isFetchingContent ? (
           <View className="items-center justify-center pt-20 gap-3">
-            <ActivityIndicator size="large" color={COLORS.primary} />
-            <Text className="text-on-surface-variant font-label-md text-label-md">
-              Refreshing library...
-            </Text>
+            <ActivityIndicator size="large" color="#1a73e8" />
+            <Text className="text-gray-500 font-sans-bold">Refreshing library...</Text>
           </View>
         ) : publishedContent.length > 0 ? (
           publishedContent.map((item, idx) => renderCard(item, idx))
         ) : (
-          <View className="items-center justify-center py-20 bg-surface-container-low rounded-2xl border border-dashed border-outline-variant">
-            <Text className="text-outline font-label-md text-label-md">
+          <View className="items-center justify-center py-20 bg-gray-50 rounded-[40px] border border-dashed border-gray-200">
+            <Text className="text-gray-400 font-sans-bold">
               No content found for this audience
             </Text>
           </View>
@@ -904,15 +974,15 @@ const CounsellorAddContent = () => {
             <Pressable
               onPress={loadMoreLibrary}
               disabled={isFetchingMoreContents}
-              className="px-8 py-3 bg-surface-container-lowest border border-hairline rounded-full flex-row items-center gap-2 active:opacity-90"
-              style={{ opacity: isFetchingMoreContents ? 0.5 : 1 }}
+              className="px-8 py-3 bg-white rounded-full flex-row items-center gap-2 active:opacity-90"
+              style={{ borderWidth: 2, borderColor: "#f3f4f6", opacity: isFetchingMoreContents ? 0.5 : 1, ...cardSoftShadow }}
             >
               {isFetchingMoreContents ? (
-                <ActivityIndicator size="small" color={COLORS.primary} />
+                <ActivityIndicator size="small" color="#1a73e8" />
               ) : (
-                <Icon name="expand_more" size={18} color={COLORS.primary} />
+                <Icon name="expand_more" size={18} color="#1a73e8" />
               )}
-              <Text className="text-label-md font-label-md text-primary">
+              <Text className="text-[13px] font-sans-extrabold text-[#1a73e8]">
                 {isFetchingMoreContents ? "Loading..." : "Load More Content"}
               </Text>
             </Pressable>
@@ -924,35 +994,28 @@ const CounsellorAddContent = () => {
 
   return (
     <Screen>
-      {/* Header */}
-      <View className="flex-row justify-between items-center px-4 py-3 border-b border-hairline bg-surface">
-        <View className="flex-row items-center gap-2">
-          <Pressable onPress={() => router.back()} className="active:opacity-70">
-            <Icon name="arrow_back" size={24} color={COLORS.primary} />
-          </Pressable>
-          <Text className="font-headline-md text-lg text-tertiary">SadhanaGPT</Text>
-        </View>
-        <Icon name="notifications" size={24} color={COLORS.primary} />
+      <View className="flex-1 bg-white">
+        {renderHeader()}
+
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 120 }}
+          keyboardShouldPersistTaps="handled"
+        >
+          {isArea ? (
+            <LiveCounsellorArea key={section} section={section} />
+          ) : activeTab === "Add" ? (
+            <View>
+              {renderContentTypeSelector()}
+              {renderDynamicInput()}
+              {renderAudience()}
+              {renderActionButtons()}
+            </View>
+          ) : (
+            renderLibrary()
+          )}
+        </ScrollView>
       </View>
-
-      <ScrollView
-        className="flex-1"
-        contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 112 }}
-        keyboardShouldPersistTaps="handled"
-      >
-        {renderTabToggle()}
-
-        {activeTab === "Add" ? (
-          <View>
-            {renderContentTypeSelector()}
-            {renderDynamicInput()}
-            {renderAudience()}
-            {renderActionButtons()}
-          </View>
-        ) : (
-          renderLibrary()
-        )}
-      </ScrollView>
 
       {/* Feedback banner */}
       {(successMessage || errorMessage) && (
@@ -964,15 +1027,15 @@ const CounsellorAddContent = () => {
           pointerEvents="none"
         >
           <View
-            className={`px-6 py-3 rounded-2xl border ${
-              successMessage
-                ? "bg-secondary-container/40 border-secondary-fixed-dim"
-                : "bg-error-container border-error/30"
-            }`}
+            className="px-6 py-3 rounded-2xl border"
+            style={{
+              backgroundColor: successMessage ? "#f0fdf4" : "#fef2f2",
+              borderColor: successMessage ? "#bbf7d0" : "#fecaca",
+            }}
           >
             <Text
-              className="text-body-md font-label-md"
-              style={{ color: successMessage ? COLORS.secondary : COLORS.onErrorContainer }}
+              className="text-[14px] font-sans-bold"
+              style={{ color: successMessage ? "#15803d" : "#b91c1c" }}
             >
               {successMessage || errorMessage}
             </Text>
@@ -987,12 +1050,37 @@ const CounsellorAddContent = () => {
   );
 };
 
-const cardShadow = {
-  shadowColor: "#2a1e16",
+// Shadows tuned to the blue web look
+const pillShadow = {
+  shadowColor: "#000",
+  shadowOpacity: 0.08,
+  shadowRadius: 3,
+  shadowOffset: { width: 0, height: 1 },
+  elevation: 2,
+};
+
+const cardSoftShadow = {
+  shadowColor: "#0f172a",
   shadowOpacity: 0.05,
-  shadowRadius: 30,
-  shadowOffset: { width: 0, height: 10 },
-  elevation: 4,
+  shadowRadius: 8,
+  shadowOffset: { width: 0, height: 2 },
+  elevation: 2,
+};
+
+const activeCircleShadow = {
+  shadowColor: "#1a73e8",
+  shadowOpacity: 0.4,
+  shadowRadius: 16,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: 6,
+};
+
+const blueShadow = {
+  shadowColor: "#1a73e8",
+  shadowOpacity: 0.2,
+  shadowRadius: 12,
+  shadowOffset: { width: 0, height: 6 },
+  elevation: 5,
 };
 
 export default CounsellorAddContent;

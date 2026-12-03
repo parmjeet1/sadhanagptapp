@@ -10,11 +10,10 @@ import {
   FlatList,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { LinearGradient } from "expo-linear-gradient";
 import { MotiView } from "moti";
 import Icon from "../../src/components/Icon";
 import Screen from "../../src/components/Screen";
-import { COLORS, SAFFRON_GRADIENT } from "../../src/theme";
+import { COLORS } from "../../src/theme";
 import { postRequest, getRequest } from "../../src/services/api";
 import { processResponse } from "../../src/utils/apiUtils";
 import { useUser } from "../../src/hooks/useUser";
@@ -137,144 +136,118 @@ export default function CounsellorOnboardingStepTwo() {
   })();
 
   const inputClass =
-    "w-full bg-surface-container-low border border-hairline rounded-xl px-4 py-3.5 font-body-md text-body-md text-on-surface";
+    "w-full bg-[#f8fafc] rounded-xl px-4 py-3.5 font-sans-semibold text-[15px] text-[#0f172a]";
+  const labelClass =
+    "font-sans-bold text-[13px] uppercase tracking-wider text-[#475569] mb-2 ml-1";
 
   return (
     <Screen edges={["top", "bottom"]}>
-      <View className="flex-1 bg-background">
+      <View className="flex-1 bg-white">
         {/* Sticky Top Header */}
-        <View className="px-6 py-4 border-b border-hairline bg-surface">
+        <View className="pt-6 pb-2 px-6 gap-4 bg-white">
           <View className="flex-row items-center justify-between">
             <Pressable
               onPress={() => router.back()}
-              className="w-10 h-10 items-start justify-center active:opacity-80"
+              className="p-1 -ml-1 active:opacity-70"
             >
-              <Icon name="arrow_back" size={24} color={COLORS.onSurfaceVariant} />
+              <Icon name="arrow_back" size={24} color="#0f172a" />
             </Pressable>
-            {/* Progress dots — final counsellor step: 2 dots, 2nd active */}
-            <View className="flex-row items-center gap-2">
-              <View className="w-2.5 h-2.5 rounded-full bg-surface-container-high" />
-              <View className="w-8 h-2.5 rounded-full bg-primary-container" />
+            {/* Progress dots — final counsellor step: dot + active blue bar */}
+            <View className="flex-row items-center gap-1.5">
+              <View className="w-2 h-2 rounded-full bg-[#e2e8f0]" />
+              <View className="w-8 h-2 rounded-full bg-[#1a73e8]" />
             </View>
-            <View className="w-10" />
+          </View>
+          <View>
+            <Text className="font-display text-[28px] leading-tight text-[#0f172a]">
+              Almost there
+            </Text>
+            <Text className="font-sans-medium text-[15px] text-[#64748b] mt-1.5">
+              Complete your Counsellor profile
+            </Text>
           </View>
         </View>
 
         {/* Scrollable Content */}
         <ScrollView
           className="flex-1"
-          contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 32, paddingBottom: 140 }}
+          contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24, paddingBottom: 120 }}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          {/* Hero Section */}
-          <View className="mb-10">
-            <Text className="font-display text-headline-lg-mobile text-tertiary mb-2">
-              Almost there
-            </Text>
-            <Text className="font-body-md text-body-md text-outline">
-              Complete your Counsellor profile
-            </Text>
-          </View>
-
-          {/* Form Section */}
-          <View className="gap-6">
-            <View className="gap-1.5">
-              <Text className="font-label-sm text-label-sm text-outline uppercase tracking-wider ml-1">
-                Full Name
-              </Text>
+          <View className="gap-5">
+            {/* Full Name */}
+            <View>
+              <Text className={labelClass}>Full Name</Text>
               <TextInput
                 value={formData.name}
                 onChangeText={(v) => handleChange("name", v)}
-                placeholder="Arjuna Pandava"
-                placeholderTextColor={COLORS.outlineVariant}
+                placeholder="Enter your name"
+                placeholderTextColor="#94a3b8"
                 className={inputClass}
               />
             </View>
 
-            <View className="gap-1.5">
-              <Text className="font-label-sm text-label-sm text-outline uppercase tracking-wider ml-1">
-                Email Address
-              </Text>
+            {/* Email Address */}
+            <View>
+              <Text className={labelClass}>Email Address</Text>
               <TextInput
                 value={formData.email}
                 onChangeText={(v) => handleChange("email", v)}
-                placeholder="devotee@sadhana.com"
-                placeholderTextColor={COLORS.outlineVariant}
+                placeholder="Enter your email"
+                placeholderTextColor="#94a3b8"
                 autoCapitalize="none"
                 keyboardType="email-address"
                 className={inputClass}
               />
             </View>
 
-            <View className="flex-row gap-4">
-              <View className="flex-1 gap-1.5">
-                <Text className="font-label-sm text-label-sm text-outline uppercase tracking-wider ml-1">
-                  Mobile
-                </Text>
-                <TextInput
-                  value={formData.mobile}
-                  onChangeText={(v) => handleChange("mobile", v)}
-                  placeholder="+91 00000 00000"
-                  placeholderTextColor={COLORS.outlineVariant}
-                  keyboardType="phone-pad"
-                  className={inputClass}
-                />
-              </View>
-
-              <View className="flex-1 gap-1.5">
-                <Text className="font-label-sm text-label-sm text-outline uppercase tracking-wider ml-1">
-                  Date of Birth
-                </Text>
-                <TextInput
-                  value={formData.birthday}
-                  onChangeText={(v) => handleChange("birthday", v)}
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor={COLORS.outlineVariant}
-                  className={inputClass}
-                />
-              </View>
+            {/* Mobile Number */}
+            <View>
+              <Text className={labelClass}>Mobile Number</Text>
+              <TextInput
+                value={formData.mobile}
+                onChangeText={(v) => handleChange("mobile", v)}
+                placeholder="Enter your mobile number"
+                placeholderTextColor="#94a3b8"
+                keyboardType="phone-pad"
+                className={inputClass}
+              />
             </View>
 
-            <View className="flex-row items-center gap-2 px-1 opacity-70">
-              <Icon name="lock" size={16} color={COLORS.outline} />
-              <Text className="font-label-sm text-label-sm text-outline">
-                Your data is kept sacred and never shared.
-              </Text>
+            {/* Birthday */}
+            <View>
+              <Text className={labelClass}>Birthday</Text>
+              <TextInput
+                value={formData.birthday}
+                onChangeText={(v) => handleChange("birthday", v)}
+                placeholder="YYYY-MM-DD"
+                placeholderTextColor="#94a3b8"
+                className={inputClass}
+              />
             </View>
 
-            {/* Divider */}
-            <View className="py-4">
-              <View className="border-b border-hairline" />
-            </View>
-
-            {/* Temple / Centre Section */}
-            <View className="gap-4">
-              <View className="gap-1">
-                <Text className="font-headline-md text-headline-md text-tertiary font-display">
-                  Find your centre
-                </Text>
-                <Text className="font-label-sm text-label-sm text-outline">
-                  Select the temple or centre you serve
-                </Text>
-              </View>
+            {/* Temple / Center Name */}
+            <View>
+              <Text className={labelClass}>Temple / Center Name</Text>
               <Pressable
                 onPress={() => setTempleModalOpen(true)}
                 disabled={isFetchingTemples || temples.length === 0}
-                className={`w-full flex-row items-center justify-between bg-surface-container-low border border-hairline rounded-xl px-4 py-3.5 active:opacity-90 ${
+                className={`w-full flex-row items-center justify-between bg-[#f8fafc] rounded-xl px-4 py-3.5 active:opacity-90 ${
                   isFetchingTemples || temples.length === 0 ? "opacity-60" : ""
                 }`}
               >
                 <Text
-                  className={`font-body-md text-body-md ${
-                    formData.templeId ? "text-on-surface" : "text-outline"
+                  className={`font-sans-semibold text-[15px] ${
+                    formData.templeId ? "text-[#0f172a]" : "text-[#94a3b8]"
                   }`}
                 >
                   {selectedTempleName}
                 </Text>
                 {isFetchingTemples ? (
-                  <ActivityIndicator size="small" color={COLORS.outline} />
+                  <ActivityIndicator size="small" color="#64748b" />
                 ) : (
-                  <Icon name="expand_more" size={22} color={COLORS.outline} />
+                  <Icon name="expand_more" size={20} color="#64748b" />
                 )}
               </Pressable>
             </View>
@@ -282,28 +255,21 @@ export default function CounsellorOnboardingStepTwo() {
         </ScrollView>
 
         {/* Sticky Bottom Navigation */}
-        <View className="absolute bottom-0 left-0 right-0 p-4 bg-surface border-t border-hairline">
+        <View className="p-6 bg-white border-t border-[#f1f5f9]">
           <Pressable
             onPress={handleContinue}
             disabled={isDisabled}
-            className="active:opacity-90"
+            className="w-full py-4 rounded-xl items-center justify-center active:opacity-90"
+            style={{
+              backgroundColor: isDisabled ? "#d1d5db" : "#1a73e8",
+              shadowColor: "#1a73e8",
+              shadowOpacity: isDisabled ? 0 : 0.3,
+              shadowRadius: 14,
+              shadowOffset: { width: 0, height: 4 },
+              elevation: isDisabled ? 0 : 4,
+            }}
           >
-            {isDisabled ? (
-              <View className="w-full py-4 rounded-full bg-surface-variant items-center justify-center">
-                <Text className="font-label-md text-label-md text-outline">Continue</Text>
-              </View>
-            ) : (
-              <LinearGradient
-                colors={SAFFRON_GRADIENT}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={{ borderRadius: 999, paddingVertical: 16, alignItems: "center", justifyContent: "center" }}
-              >
-                <Text className="font-label-md text-label-md" style={{ color: "#fff" }}>
-                  Continue
-                </Text>
-              </LinearGradient>
-            )}
+            <Text className="font-sans-bold text-[15px] text-white">Continue to Dashboard</Text>
           </Pressable>
         </View>
 
@@ -316,30 +282,26 @@ export default function CounsellorOnboardingStepTwo() {
         >
           <Pressable
             className="flex-1 justify-end"
-            style={{ backgroundColor: "rgba(37,25,17,0.4)" }}
+            style={{ backgroundColor: "rgba(15,23,42,0.4)" }}
             onPress={() => setTempleModalOpen(false)}
           >
             <Pressable
-              className="bg-surface-container-lowest rounded-t-3xl border-t border-hairline"
+              className="bg-white rounded-t-[40px]"
               style={{ maxHeight: "70%" }}
               onPress={(e) => e.stopPropagation?.()}
             >
-              <View className="flex-row items-center justify-between px-6 pt-5 pb-3 border-b border-hairline">
-                <Text className="font-display text-headline-md text-tertiary">
-                  Select your centre
-                </Text>
+              <View className="flex-row items-center justify-between px-6 pt-5 pb-3 border-b border-[#f1f5f9]">
+                <Text className="font-display text-[20px] text-[#0f172a]">Select your centre</Text>
                 <Pressable
                   onPress={() => setTempleModalOpen(false)}
-                  className="w-9 h-9 items-center justify-center rounded-full active:opacity-80"
+                  className="w-9 h-9 items-center justify-center rounded-full bg-[#f1f5f9] active:opacity-80"
                 >
-                  <Icon name="close" size={22} color={COLORS.onSurfaceVariant} />
+                  <Icon name="close" size={22} color="#64748b" />
                 </Pressable>
               </View>
               <FlatList
                 data={temples}
-                keyExtractor={(item, index) =>
-                  String(item.temple_id || item.id || index)
-                }
+                keyExtractor={(item, index) => String(item.temple_id || item.id || index)}
                 contentContainerStyle={{ paddingBottom: 24 }}
                 renderItem={({ item }) => {
                   const id = item.temple_id || item.id;
@@ -351,18 +313,16 @@ export default function CounsellorOnboardingStepTwo() {
                         handleChange("templeId", id);
                         setTempleModalOpen(false);
                       }}
-                      className="flex-row items-center justify-between px-6 py-4 border-b border-hairline active:opacity-80"
+                      className="flex-row items-center justify-between px-6 py-4 border-b border-[#f1f5f9] active:opacity-80"
                     >
                       <Text
-                        className={`font-body-md text-body-md ${
-                          active ? "text-primary" : "text-on-surface"
+                        className={`font-sans-semibold text-[15px] ${
+                          active ? "text-[#1a73e8]" : "text-[#0f172a]"
                         }`}
                       >
                         {name}
                       </Text>
-                      {active && (
-                        <Icon name="check" size={20} color={COLORS.primaryContainer} />
-                      )}
+                      {active && <Icon name="check" size={20} color="#1a73e8" />}
                     </Pressable>
                   );
                 }}
@@ -378,14 +338,14 @@ export default function CounsellorOnboardingStepTwo() {
             animate={{ opacity: 1, translateY: 0, scale: 1 }}
             className={`absolute self-center bottom-28 px-6 py-3 rounded-xl border ${
               toast.type === "error"
-                ? "bg-error-container border-error-container"
-                : "bg-secondary-container border-secondary-container"
+                ? "bg-[#fef2f2] border-[#fee2e2]"
+                : "bg-[#f0fdf4] border-[#dcfce7]"
             }`}
             style={{ maxWidth: "90%" }}
           >
             <Text
-              className={`font-label-md text-label-md ${
-                toast.type === "error" ? "text-on-error-container" : "text-on-secondary-container"
+              className={`font-sans-bold text-[14px] ${
+                toast.type === "error" ? "text-[#b91c1c]" : "text-[#15803d]"
               }`}
             >
               {toast.message}

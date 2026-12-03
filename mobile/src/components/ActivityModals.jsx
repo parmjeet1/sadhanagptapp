@@ -12,7 +12,9 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Icon from "./Icon";
+import TimeCard from "./TimeCard";
 import { COLORS, SAFFRON_GRADIENT } from "../theme";
+import { getRequest, postRequest } from "../services/api";
 
 // Tracking type options — mirror the web NewActivityModal/EditActivityModal grid.
 const TRACKING_TYPES = [
@@ -38,7 +40,7 @@ const Sheet = ({ visible, onClose, children }) => (
             borderTopLeftRadius: 24,
             borderTopRightRadius: 24,
             maxHeight: "88%",
-            shadowColor: "#2a1e16",
+            shadowColor: "#0f172a",
             shadowOpacity: 0.05,
             shadowRadius: 30,
             shadowOffset: { width: 0, height: 10 },
@@ -76,7 +78,7 @@ const TrackingGrid = ({ trackingType, setTrackingType }) => (
             borderRadius: 16,
             borderWidth: 2,
             borderColor: isSelected ? COLORS.primaryContainer : COLORS.hairline,
-            backgroundColor: isSelected ? "rgba(245,130,32,0.10)" : COLORS.surfaceContainerLowest,
+            backgroundColor: isSelected ? "#f0f7ff" : COLORS.surfaceContainerLowest,
           }}
         >
           {isSelected && (
@@ -116,8 +118,8 @@ const VisibilityGrid = ({ status, setStatus }) => (
         padding: 12,
         borderRadius: 16,
         borderWidth: 2,
-        borderColor: status === "0" ? COLORS.primaryContainer : COLORS.hairline,
-        backgroundColor: status === "0" ? "rgba(245,130,32,0.10)" : COLORS.surfaceContainerLow,
+        borderColor: status === "0" ? COLORS.primaryContainer : "transparent",
+        backgroundColor: status === "0" ? "#eff6ff" : "#f8fafc",
       }}
     >
       <Icon name="public" size={20} color={status === "0" ? COLORS.primaryContainer : COLORS.outline} />
@@ -137,15 +139,15 @@ const VisibilityGrid = ({ status, setStatus }) => (
         padding: 12,
         borderRadius: 16,
         borderWidth: 2,
-        borderColor: status === "1" ? COLORS.secondaryContainer : COLORS.hairline,
-        backgroundColor: status === "1" ? "rgba(255,201,113,0.15)" : COLORS.surfaceContainerLow,
+        borderColor: status === "1" ? "#f59e0b" : "transparent",
+        backgroundColor: status === "1" ? "#fffbeb" : "#f8fafc",
       }}
     >
-      <Icon name="visibility_off" size={20} color={status === "1" ? COLORS.tertiary : COLORS.outline} />
-      <Text style={{ fontSize: 14, fontWeight: "700", marginTop: 6, color: status === "1" ? COLORS.tertiary : COLORS.outline }}>
+      <Icon name="visibility_off" size={20} color={status === "1" ? "#f59e0b" : COLORS.outline} />
+      <Text style={{ fontSize: 14, fontWeight: "700", marginTop: 6, color: status === "1" ? "#f59e0b" : COLORS.outline }}>
         Private
       </Text>
-      <Text style={{ fontSize: 10, marginTop: 2, textAlign: "center", color: status === "1" ? COLORS.tertiary : COLORS.outline }}>
+      <Text style={{ fontSize: 10, marginTop: 2, textAlign: "center", color: status === "1" ? "#f59e0b" : COLORS.outline }}>
         Unlisted / Hidden
       </Text>
     </Pressable>
@@ -200,9 +202,122 @@ const SaveButton = ({ onPress, isSubmitting, label }) => (
 );
 
 // ---------------------------------------------------------------------------
+// ActivityPickList — activities that can be added with one tap (built-in + available custom ones).
+// Endpoints: GET /addable-activities, POST /add-selected-activities { master_activity_ids }.
+// ---------------------------------------------------------------------------
+const describeActivity = (a) => {
+  const t = a.activity_type;
+  if (t === "yes_no" || t === "boolean") return "Yes / No";
+  if (t === "time") return a.target ? `Time · by ${a.target}` : "Time";
+  if (t === "min") return a.target ? `Duration · ${a.target} min` : "Duration";
+  return a.target ? `Count · ${a.target} ${a.unit || ""}`.trim() : "Count";
+};
+
+const ActivityPickList = ({ onActivityAdded }) => {
+  const [pickList, setPickList] = useState([]);
+  const [pickLoading, setPickLoading] = useState(true);
+  const [pickError, setPickError] = useState("");
+  const [pickSearch, setPickSearch] = useState("");
+  const [addingId, setAddingId] = useState(null);
+  const [pickNotice, setPickNotice] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    getRequest("/addable-activities", {}, (res) => {
+      if (cancelled) return;
+      const rows = res?.data?.data;
+      if (res?.data?.status === 1 && Array.isArray(rows)) {
+        setPickList(rows);
+      } else {
+        setPickList([]);
+        setPickError("Could not load the list. You can still create your own below.");
+      }
+      setPickLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handlePick = (activity) => {
+    if (addingId) return; // one at a time, so repeated taps cannot double-add
+    setAddingId(activity.master_activity_id);
+    setPickNotice("");
+    postRequest("/add-selected-activities", { master_activity_ids: [activity.master_activity_id] }, (res) => {
+      if (res?.data?.status === 1) {
+        setPickList((prev) => prev.filter((p) => p.master_activity_id !== activity.master_activity_id));
+        setPickNotice(`"${activity.name}" added to your list.`);
+        if (onActivityAdded) onActivityAdded(activity);
+      } else {
+        const msg = res?.data?.message;
+        setPickNotice((Array.isArray(msg) ? msg[0] : msg) || "Could not add this activity. Please try again.");
+      }
+      setAddingId(null);
+    });
+  };
+
+  const q = pickSearch.trim().toLowerCase();
+  const visiblePicks = pickList.filter((a) => !q || `${a.name} ${a.description || ""}`.toLowerCase().includes(q));
+
+  return (
+    <View style={{ gap: 12 }}>
+      <Label>Choose from the list</Label>
+      {pickLoading ? (
+        <View style={{ paddingVertical: 24, alignItems: "center" }}>
+          <ActivityIndicator color={COLORS.primary} />
+        </View>
+      ) : (
+        <>
+          {pickError ? <Text style={{ fontSize: 13, color: "#d97706", fontWeight: "600" }}>{pickError}</Text> : null}
+          {pickList.length > 0 && (
+            <InputRow icon="search" placeholder="Search activities" value={pickSearch} onChangeText={setPickSearch} />
+          )}
+          {pickNotice ? <Text style={{ fontSize: 13, color: "#16a34a", fontWeight: "700" }}>{pickNotice}</Text> : null}
+          {pickList.length === 0 && !pickError ? (
+            <Text style={{ fontSize: 13, color: "#9ca3af", fontWeight: "500" }}>No more activities to pick. You can create your own below.</Text>
+          ) : (
+            <View style={{ maxHeight: 240, borderRadius: 16, borderWidth: 1, borderColor: "#f1f5f9", overflow: "hidden" }}>
+              <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
+                {visiblePicks.length === 0 && pickList.length > 0 && (
+                  <Text style={{ padding: 16, fontSize: 13, color: "#9ca3af", fontWeight: "500" }}>No activity matches your search.</Text>
+                )}
+                {visiblePicks.map((a, i) => (
+                  <View
+                    key={String(a.master_activity_id)}
+                    style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: "#f1f5f9" }}
+                  >
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: "700", color: "#0f172a" }}>{a.name}</Text>
+                      <Text numberOfLines={1} style={{ fontSize: 11, fontWeight: "500", color: "#9ca3af" }}>
+                        {describeActivity(a)}
+                        {a.is_built_in ? " · Built-in" : ""}
+                      </Text>
+                    </View>
+                    <Pressable
+                      onPress={() => handlePick(a)}
+                      disabled={!!addingId}
+                      className="active:opacity-90"
+                      style={{ paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, backgroundColor: COLORS.primary, opacity: addingId ? 0.5 : 1 }}
+                    >
+                      <Text style={{ color: "#fff", fontSize: 13, fontWeight: "700" }}>
+                        {addingId === a.master_activity_id ? "Adding..." : "Add"}
+                      </Text>
+                    </Pressable>
+                  </View>
+                ))}
+              </ScrollView>
+            </View>
+          )}
+        </>
+      )}
+    </View>
+  );
+};
+
+// ---------------------------------------------------------------------------
 // NewActivityModal
 // ---------------------------------------------------------------------------
-export const NewActivityModal = ({ isOpen, onClose, onSave }) => {
+export const NewActivityModal = ({ isOpen, onClose, onSave, onActivityAdded }) => {
   const [name, setName] = useState("");
   const [trackingType, setTrackingType] = useState("Duration");
   const [target, setTarget] = useState("");
@@ -228,6 +343,14 @@ export const NewActivityModal = ({ isOpen, onClose, onSave }) => {
       <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 32, paddingTop: 8, gap: 24 }} showsVerticalScrollIndicator={false}>
         <Text className="font-serif-header text-tertiary" style={{ fontSize: 26, fontWeight: "700" }}>New Activity</Text>
 
+        <ActivityPickList onActivityAdded={onActivityAdded} />
+
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <View style={{ flex: 1, height: 1, backgroundColor: "#f1f5f9" }} />
+          <Text style={{ fontSize: 12, fontWeight: "700", color: "#9ca3af", textTransform: "uppercase", letterSpacing: 1 }}>or create your own</Text>
+          <View style={{ flex: 1, height: 1, backgroundColor: "#f1f5f9" }} />
+        </View>
+
         <View>
           <Label>Name</Label>
           <InputRow icon="edit" placeholder="e.g. Morning Yoga" value={name} onChangeText={setName} />
@@ -241,6 +364,9 @@ export const NewActivityModal = ({ isOpen, onClose, onSave }) => {
         {trackingType.toLowerCase() !== "yes/no" && (
           <View>
             <Label>Target</Label>
+            {trackingType.toLowerCase() === "time" ? (
+              <TimeCard value={String(target)} onChange={setTarget} />
+            ) : (
             <InputRow
               icon="flag"
               keyboardType={trackingType.toLowerCase() === "time" ? "default" : "numeric"}
@@ -256,6 +382,7 @@ export const NewActivityModal = ({ isOpen, onClose, onSave }) => {
               value={String(target)}
               onChangeText={setTarget}
             />
+            )}
           </View>
         )}
 
@@ -348,6 +475,9 @@ export const EditActivityModal = ({ isOpen, onClose, onSave, onDelete, activityT
         {trackingType.toLowerCase() !== "yes/no" && (
           <View>
             <Label>Target</Label>
+            {trackingType.toLowerCase() === "time" ? (
+              <TimeCard value={String(target)} onChange={setTarget} />
+            ) : (
             <InputRow
               icon="flag"
               keyboardType={trackingType.toLowerCase() === "time" ? "default" : "numeric"}
@@ -363,6 +493,7 @@ export const EditActivityModal = ({ isOpen, onClose, onSave, onDelete, activityT
               value={String(target)}
               onChangeText={setTarget}
             />
+            )}
           </View>
         )}
 

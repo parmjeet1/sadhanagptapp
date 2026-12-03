@@ -9,12 +9,10 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { LinearGradient } from "expo-linear-gradient";
 import { MotiView } from "moti";
 import Icon from "../../src/components/Icon";
-import Screen from "../../src/components/Screen";
-import { COLORS, SAFFRON_GRADIENT } from "../../src/theme";
 import { getRequest, postRequest } from "../../src/services/api";
 import { processResponse } from "../../src/utils/apiUtils";
 import { getUserDetails, setUserDetails, getItem } from "../../src/lib/storage";
@@ -39,6 +37,7 @@ export default function OnboardingStepTwo() {
   const [toast, setToast] = useState({ show: false, message: "", type: "success" });
   const [counselorEmailError, setCounselorEmailError] = useState("");
   const [referredCounsellorId, setReferredCounsellorId] = useState(null);
+  const [focusedField, setFocusedField] = useState(null);
 
   const showToast = (message, type = "success") => {
     setToast({ show: true, message, type });
@@ -172,189 +171,202 @@ export default function OnboardingStepTwo() {
     });
   };
 
-  // Build initials for counsellor avatar circle
-  const getInitials = (name) => {
-    if (!name) return "?";
-    return name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part.charAt(0).toUpperCase())
-      .join("");
-  };
-
   const showSelectedIndicator =
     !counselorEmailError &&
     (selectedCounselor || (!selectedCounselor && isValidEmail(formData.counselorEmail)));
 
+  const canContinue = !!(formData.name.trim() && formData.email.trim());
+
+  // Shared input classes (matches web: border #cbd5e1, focus #1a73e8).
+  const inputBase =
+    "w-full rounded-2xl border px-5 py-3.5 text-[15px] text-[#0f172a] bg-white";
+  const borderFor = (field) =>
+    focusedField === field ? "border-[#1a73e8]" : "border-[#cbd5e1]";
+  const focusRing = (field) =>
+    focusedField === field
+      ? {
+          shadowColor: "#1a73e8",
+          shadowOpacity: 0.25,
+          shadowRadius: 3,
+          shadowOffset: { width: 0, height: 0 },
+          elevation: 2,
+        }
+      : null;
+
   return (
-    <Screen edges={["top", "bottom"]}>
+    <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1, backgroundColor: "#ffffff" }}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        {/* Sticky Top Header */}
-        <View className="border-b border-hairline bg-surface px-6 py-4">
-          <View className="mb-4 flex-row items-center justify-between">
+        {/* Sticky Header: back button + Step 2 of 3 + progress bars */}
+        <View className="bg-white px-6 pt-2 pb-2">
+          <View className="flex-row items-center justify-center">
             <Pressable
               onPress={() => router.back()}
-              className="h-10 w-10 items-start justify-center active:opacity-80"
+              className="absolute left-0 -ml-1 h-9 w-9 items-center justify-center rounded-full active:bg-gray-50"
             >
-              <Icon name="arrow_back" size={24} color={COLORS.onSurfaceVariant} />
+              <Icon name="arrow_back" size={24} color="#0f172a" />
             </Pressable>
-            <Text className="font-label-md text-label-sm uppercase text-outline" style={{ letterSpacing: 2 }}>
-              Step 2 of 3
-            </Text>
-            <View className="w-10" />
+            <Text className="text-[14px] font-sans-semibold text-[#475569]">Step 2 of 3</Text>
           </View>
 
-          {/* Progress Bar */}
-          <View className="flex-row gap-2 px-1" style={{ height: 4 }}>
-            <LinearGradient
-              colors={SAFFRON_GRADIENT}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={{ flex: 1, borderRadius: 999 }}
-            />
-            <LinearGradient
-              colors={SAFFRON_GRADIENT}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={{ flex: 1, borderRadius: 999 }}
-            />
-            <View className="flex-1 rounded-full bg-surface-variant" />
+          {/* Progress Bars */}
+          <View className="mt-4 flex-row" style={{ gap: 8 }}>
+            <View className="flex-1 rounded-full bg-[#1a73e8]" style={{ height: 4 }} />
+            <View className="flex-1 rounded-full bg-[#1a73e8]" style={{ height: 4 }} />
+            <View className="flex-1 rounded-full bg-[#e2e8f0]" style={{ height: 4 }} />
           </View>
         </View>
 
         {/* Scrollable Content */}
         <ScrollView
-          className="flex-1"
-          contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 32, paddingBottom: 40 }}
+          className="flex-1 bg-white"
+          contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24, paddingBottom: 40 }}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Hero Section */}
-          <View className="mb-10">
-            <Text className="mb-2 font-display text-headline-lg-mobile text-primary">
-              Tell us a bit more
-            </Text>
-            <Text className="font-body-md text-body-md text-on-surface-variant">
-              This personalises your spiritual journey and helps us connect you with the right community.
-            </Text>
-          </View>
+          <Text className="mb-2 text-[28px] font-sans-bold text-[#0f172a]" style={{ letterSpacing: -0.5 }}>
+            Tell us a bit more
+          </Text>
+          <Text className="mb-8 text-[15px] font-sans-medium text-[#64748b]">
+            This helps us personalize your journey
+          </Text>
 
-          {/* Form Section */}
           <View style={{ gap: 24 }}>
             {/* Name Input */}
-            <View style={{ gap: 6 }}>
-              <Text className="ml-1 font-label-sm text-label-sm text-outline">Full Name</Text>
+            <View>
+              <Text className="mb-2 text-[15px] font-sans-medium text-[#0f172a]">Name</Text>
               <TextInput
                 value={formData.name}
                 onChangeText={(v) => handleFieldChange("name", v)}
-                placeholder="Arjuna Pandava"
-                placeholderTextColor={COLORS.outlineVariant}
-                className="rounded-xl border border-hairline bg-surface-container-low px-4 py-3.5 font-body-md text-body-md text-on-surface"
+                onFocus={() => setFocusedField("name")}
+                onBlur={() => setFocusedField(null)}
+                placeholder="Enter your full name"
+                placeholderTextColor="#94a3b8"
+                className={`${inputBase} ${borderFor("name")}`}
+                style={focusRing("name")}
               />
             </View>
 
             {/* Email Input */}
-            <View style={{ gap: 6 }}>
-              <Text className="ml-1 font-label-sm text-label-sm text-outline">Email Address</Text>
+            <View>
+              <Text className="mb-2 text-[15px] font-sans-medium text-[#0f172a]">Email</Text>
               <TextInput
                 value={formData.email}
                 onChangeText={(v) => handleFieldChange("email", v)}
-                placeholder="devotee@sadhana.com"
-                placeholderTextColor={COLORS.outlineVariant}
+                onFocus={() => setFocusedField("email")}
+                onBlur={() => setFocusedField(null)}
+                placeholder="Enter your email address"
+                placeholderTextColor="#94a3b8"
                 autoCapitalize="none"
                 keyboardType="email-address"
-                className="rounded-xl border border-hairline bg-surface-container-low px-4 py-3.5 font-body-md text-body-md text-on-surface"
+                className={`${inputBase} ${borderFor("email")}`}
+                style={focusRing("email")}
               />
             </View>
 
-            {/* Mobile + Date of Birth */}
-            <View className="flex-row" style={{ gap: 16 }}>
-              <View className="flex-1" style={{ gap: 6 }}>
-                <Text className="ml-1 font-label-sm text-label-sm text-outline">Mobile</Text>
-                <TextInput
-                  value={formData.mobile}
-                  onChangeText={(v) => handleFieldChange("mobile", v)}
-                  placeholder="+91 00000 00000"
-                  placeholderTextColor={COLORS.outlineVariant}
-                  keyboardType="phone-pad"
-                  className="rounded-xl border border-hairline bg-surface-container-low px-4 py-3.5 font-body-md text-body-md text-on-surface"
-                />
-              </View>
-              <View className="flex-1" style={{ gap: 6 }}>
-                <Text className="ml-1 font-label-sm text-label-sm text-outline">Date of Birth</Text>
-                <TextInput
-                  value={formData.birthday}
-                  onChangeText={(v) => handleFieldChange("birthday", v)}
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor={COLORS.outlineVariant}
-                  autoCapitalize="none"
-                  className="rounded-xl border border-hairline bg-surface-container-low px-4 py-3.5 font-body-md text-body-md text-on-surface"
-                />
-              </View>
+            {/* Mobile Number Input */}
+            <View>
+              <Text className="mb-2 text-[15px] font-sans-medium text-[#0f172a]">Mobile Number</Text>
+              <TextInput
+                value={formData.mobile}
+                onChangeText={(v) => handleFieldChange("mobile", v)}
+                onFocus={() => setFocusedField("mobile")}
+                onBlur={() => setFocusedField(null)}
+                placeholder="Enter your mobile number, no country co"
+                placeholderTextColor="#94a3b8"
+                keyboardType="phone-pad"
+                className={`${inputBase} ${borderFor("mobile")}`}
+                style={focusRing("mobile")}
+              />
             </View>
 
             {/* Lock Info Text */}
-            <View className="flex-row items-center px-1" style={{ gap: 8, opacity: 0.7 }}>
-              <Icon name="lock" size={16} color={COLORS.outline} />
-              <Text className="font-label-sm text-label-sm text-outline">
-                Your data is kept sacred and never shared.
+            <View className="flex-row items-center" style={{ gap: 8, marginTop: -8 }}>
+              <Icon name="lock" size={14} color="#64748b" />
+              <Text className="text-[13px] font-sans-medium text-[#64748b]">
+                We'll only use this for important updates
               </Text>
             </View>
 
-            {/* Divider */}
-            <View className="py-4">
-              <View style={{ height: 1, backgroundColor: COLORS.hairline }} />
+            {/* Date of Birth Input */}
+            <View>
+              <Text className="mb-2 text-[15px] font-sans-medium text-[#0f172a]">Date of Birth</Text>
+              <TextInput
+                value={formData.birthday}
+                onChangeText={(v) => handleFieldChange("birthday", v)}
+                onFocus={() => setFocusedField("birthday")}
+                onBlur={() => setFocusedField(null)}
+                placeholder="Select your date of birth"
+                placeholderTextColor="#94a3b8"
+                autoCapitalize="none"
+                className={`${inputBase} ${borderFor("birthday")}`}
+                style={focusRing("birthday")}
+              />
             </View>
+
+            {/* Divider */}
+            <View style={{ height: 1, backgroundColor: "#f1f5f9", marginVertical: 8 }} />
 
             {/* Counsellor Search Section */}
             {!referredCounsellorId && (
-              <View style={{ gap: 16 }}>
-                <View style={{ gap: 4 }}>
-                  <Text className="font-headline-md text-headline-md text-primary">
-                    Find your counsellor
+              <View>
+                <Text className="mb-2 text-[15px] font-sans-medium text-[#0f172a]">
+                  Counsellor
+                  <Text className="text-[13px] font-sans text-[#64748b]">
+                    {"  "}(search by name or enter email)
                   </Text>
-                  <Text className="font-label-sm text-label-sm text-on-surface-variant">
-                    Search by name, temple, or city
-                  </Text>
-                </View>
+                </Text>
 
-                <View className="relative">
-                  <View
-                    className="absolute z-10"
-                    style={{ left: 16, top: 0, bottom: 0, justifyContent: "center" }}
-                    pointerEvents="none"
-                  >
-                    <Icon name="search" size={22} color={COLORS.outline} />
-                  </View>
-                  <TextInput
-                    value={formData.counselorEmail}
-                    onChangeText={(v) => handleFieldChange("counselorEmail", v)}
-                    placeholder="Search for a guide..."
-                    placeholderTextColor={COLORS.outlineVariant}
-                    autoCapitalize="none"
-                    className={`rounded-xl border bg-surface-container-low py-3.5 font-body-md text-body-md text-on-surface ${
-                      counselorEmailError ? "border-error" : "border-hairline"
-                    }`}
-                    style={{ paddingLeft: 48, paddingRight: 48 }}
-                  />
-                  {isSearching && (
+                <View>
+                  <View className="relative flex-row items-center">
+                    <TextInput
+                      value={formData.counselorEmail}
+                      onChangeText={(v) => handleFieldChange("counselorEmail", v)}
+                      onFocus={() => setFocusedField("counselorEmail")}
+                      onBlur={() => setFocusedField(null)}
+                      placeholder="Search by name or enter counsellor email"
+                      placeholderTextColor="#94a3b8"
+                      autoCapitalize="none"
+                      className={`w-full rounded-2xl border py-3.5 text-[15px] text-[#0f172a] bg-white ${
+                        counselorEmailError
+                          ? "border-red-400"
+                          : focusedField === "counselorEmail"
+                          ? "border-[#1a73e8]"
+                          : "border-[#cbd5e1]"
+                      }`}
+                      style={[
+                        { paddingLeft: 20, paddingRight: 48 },
+                        counselorEmailError
+                          ? {
+                              shadowColor: "#f87171",
+                              shadowOpacity: 0.25,
+                              shadowRadius: 3,
+                              shadowOffset: { width: 0, height: 0 },
+                              elevation: 2,
+                            }
+                          : focusRing("counselorEmail"),
+                      ]}
+                    />
                     <View
                       className="absolute"
                       style={{ right: 16, top: 0, bottom: 0, justifyContent: "center" }}
+                      pointerEvents="none"
                     >
-                      <ActivityIndicator size="small" color={COLORS.primaryContainer} />
+                      {isSearching ? (
+                        <ActivityIndicator size="small" color="#1a73e8" />
+                      ) : (
+                        <Icon name="search" size={20} color="#64748b" />
+                      )}
                     </View>
-                  )}
+                  </View>
 
                   {/* Search Results Dropdown */}
                   {counselors.length > 0 && !selectedCounselor && (
                     <View
-                      className="mt-2 overflow-hidden rounded-2xl border border-hairline bg-surface-container-low"
+                      className="mt-2 overflow-hidden rounded-2xl border border-[#e2e8f0] bg-white"
                       style={{
-                        shadowColor: "#2a1e16",
+                        shadowColor: "#0f172a",
                         shadowOpacity: 0.12,
                         shadowRadius: 20,
                         shadowOffset: { width: 0, height: 8 },
@@ -362,102 +374,115 @@ export default function OnboardingStepTwo() {
                       }}
                     >
                       <ScrollView
-                        style={{ maxHeight: 240 }}
+                        style={{ maxHeight: 220 }}
                         keyboardShouldPersistTaps="handled"
-                        contentContainerStyle={{ padding: 8, gap: 4 }}
                         nestedScrollEnabled
                       >
-                        {counselors.map((counselor) => (
+                        {counselors.map((counselor, idx) => (
                           <Pressable
                             key={counselor.user_id}
                             onPress={() => handleSelectCounselor(counselor)}
-                            className="flex-row items-center justify-between rounded-xl p-3 active:bg-surface-container"
+                            className="px-5 py-4 active:bg-gray-50"
+                            style={
+                              idx !== counselors.length - 1
+                                ? { borderBottomWidth: 1, borderBottomColor: "#f1f5f9" }
+                                : null
+                            }
                           >
-                            <View className="flex-row items-center" style={{ gap: 12 }}>
-                              <View className="h-10 w-10 items-center justify-center rounded-full bg-primary-fixed">
-                                <Text className="font-sans-bold text-label-md text-on-primary-container">
-                                  {getInitials(counselor.name)}
-                                </Text>
-                              </View>
-                              <View>
-                                <Text className="font-label-md text-label-md text-on-surface">
-                                  {counselor.name}
-                                </Text>
-                                <Text className="text-outline" style={{ fontSize: 11 }}>
-                                  {counselor.email}
-                                </Text>
-                              </View>
-                            </View>
+                            <Text className="text-[15px] font-sans-bold text-[#0f172a]">
+                              {counselor.name}
+                            </Text>
+                            <Text className="text-[13px] font-sans text-[#64748b]">
+                              {counselor.email}
+                            </Text>
                           </Pressable>
                         ))}
                       </ScrollView>
                     </View>
                   )}
-                </View>
 
-                {/* Inline Error Message */}
-                {counselorEmailError ? (
-                  <View className="flex-row items-center rounded-xl border border-error-container bg-error-container/30 px-3 py-2" style={{ gap: 8 }}>
-                    <Icon name="info" size={18} color={COLORS.tertiary} />
-                    <Text className="flex-1 font-label-sm text-label-sm text-tertiary">
-                      {counselorEmailError}
-                    </Text>
-                  </View>
-                ) : null}
+                  {/* Inline Error Message */}
+                  {counselorEmailError ? (
+                    <View
+                      className="mt-2 flex-row items-center rounded-lg border border-red-100 bg-red-50 px-3 py-2"
+                      style={{ gap: 8 }}
+                    >
+                      <Icon name="info" size={16} color="#dc2626" />
+                      <Text className="flex-1 text-[13px] font-sans text-[#dc2626]">
+                        {counselorEmailError}
+                      </Text>
+                    </View>
+                  ) : null}
 
-                {/* Selected / Invited Indicator */}
-                {showSelectedIndicator ? (
-                  <View
-                    className={`flex-row items-center rounded-xl border px-3 py-2.5 ${
-                      selectedCounselor
-                        ? "border-secondary-fixed-dim bg-secondary-fixed"
-                        : "border-hairline bg-surface-container"
-                    }`}
-                    style={{ gap: 8 }}
-                  >
-                    <Icon name="check_circle" size={18} color={COLORS.sage} />
-                    <Text
-                      className={`font-label-md text-label-md ${
-                        selectedCounselor ? "text-on-secondary-fixed" : "text-on-surface-variant"
+                  {/* Selected / Invited Indicator */}
+                  {showSelectedIndicator ? (
+                    <View
+                      className={`mt-2 flex-row items-center rounded-lg border px-3 py-2 ${
+                        selectedCounselor
+                          ? "border-blue-100 bg-blue-50"
+                          : "border-green-100 bg-green-50"
                       }`}
+                      style={{ gap: 8 }}
                     >
-                      {selectedCounselor ? "Counsellor selected" : "New counsellor will be invited"}
-                    </Text>
-                    <Pressable
-                      onPress={() => {
-                        setSelectedCounselor(null);
-                        setCounselorEmailError("");
-                        setFormData((prev) => ({ ...prev, counselorEmail: "" }));
-                      }}
-                      className="ml-auto active:opacity-70"
-                    >
-                      <Icon name="close" size={18} color={COLORS.outline} />
-                    </Pressable>
-                  </View>
-                ) : null}
+                      <Icon
+                        name="check_circle"
+                        size={16}
+                        color={selectedCounselor ? "#1d4ed8" : "#15803d"}
+                      />
+                      <Text
+                        className="text-[13px] font-sans-medium"
+                        style={{ color: selectedCounselor ? "#1d4ed8" : "#15803d" }}
+                      >
+                        {selectedCounselor ? "Counsellor selected" : "New counsellor will be invited"}
+                      </Text>
+                      <Pressable
+                        onPress={() => {
+                          setSelectedCounselor(null);
+                          setCounselorEmailError("");
+                          setFormData((prev) => ({ ...prev, counselorEmail: "" }));
+                        }}
+                        className="ml-auto active:opacity-70"
+                      >
+                        <Icon
+                          name="close"
+                          size={16}
+                          color={selectedCounselor ? "#60a5fa" : "#4ade80"}
+                        />
+                      </Pressable>
+                    </View>
+                  ) : null}
+                </View>
               </View>
             )}
           </View>
         </ScrollView>
 
         {/* Sticky Bottom Continue Button */}
-        <View className="border-t border-hairline bg-surface px-4 pb-2 pt-4">
-          <Pressable onPress={handleContinue} className="active:opacity-90">
-            <LinearGradient
-              colors={SAFFRON_GRADIENT}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={{
-                height: 56,
-                borderRadius: 999,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
+        <View className="bg-white px-6 pb-4 pt-4" style={{ borderTopWidth: 1, borderTopColor: "#f8fafc" }}>
+          <Pressable
+            onPress={handleContinue}
+            disabled={!canContinue}
+            className={`w-full items-center justify-center rounded-full py-4 ${
+              canContinue ? "bg-[#1a73e8] active:opacity-90" : "bg-[#cbd5e1]"
+            }`}
+            style={
+              canContinue
+                ? {
+                    shadowColor: "#1a73e8",
+                    shadowOpacity: 0.3,
+                    shadowRadius: 12,
+                    shadowOffset: { width: 0, height: 6 },
+                    elevation: 6,
+                  }
+                : null
+            }
+          >
+            <Text
+              className="text-[16px] font-sans-bold"
+              style={{ color: canContinue ? "#ffffff" : "#94a3b8" }}
             >
-              <Text className="font-label-md text-label-md" style={{ color: "#fff" }}>
-                Continue
-              </Text>
-            </LinearGradient>
+              Continue
+            </Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>
@@ -465,8 +490,8 @@ export default function OnboardingStepTwo() {
       {/* Toast Notification */}
       {toast.show && (
         <MotiView
-          from={{ opacity: 0, translateY: 20 }}
-          animate={{ opacity: 1, translateY: 0 }}
+          from={{ opacity: 0, translateY: 20, scale: 0.95 }}
+          animate={{ opacity: 1, translateY: 0, scale: 1 }}
           className="absolute self-center"
           style={{ bottom: 96, left: 0, right: 0, alignItems: "center" }}
           pointerEvents="none"
@@ -474,25 +499,32 @@ export default function OnboardingStepTwo() {
           <View
             className={`flex-row items-center rounded-2xl border px-6 py-3 ${
               toast.type === "error"
-                ? "border-error-container bg-error-container"
-                : "border-secondary-fixed-dim bg-secondary-fixed"
+                ? "border-red-100 bg-red-50"
+                : "border-green-100 bg-green-50"
             }`}
-            style={{ gap: 12 }}
+            style={{
+              gap: 12,
+              shadowColor: "#0f172a",
+              shadowOpacity: 0.15,
+              shadowRadius: 20,
+              shadowOffset: { width: 0, height: 8 },
+              elevation: 8,
+            }}
           >
             <Icon
-              name={toast.type === "error" ? "error" : "check_circle"}
+              name={toast.type === "error" ? "info" : "check"}
               size={20}
-              color={toast.type === "error" ? COLORS.onErrorContainer : COLORS.secondary}
+              color={toast.type === "error" ? "#b91c1c" : "#15803d"}
             />
             <Text
-              className="font-label-md text-label-md"
-              style={{ color: toast.type === "error" ? COLORS.onErrorContainer : "#281900" }}
+              className="text-[14px] font-sans-bold"
+              style={{ color: toast.type === "error" ? "#b91c1c" : "#15803d" }}
             >
               {toast.message}
             </Text>
           </View>
         </MotiView>
       )}
-    </Screen>
+    </SafeAreaView>
   );
 }

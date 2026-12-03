@@ -1,0 +1,41 @@
+--- a/src/pages/Login.jsx
++++ b/src/pages/Login.jsx
+@@ -20,6 +20,17 @@
+   useEffect(() => {
+     // Capture referral link (?ref=BASE64_ENCODED_USER_ID)
+     const params = new URLSearchParams(window.location.search);
++
++    // Opened from the mobile app (?app=google): remember that, then go straight to Google.
++    // GoogleCallback hands the result back to the app. Normal web login is not affected.
++    if (params.get('app') === 'google') {
++      localStorage.setItem('app_google_login', String(Date.now()));
++      window.location.replace(
++        `${import.meta.env.VITE_GOOGLE_AUTH_URL}?redirect_uri=${encodeURIComponent('sadhanagpt://oauth-success')}`
++      );
++      return;
++    }
++
+     const ref = params.get('ref');
+     if (ref) {
+       try {
+--- a/src/pages/GoogleCallback.jsx
++++ b/src/pages/GoogleCallback.jsx
+@@ -12,6 +12,18 @@
+ 
+         const rawData = dataParam || userParam;
+ 
++        // Login started from the mobile app: pass the result back to the app (valid for 10 minutes).
++        const appStarted = Number(localStorage.getItem('app_google_login') || 0);
++        if (appStarted && Date.now() - appStarted < 10 * 60 * 1000) {
++            localStorage.removeItem('app_google_login');
++            window.location.replace(
++                rawData
++                    ? `sadhanagpt://oauth-success?data=${encodeURIComponent(rawData)}`
++                    : `sadhanagpt://oauth-success?error=${encodeURIComponent(params.get('error') || 'auth_failed')}`
++            );
++            return;
++        }
++
+         if (rawData) {
+             try {
+                 const decodedData = JSON.parse(decodeURIComponent(rawData));

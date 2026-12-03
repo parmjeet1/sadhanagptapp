@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { View, Text, Pressable, TextInput, Modal, ActivityIndicator } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Icon from "./Icon";
+import TimeCard, { parseTimeValue } from "./TimeCard";
 import { COLORS, SAFFRON_GRADIENT } from "../theme";
 
 // --- Helpers ported verbatim from web ActivityCard (respecting its exact logic) --- //
@@ -108,10 +109,8 @@ export default function LogActivitySheet({ isOpen, onClose, activity, onSave }) 
 
   const parseTimeText = (val) => {
     // val is HH:MM (24-hour) -> total minutes offset (matches web <input type="time"> onChange)
-    if (!val || !val.includes(":")) return null;
-    const [h, m] = val.split(":").map(Number);
-    if (isNaN(h) || isNaN(m)) return null;
-    return h * 60 + m;
+    const p = parseTimeValue(val);
+    return p == null ? 480 : p;
   };
 
   return (
@@ -126,7 +125,7 @@ export default function LogActivitySheet({ isOpen, onClose, activity, onSave }) 
           style={{
             borderTopLeftRadius: 24,
             borderTopRightRadius: 24,
-            shadowColor: "#2a1e16",
+            shadowColor: "#0f172a",
             shadowOpacity: 0.05,
             shadowRadius: 30,
             shadowOffset: { width: 0, height: 10 },
@@ -163,30 +162,10 @@ export default function LogActivitySheet({ isOpen, onClose, activity, onSave }) 
               </View>
             </View>
 
-            {/* TIME: HH:MM text input */}
+            {/* TIME: time card */}
             {isTimeType ? (
               <View style={{ gap: 12 }}>
-                <View
-                  style={{
-                    borderRadius: 16,
-                    borderWidth: 1,
-                    borderColor: COLORS.hairline,
-                    backgroundColor: COLORS.surfaceContainerLow,
-                  }}
-                >
-                  <TextInput
-                    value={timeText}
-                    onChangeText={setTimeText}
-                    placeholder="HH:MM"
-                    placeholderTextColor={COLORS.outline}
-                    keyboardType="numbers-and-punctuation"
-                    maxLength={5}
-                    style={{ fontSize: 22, fontWeight: "800", letterSpacing: 4, textAlign: "center", color: COLORS.primary, paddingVertical: 16 }}
-                  />
-                </View>
-                <Text className="font-label-sm text-label-sm text-outline" style={{ textAlign: "center" }}>
-                  Enter time in 24-hour format (e.g. 05:30)
-                </Text>
+                <TimeCard value={timeText} onChange={setTimeText} label="Time" disabled={isSubmitting} />
                 <Pressable
                   onPress={() => {
                     const mins = parseTimeText(timeText);
@@ -228,7 +207,7 @@ export default function LogActivitySheet({ isOpen, onClose, activity, onSave }) 
                       flexDirection: "row",
                       gap: 6,
                       borderRadius: 16,
-                      backgroundColor: currentVal === 1 ? "#E8F5E9" : "transparent",
+                      backgroundColor: currentVal === 1 ? "#dcfce7" : "transparent",
                     }}
                   >
                     {currentVal === 1 && <Icon name="check_circle" size={18} color="#2E7D32" />}
@@ -243,7 +222,7 @@ export default function LogActivitySheet({ isOpen, onClose, activity, onSave }) 
                       flexDirection: "row",
                       gap: 6,
                       borderRadius: 16,
-                      backgroundColor: currentVal === 0 ? "#ffdad6" : "transparent",
+                      backgroundColor: currentVal === 0 ? "#fee2e2" : "transparent",
                     }}
                   >
                     {currentVal === 0 && <Icon name="cancel" size={18} color={COLORS.onErrorContainer} />}

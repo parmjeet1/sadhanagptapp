@@ -54,3 +54,17 @@ export const getRequest = async (URL, requestData, callback) => {
     throw err;
   }
 };
+
+// 4. DELETE
+export const deleteRequest = async (URL, requestData, callback) => {
+  try {
+    const headers = await buildHeaders({ "Content-Type": "application/json" });
+    const response = await axios({ method: "DELETE", url: URL, data: requestData, headers });
+    if (callback) return callback(response);
+    return response;
+  } catch (err) {
+    console.log("API DELETE request error:", err?.message);
+    if (callback) return callback(err.response || err);
+    throw err;
+  }
+};

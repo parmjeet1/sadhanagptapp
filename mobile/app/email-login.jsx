@@ -5,7 +5,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { MotiView } from "moti";
 import Icon from "../src/components/Icon";
 import Screen from "../src/components/Screen";
-import { COLORS, SAFFRON_GRADIENT } from "../src/theme";
+import { COLORS } from "../src/theme";
 import { postRequest } from "../src/services/api";
 import { setUserDetails } from "../src/lib/storage";
 
@@ -20,34 +20,40 @@ export default function EmailLogin() {
   const notify = (message, type = "error") => setBanner({ message, type });
 
   const handleSendOtp = async () => {
-    if (!email.trim()) return notify("Please enter your email.");
+    if (!email || !email.includes("@")) return notify("Please enter a valid email.");
     setLoading(true);
     await postRequest("/send-email-otp", { email }, (res) => {
       const data = res?.data;
       if (data?.status === 1) {
         setStep("otp");
-        notify(`OTP sent to ${email}`, "success");
+        notify(data.message || "OTP sent to your email.", "success");
       } else {
         const m = Array.isArray(data?.message) ? data.message[0] : data?.message;
-        notify(m || "Could not send OTP.");
+        notify(m || "Failed to send OTP.");
       }
     });
     setLoading(false);
   };
 
   const handleVerifyOtp = async () => {
-    if (otp.trim().length < 4) return notify("Enter the code sent to your email.");
+    if (!otp || otp.length < 4) return notify("Please enter a valid OTP.");
     setLoading(true);
     await postRequest("/verify-email-otp", { email, otp }, async (res) => {
       const data = res?.data;
       if (data?.status === 1) {
         const user = data.data?.user || data.data || {};
+        if (!user.email) user.email = email; // carry email into onboarding
         await setUserDetails(user);
-        if (user.access_token && user.user_type) router.replace(`/${user.user_type}/dashboard`);
-        else router.replace("/onboarding");
+        if (user.access_token && user.user_type) {
+          router.replace(`/${user.user_type}/dashboard`);
+        } else {
+          // New email (backend status:'new_user') or not-yet-onboarded → registration.
+          notify("Welcome! Let's set up your account.", "success");
+          router.replace("/onboarding");
+        }
       } else {
         const m = Array.isArray(data?.message) ? data.message[0] : data?.message;
-        notify(m || "Invalid code.");
+        notify(m || "Invalid OTP.");
       }
     });
     setLoading(false);
@@ -55,71 +61,185 @@ export default function EmailLogin() {
 
   return (
     <Screen edges={["top", "bottom"]}>
+      {/* Cream/white gradient bg like web */}
       <LinearGradient
-        colors={["rgba(245,130,32,0.16)", "rgba(255,248,245,0)"]}
-        style={{ position: "absolute", top: 0, left: 0, right: 0, height: 320 }}
+        colors={["#f1f5f9", "#f8fafc", "#eef2f6"]}
+        start={{ x: 0, y: 1 }}
+        end={{ x: 1, y: 0 }}
+        style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}
       />
-      <View className="flex-1 items-center justify-center px-6">
-        <View className="mb-6 h-20 w-20 items-center justify-center rounded-full border border-hairline bg-surface-container-lowest">
-          <Icon name="temple_hindu" size={38} color={COLORS.primaryContainer} />
-        </View>
-        <Text className="font-display text-display text-tertiary">Hare Krishna</Text>
-        <Text className="font-body-md text-body-md text-on-surface-variant mb-8">Chant and be happy</Text>
 
+      <View className="flex-1 items-center justify-center px-6">
+        {/* Logo — blue rounded square with white circle + blue check */}
         <View
-          className="w-full max-w-sm rounded-2xl border border-hairline bg-surface-container-lowest p-6"
-          style={{ shadowColor: "#2a1e16", shadowOpacity: 0.05, shadowRadius: 30, shadowOffset: { width: 0, height: 10 }, elevation: 4 }}
+          className="mb-8 items-center justify-center"
+          style={{
+            width: 88,
+            height: 88,
+            borderRadius: 30,
+            backgroundColor: "#1a73e8",
+            shadowColor: "#1a73e8",
+            shadowOpacity: 0.25,
+            shadowRadius: 16,
+            shadowOffset: { width: 0, height: 8 },
+            elevation: 8,
+          }}
+        >
+          <View
+            className="items-center justify-center"
+            style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: "#ffffff" }}
+          >
+            <Icon name="check" size={24} color="#1a73e8" />
+          </View>
+        </View>
+
+        <Text className="font-display text-display text-center" style={{ color: "#0f172a" }}>
+          Hare Krishna
+        </Text>
+        <Text
+          className="font-sans-medium text-body-lg text-center mt-3 mb-10"
+          style={{ color: "#64748b" }}
+        >
+          Chant and be happy
+        </Text>
+
+        {/* White card */}
+        <View
+          className="w-full"
+          style={{
+            maxWidth: 340,
+            backgroundColor: "#ffffff",
+            borderRadius: 20,
+            borderWidth: 1,
+            borderColor: "#f3f4f6",
+            padding: 24,
+            shadowColor: "#0f172a",
+            shadowOpacity: 0.05,
+            shadowRadius: 12,
+            shadowOffset: { width: 0, height: 4 },
+            elevation: 3,
+          }}
         >
           {step === "email" ? (
-            <MotiView from={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <Text className="font-label-md text-label-md text-outline mb-2">EMAIL ADDRESS</Text>
+            <MotiView from={{ opacity: 0, translateX: -12 }} animate={{ opacity: 1, translateX: 0 }}>
+              <Text className="font-sans-bold text-label-md mb-2" style={{ color: "#374151" }}>
+                Email Address
+              </Text>
               <TextInput
                 value={email}
                 onChangeText={setEmail}
-                placeholder="bhakta@sadhana.com"
-                placeholderTextColor={COLORS.outline}
+                placeholder="name@example.com"
+                placeholderTextColor="#9ca3af"
                 autoCapitalize="none"
                 keyboardType="email-address"
-                className="mb-4 rounded-xl border border-hairline bg-surface-container-low px-4 py-3.5 font-body-md text-body-md text-on-surface"
+                editable={!loading}
+                className="font-sans text-body-md"
+                style={{
+                  backgroundColor: "#f9fafb",
+                  borderWidth: 1,
+                  borderColor: "#e5e7eb",
+                  borderRadius: 12,
+                  paddingHorizontal: 16,
+                  paddingVertical: 12,
+                  color: "#1f2937",
+                  marginBottom: 16,
+                }}
               />
-              <PrimaryButton loading={loading} label="Receive OTP" icon="arrow_forward" onPress={handleSendOtp} />
+              <PrimaryButton loading={loading} label="Receive OTP" loadingLabel="Sending…" onPress={handleSendOtp} />
+              <Text className="mt-3 text-center font-sans text-label-sm" style={{ color: "#94a3b8" }}>
+                New here? Enter your email — we'll create your account.
+              </Text>
             </MotiView>
           ) : (
-            <MotiView from={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <Text className="font-body-md text-body-md text-on-surface-variant mb-4 text-center">
-                OTP sent to <Text className="text-tertiary">{email}</Text>
+            <MotiView from={{ opacity: 0, translateX: 12 }} animate={{ opacity: 1, translateX: 0 }}>
+              <View className="items-center mb-2">
+                <Text className="font-sans text-label-sm" style={{ color: "#6b7280" }}>
+                  OTP sent to
+                </Text>
+                <Text className="font-sans-bold text-body-md" style={{ color: "#1f2937" }}>
+                  {email}
+                </Text>
+              </View>
+              <Text className="font-sans-bold text-label-md mb-2 mt-2" style={{ color: "#374151" }}>
+                Verification Code
               </Text>
               <TextInput
                 value={otp}
                 onChangeText={setOtp}
-                placeholder="0 0 0 0 0 0"
-                placeholderTextColor={COLORS.outline}
+                placeholder="Enter code"
+                placeholderTextColor="#9ca3af"
                 keyboardType="number-pad"
                 maxLength={6}
-                className="mb-4 rounded-xl border border-hairline bg-surface-container-low px-4 py-4 text-center font-display text-headline-md text-on-surface"
-                style={{ letterSpacing: 12 }}
+                editable={!loading}
+                className="font-sans-bold text-headline-md"
+                style={{
+                  backgroundColor: "#f9fafb",
+                  borderWidth: 1,
+                  borderColor: "#e5e7eb",
+                  borderRadius: 12,
+                  paddingHorizontal: 16,
+                  paddingVertical: 14,
+                  color: "#1f2937",
+                  textAlign: "center",
+                  letterSpacing: 8,
+                  marginBottom: 16,
+                }}
               />
-              <PrimaryButton loading={loading} label="Verify & Login" icon="check" onPress={handleVerifyOtp} />
-              <Pressable onPress={() => { setStep("email"); setOtp(""); }} className="mt-3">
-                <Text className="text-center font-body-md text-label-md text-outline">Use a different email</Text>
+              <PrimaryButton loading={loading} label="Verify & Login" loadingLabel="Verifying…" onPress={handleVerifyOtp} />
+              <Pressable
+                onPress={() => {
+                  setStep("email");
+                  setOtp("");
+                }}
+                className="mt-3 active:opacity-70"
+              >
+                <Text className="text-center font-sans-medium text-label-md" style={{ color: "#6b7280" }}>
+                  Use a different email
+                </Text>
               </Pressable>
             </MotiView>
           )}
         </View>
 
-        <Pressable onPress={() => router.replace("/")} className="mt-6 flex-row items-center gap-2">
-          <Icon name="arrow_back" size={16} color={COLORS.outline} />
-          <Text className="font-body-md text-label-md text-outline">Back to Google login</Text>
+        {/* Back to Google login */}
+        <Pressable onPress={() => router.replace("/")} className="mt-8 flex-row items-center active:opacity-70" style={{ gap: 6 }}>
+          <Icon name="arrow_back" size={16} color="#6b7280" />
+          <Text className="font-sans-bold text-label-md" style={{ color: "#6b7280" }}>
+            Back to Google login
+          </Text>
         </Pressable>
+
+        {/* Footer note */}
+        <View className="flex-row items-center mt-8" style={{ gap: 6 }}>
+          <Icon name="lock" size={14} color="#94a3b8" />
+          <Text className="font-sans-medium text-label-sm" style={{ color: "#94a3b8" }}>
+            We never post without permission
+          </Text>
+        </View>
 
         {banner && (
           <View
-            className={`absolute bottom-10 flex-row items-center gap-2 rounded-full px-5 py-3 ${
-              banner.type === "success" ? "bg-secondary-fixed" : "bg-error-container"
-            }`}
+            className="absolute flex-row items-center"
+            style={{
+              bottom: 40,
+              gap: 8,
+              borderRadius: 999,
+              paddingHorizontal: 20,
+              paddingVertical: 12,
+              backgroundColor: banner.type === "success" ? "#ecfdf5" : "#fef2f2",
+              borderWidth: 1,
+              borderColor: banner.type === "success" ? "#d1fae5" : "#fee2e2",
+            }}
           >
-            <Icon name={banner.type === "success" ? "eco" : "priority_high"} size={18} color={banner.type === "success" ? COLORS.secondary : COLORS.onErrorContainer} />
-            <Text className="font-label-md text-label-md" style={{ color: banner.type === "success" ? COLORS.secondary : COLORS.onErrorContainer }}>
+            <Icon
+              name={banner.type === "success" ? "check_circle" : "error"}
+              size={18}
+              color={banner.type === "success" ? "#16a34a" : "#b91c1c"}
+            />
+            <Text
+              className="font-sans-bold text-label-md"
+              style={{ color: banner.type === "success" ? "#15803d" : "#b91c1c" }}
+            >
               {banner.message}
             </Text>
           </View>
@@ -129,24 +249,33 @@ export default function EmailLogin() {
   );
 }
 
-function PrimaryButton({ onPress, label, icon, loading }) {
+function PrimaryButton({ onPress, label, loadingLabel, loading }) {
   return (
-    <Pressable onPress={onPress} disabled={loading} className="active:opacity-90">
-      <LinearGradient
-        colors={SAFFRON_GRADIENT}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={{ height: 52, borderRadius: 999, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 }}
-      >
-        {loading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <>
-            <Text className="font-label-md text-label-md" style={{ color: "#fff" }}>{label}</Text>
-            <Icon name={icon} size={18} color="#fff" />
-          </>
-        )}
-      </LinearGradient>
+    <Pressable
+      onPress={onPress}
+      disabled={loading}
+      className="w-full flex-row items-center justify-center active:opacity-90"
+      style={{
+        backgroundColor: "#1a73e8",
+        borderRadius: 12,
+        paddingVertical: 13,
+        gap: 8,
+        opacity: loading ? 0.7 : 1,
+        shadowColor: "#1a73e8",
+        shadowOpacity: 0.25,
+        shadowRadius: 8,
+        shadowOffset: { width: 0, height: 4 },
+        elevation: 3,
+      }}
+    >
+      {loading ? (
+        <>
+          <ActivityIndicator color="#ffffff" size="small" />
+          <Text className="font-sans-bold text-body-md" style={{ color: "#ffffff" }}>{loadingLabel}</Text>
+        </>
+      ) : (
+        <Text className="font-sans-bold text-body-md" style={{ color: "#ffffff" }}>{label}</Text>
+      )}
     </Pressable>
   );
 }

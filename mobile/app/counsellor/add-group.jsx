@@ -19,7 +19,7 @@ import { processResponse } from "../../src/utils/apiUtils";
 import { useUser } from "../../src/hooks/useUser";
 
 const CARD_SHADOW = {
-  shadowColor: "#2a1e16",
+  shadowColor: "#0f172a",
   shadowOpacity: 0.05,
   shadowRadius: 30,
   shadowOffset: { width: 0, height: 10 },
@@ -57,7 +57,7 @@ const AddGroup = () => {
 
     // EXACT payload from web handleAddGroup -> postRequest('/add-new-group', payload)
     const payload = {
-      user_id: userDetails.user_id,
+      user_id: userDetails?.user_id,
       name: groupName,
       city: city,
     };
@@ -90,7 +90,7 @@ const AddGroup = () => {
         >
           <Icon name="arrow_back" size={24} color={COLORS.primary} />
         </Pressable>
-        <Text className="font-serif-header text-[22px] font-medium text-tertiary">
+        <Text className="font-sans-bold text-[20px] text-[#0f172a]">
           New Group
         </Text>
       </View>
@@ -113,7 +113,7 @@ const AddGroup = () => {
               <View className="h-20 w-20 items-center justify-center rounded-full bg-primary-fixed">
                 <Icon name="check_circle" size={44} color={COLORS.primary} />
               </View>
-              <Text className="font-serif-header text-2xl font-medium text-tertiary">
+              <Text className="font-sans-bold text-2xl text-[#0f172a]">
                 Group Created
               </Text>
               <Text className="text-center font-body-md text-body-md text-on-surface-variant">
@@ -139,8 +139,8 @@ const AddGroup = () => {
                   }}
                   placeholder="Enter group name"
                   placeholderTextColor={COLORS.outline}
-                  className={`rounded-xl border bg-surface-container-low px-5 py-4 text-[15px] text-tertiary ${
-                    error && !groupName.trim() ? "border-error" : "border-hairline"
+                  className={`rounded-2xl border bg-white px-5 py-3.5 text-[15px] text-[#0f172a] ${
+                    error && !groupName.trim() ? "border-red-200" : "border-[#e2e8f0]"
                   }`}
                 />
               </View>
@@ -155,7 +155,7 @@ const AddGroup = () => {
                   onChangeText={setCity}
                   placeholder="Enter city"
                   placeholderTextColor={COLORS.outline}
-                  className="rounded-xl border border-hairline bg-surface-container-low px-5 py-4 text-[15px] text-tertiary"
+                  className="rounded-2xl border border-[#e2e8f0] bg-white px-5 py-3.5 text-[15px] text-[#0f172a]"
                 />
               </View>
 
@@ -181,7 +181,7 @@ const AddGroup = () => {
                   style={{ borderRadius: 999, paddingVertical: 16, ...CARD_SHADOW }}
                 >
                   <Text className="text-center font-sans-bold text-[16px]" style={{ color: "#fff" }}>
-                    {isSubmitting ? "Creating..." : "Create Group"}
+                    {isSubmitting ? "Creating..." : "Submit"}
                   </Text>
                 </LinearGradient>
               </Pressable>

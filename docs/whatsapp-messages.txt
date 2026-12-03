@@ -1,0 +1,13 @@
+Attach: web-google-login-mobile.patch
+
+Hare Krishna Prabhu ji,
+
+Small request on the website repo (sadhanagptreactweb). I'm trying to get Google login working inside the mobile app, and it needs two tiny additions on the web side. Nothing on the backend, no new env, no package.
+
+I've attached web-google-login-mobile.patch. It only touches src/pages/Login.jsx and src/pages/GoogleCallback.jsx.
+
+When the app opens the site with ?app=google, the login page notes that and sends the person straight to Google. When Google brings them back to /oauth-success, GoogleCallback sees that note and passes the login result to the app. If the note isn't there, everything runs exactly like before, so normal website login isn't affected.
+
+To apply it, from the repo root: git apply web-google-login-mobile.patch
+
+Could you merge and deploy it when you get a chance? Please check that website Google login still works as usual, and I'll test the app side. Thank you!

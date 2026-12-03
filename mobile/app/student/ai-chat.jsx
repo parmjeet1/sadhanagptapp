@@ -8,38 +8,36 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  ActivityIndicator,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { MotiView } from "moti";
 import Screen from "../../src/components/Screen";
 import Icon from "../../src/components/Icon";
-import { COLORS, SAFFRON_GRADIENT } from "../../src/theme";
+import { COLORS } from "../../src/theme";
 import { getRequest } from "../../src/services/api";
 import { useUser } from "../../src/hooks/useUser";
-import { callGemini } from "../../src/lib/ai";
+import { openChatGPTWithPrompt } from "../../src/lib/chatGptUtils";
 
-// Resilient Gemini call (retries on overload + falls back across models).
-const callAI = (messages) => callGemini(messages);
+// AI avatar gradient — blue → indigo, matching the web `from-[#1a73e8] to-[#6366f1]`.
+const AI_AVATAR_GRADIENT = ["#1a73e8", "#6366f1"];
 
 // ✅ Lightweight markdown renderer (no web markdown lib / no DOM).
-// Renders inline **bold** / *italic* as styled <Text> runs.
+// Renders inline **bold** (blue) / *italic* (gray) as styled <Text> runs.
 const renderInline = (text, keyPrefix, baseClass) => {
   const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
   return parts.map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
-        <Text key={`${keyPrefix}-${i}`} className="font-sans-bold text-tertiary">
+        <Text key={`${keyPrefix}-${i}`} className="font-sans-extrabold text-[#1a73e8]">
           {part.slice(2, -2)}
         </Text>
       );
     }
     if (part.startsWith("*") && part.endsWith("*")) {
       return (
-        <Text
-          key={`${keyPrefix}-${i}`}
-          className="italic text-on-surface-variant"
-        >
+        <Text key={`${keyPrefix}-${i}`} className="italic text-[#4b5563]">
           {part.slice(1, -1)}
         </Text>
       );
@@ -55,15 +53,22 @@ const renderInline = (text, keyPrefix, baseClass) => {
 const MarkdownMessage = ({ text }) => {
   const renderLine = (line, idx) => {
     const cleanLine = line.trim();
-    if (!cleanLine) return <View key={idx} className="h-2" />;
+    if (!cleanLine) return <View key={idx} className="h-3" />;
 
-    // Primary Headers (##)
+    // Primary Headers (##) — blue bar + uppercase title (purple for "Routine").
     if (line.startsWith("## ")) {
       const title = line.replace("## ", "");
+      const isRoutine = title.toLowerCase().includes("routine");
+      const accent = isRoutine ? "#8b5cf6" : "#1a73e8";
       return (
-        <View key={idx} className="mt-6 mb-3 flex-row items-center gap-3">
-          <View className="w-1.5 h-6 rounded-full bg-primary-container" />
-          <Text className="font-headline-md text-headline-md text-primary flex-1 leading-tight">
+        <View key={idx} className="mt-8 mb-4 flex-row items-center gap-3">
+          <View
+            style={{ width: 6, height: 24, borderRadius: 999, backgroundColor: accent }}
+          />
+          <Text
+            className="font-sans-extrabold uppercase flex-1"
+            style={{ fontSize: 17, color: accent, letterSpacing: -0.3, lineHeight: 22 }}
+          >
             {title}
           </Text>
         </View>
@@ -78,24 +83,22 @@ const MarkdownMessage = ({ text }) => {
         title.toLowerCase().includes("conflict") ||
         title.toLowerCase().includes("improvement");
 
+      const badge = isStrength
+        ? { bg: "#f0fdf4", fg: "#15803d", emoji: "✨" }
+        : isConflict
+        ? { bg: "#fffbeb", fg: "#b45309", emoji: "🎯" }
+        : { bg: "#f3f4f6", fg: "#374151", emoji: "📝" };
+
       return (
         <View
           key={idx}
-          className={`mt-5 mb-2 self-start flex-row items-center gap-1.5 px-3 py-1 rounded-full border ${
-            isConflict
-              ? "bg-secondary-container border-secondary-fixed-dim"
-              : "bg-surface-container border-outline-variant"
-          }`}
+          className="mt-5 mb-2 self-start flex-row items-center gap-2 px-3 py-1.5 rounded-xl"
+          style={{ backgroundColor: badge.bg }}
         >
-          <Icon
-            name={isStrength ? "check_circle" : isConflict ? "flare" : "label"}
-            size={14}
-            color={isConflict ? COLORS.onTertiaryContainer : COLORS.onSurfaceVariant}
-          />
+          <Text style={{ fontSize: 14 }}>{badge.emoji}</Text>
           <Text
-            className={`font-label-sm text-label-sm ${
-              isConflict ? "text-on-tertiary-container" : "text-on-surface-variant"
-            }`}
+            className="font-sans-extrabold uppercase"
+            style={{ fontSize: 12, color: badge.fg, letterSpacing: 1.5 }}
           >
             {title}
           </Text>
@@ -107,49 +110,58 @@ const MarkdownMessage = ({ text }) => {
     if (line.match(/^[\*\-]\s+/)) {
       const content = line.replace(/^[\*\-]\s+/, "");
       return (
-        <View key={idx} className="flex-row items-start gap-3 my-2 pl-1">
-          <View className="w-1.5 h-1.5 rounded-full bg-outline-variant mt-[10px]" />
-          <Text className="font-body-md text-body-md text-on-surface-variant flex-1">
-            {renderInline(content, `bl-${idx}`, "text-on-surface-variant")}
+        <View key={idx} className="flex-row items-start gap-3 my-2.5 pl-1">
+          <View
+            className="rounded-full"
+            style={{ width: 6, height: 6, backgroundColor: "#e2e8f0", marginTop: 8 }}
+          />
+          <Text
+            className="font-sans-bold flex-1"
+            style={{ fontSize: 14.5, lineHeight: 23, color: "#334155" }}
+          >
+            {renderInline(content, `bl-${idx}`, "font-sans-bold text-[#334155]")}
           </Text>
         </View>
       );
     }
 
-    // Numbered Lists
+    // Numbered Lists — white card + blue rounded-square badge.
     if (line.match(/^\d+\.\s+/)) {
       const num = line.match(/^(\d+)\./)[1];
       const content = line.replace(/^\d+\.\s+/, "");
       return (
         <View
           key={idx}
-          className="bg-surface-container-lowest border border-hairline rounded-2xl p-4 my-3 flex-row items-start gap-3"
+          className="bg-white rounded-[20px] p-4 my-3 flex-row items-start gap-3"
           style={{
-            shadowColor: "#2a1e16",
+            borderWidth: 1,
+            borderColor: "#f3f4f6",
+            shadowColor: "#0f172a",
             shadowOpacity: 0.04,
             shadowRadius: 15,
             shadowOffset: { width: 0, height: 4 },
             elevation: 2,
           }}
         >
-          <LinearGradient
-            colors={SAFFRON_GRADIENT}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
+          <View
             style={{
-              width: 28,
-              height: 28,
-              borderRadius: 999,
+              width: 24,
+              height: 24,
+              borderRadius: 8,
+              backgroundColor: "#1a73e8",
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <Text className="font-sans-bold" style={{ color: "#fff", fontSize: 12 }}>
+            <Text className="font-sans-extrabold" style={{ color: "#fff", fontSize: 11 }}>
               {num}
             </Text>
-          </LinearGradient>
-          <Text className="font-body-md text-body-md text-on-surface-variant flex-1 pt-0.5">
-            {renderInline(content, `nl-${idx}`, "text-on-surface-variant")}
+          </View>
+          <Text
+            className="font-sans-bold flex-1"
+            style={{ fontSize: 14, lineHeight: 22, color: "#334155" }}
+          >
+            {renderInline(content, `nl-${idx}`, "font-sans-bold text-[#334155]")}
           </Text>
         </View>
       );
@@ -158,9 +170,10 @@ const MarkdownMessage = ({ text }) => {
     return (
       <Text
         key={idx}
-        className="font-body-md text-body-md text-on-surface-variant my-1.5"
+        className="font-sans-bold my-1.5"
+        style={{ fontSize: 14.5, lineHeight: 25, color: "#475569" }}
       >
-        {renderInline(line, `p-${idx}`, "text-on-surface-variant")}
+        {renderInline(line, `p-${idx}`, "font-sans-bold text-[#475569]")}
       </Text>
     );
   };
@@ -168,29 +181,32 @@ const MarkdownMessage = ({ text }) => {
   return <View>{text.split("\n").map((line, idx) => renderLine(line, idx))}</View>;
 };
 
-// Saffron round avatar used on AI bubbles + typing indicator.
+// Blue→indigo rounded-square avatar (bolt icon) shown on AI bubbles.
 const AiAvatar = () => (
   <LinearGradient
-    colors={SAFFRON_GRADIENT}
-    start={{ x: 0, y: 0 }}
-    end={{ x: 1, y: 1 }}
+    colors={AI_AVATAR_GRADIENT}
+    start={{ x: 0, y: 1 }}
+    end={{ x: 1, y: 0 }}
     style={{
-      width: 40,
-      height: 40,
-      borderRadius: 999,
+      width: 36,
+      height: 36,
+      borderRadius: 16,
       alignItems: "center",
       justifyContent: "center",
       marginTop: 4,
+      shadowColor: "#1a73e8",
+      shadowOpacity: 0.25,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 6 },
+      elevation: 4,
     }}
   >
-    <Icon name="self_improvement" size={20} color="#fff" />
+    <Icon name="bolt" size={18} color="#fff" />
   </LinearGradient>
 );
 
 const SUGGESTIONS = ["Perform Weekly Analysis", "Best routine?", "How to improve?"];
 
-// Rotating "live" status shown while the AI is composing a reply.
-const THINKING_WORDS = ["thinking…", "whispering…", "asking the Vedas…", "reflecting…", "contemplating…"];
 
 export default function AIChat() {
   const router = useRouter();
@@ -199,20 +215,10 @@ export default function AIChat() {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [analyticsData, setAnalyticsData] = useState(null);
-  const [statusIdx, setStatusIdx] = useState(0);
+  const [toastMessage, setToastMessage] = useState(null);
   const listRef = useRef(null);
 
-  // Cycle the status words while typing; reset when idle.
-  useEffect(() => {
-    if (!isTyping) {
-      setStatusIdx(0);
-      return;
-    }
-    const t = setInterval(() => setStatusIdx((i) => (i + 1) % THINKING_WORDS.length), 1100);
-    return () => clearInterval(t);
-  }, [isTyping]);
-
-  const statusText = isTyping ? THINKING_WORDS[statusIdx] : "Online · here with you";
+  const statusText = "ChatGPT Assistant";
 
   const scrollToBottom = () => {
     listRef.current?.scrollToEnd?.({ animated: true });
@@ -231,7 +237,7 @@ export default function AIChat() {
       setMessages([
         {
           role: "ai",
-          text: `Hare Krishna, ${userDetails?.name || "there"}! How may I help you today?`,
+          text: `Hare Krishna, ${userDetails?.name || "there"}! Ask any question or request a Sadhana report analysis. We will bundle your 7-day activity metrics and open ChatGPT for you!`,
           time: new Date().toLocaleTimeString([], {
             hour: "2-digit",
             minute: "2-digit",
@@ -248,7 +254,6 @@ export default function AIChat() {
           if (!isMounted) return;
           const rawData = response.data?.data || response.data;
           setAnalyticsData(rawData);
-          setIsTyping(false); // Double check it stays off
         }
       );
     };
@@ -258,120 +263,67 @@ export default function AIChat() {
     };
   }, [userDetails?.user_id]);
 
-  const generateInitialAnalysis = async (data) => {
-    setIsTyping(true);
-    try {
-      const prompt = `
-                You are an advanced Behavioral & Spiritual AI Coach.
-                Analyze the following 7-day activity data for ${userDetails.name}:
-                ${JSON.stringify(data || analyticsData)}
-
-                Structure your response precisely:
-                ## Behavioral and Spiritual Analysis:
-                **Strengths:**
-                * Bullet points...
-                **Areas for Improvement/Conflict:**
-                * Bullet points...
-
-                ## Suggestion for a "Best Routine":
-                Include structured timing and strategic core principles.
-
-                Keep the tone professional, encouraging, and deeply insightful.
-            `;
-
-      const responseText = await callAI([{ role: "user", content: prompt }]);
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "ai",
-          text: responseText,
-          time: new Date().toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-        },
-      ]);
-    } catch (err) {
-      console.error("AI Analysis Error:", err);
-      setMessages((prev) => [
-        ...prev,
-        { role: "ai", text: `Analysis Error: ${err.message}`, time: "Now" },
-      ]);
-    } finally {
-      setIsTyping(false);
-    }
+  const showToast = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
   };
 
+  // The chat no longer calls an in-app model: the question + the student's 7-day analytics are
+  // bundled into one prompt and handed to ChatGPT (link when it fits, share sheet otherwise).
   const handleSendMessage = async (directText = null) => {
     const messageText = directText || input;
-    if (!messageText.trim() || isTyping) return;
+    if (!messageText.trim()) return;
 
-    // Reset input immediately for better UX
-    const userMsg = {
-      role: "user",
-      text: messageText,
-      time: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    };
-
+    const timestamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     setInput("");
-    setMessages((prev) => [...prev, userMsg]);
-
-    // If user asks for an analysis
-    if (
-      messageText.toLowerCase().includes("analyze") ||
-      messageText.toLowerCase().includes("report")
-    ) {
-      await generateInitialAnalysis(analyticsData);
-      return;
-    }
-
+    setMessages((prev) => [...prev, { role: "user", text: messageText, time: timestamp }]);
     setIsTyping(true);
-    try {
-      const systemContext = analyticsData
-        ? `Context - Student's 7-day activity data: ${JSON.stringify(analyticsData)}\n\n`
-        : "";
 
-      const chatMessages = [
-        ...messages.map((m) => ({
-          role: m.role === "ai" ? "assistant" : "user",
-          content: m.text,
-        })),
-        { role: "user", content: systemContext + messageText },
-      ];
+    const studentName = userDetails?.name || "Student";
+    const userId = userDetails?.user_id || "N/A";
+    const formattedAnalytics = analyticsData ? JSON.stringify(analyticsData, null, 2) : "No 7-day analytics available";
 
-      const responseText = await callAI(chatMessages);
+    const fileContent = `==================================================
+SADHANA GPT - STUDENT ACTIVITY & COGNITIVE DATA
+==================================================
+Student Name: ${studentName}
+User ID: ${userId}
+Generated Date: ${new Date().toLocaleString()}
 
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "ai",
-          text: responseText,
-          time: new Date().toLocaleTimeString([], {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-        },
-      ]);
-    } catch (err) {
-      console.error("AI Chat Error:", err);
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "ai",
-          text: "I'm unable to process that right now. Let's try again.",
-          time: "Now",
-        },
-      ]);
-    } finally {
-      setIsTyping(false);
-    }
+--------------------------------------------------
+USER PROMPT / INSTRUCTION:
+--------------------------------------------------
+${messageText}
+
+--------------------------------------------------
+7-DAY SADHANA ACTIVITY ANALYTICS & LOGS:
+--------------------------------------------------
+${formattedAnalytics}
+
+==================================================
+INSTRUCTIONS FOR CHATGPT:
+Please act as an expert Behavioral and Spiritual Sadhana Coach.
+Analyze the student's activity data above and answer the user's prompt thoughtfully with actionable insights.
+==================================================`;
+
+    setIsTyping(false);
+    showToast("Sadhana data bundled - opening ChatGPT...");
+
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: "ai",
+        text: "**Data Ready!**\n\nYour 7-day activity metrics and prompt have been bundled.\n\nOpening ChatGPT...",
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      },
+    ]);
+
+    setTimeout(() => {
+      openChatGPTWithPrompt(fileContent);
+    }, 1000);
   };
 
-  const renderMessage = ({ item: msg, index: idx }) => {
+  const renderMessage = ({ item: msg }) => {
     const isUser = msg.role === "user";
     return (
       <View
@@ -381,23 +333,23 @@ export default function AIChat() {
       >
         {!isUser && <AiAvatar />}
         <View
-          className={`max-w-[85%] px-5 py-4 rounded-2xl ${
-            isUser
-              ? "bg-primary-container rounded-tr-none"
-              : "bg-surface-container-lowest border border-hairline rounded-tl-none"
+          className={`max-w-[85%] px-5 py-4 rounded-[24px] ${
+            isUser ? "bg-[#1a73e8] rounded-tr-none" : "bg-white rounded-tl-none"
           }`}
           style={{
-            shadowColor: "#2a1e16",
+            borderWidth: isUser ? 0 : 1,
+            borderColor: "#f3f4f6",
+            shadowColor: "#0f172a",
             shadowOpacity: 0.05,
-            shadowRadius: 30,
-            shadowOffset: { width: 0, height: 10 },
-            elevation: 3,
+            shadowRadius: 10,
+            shadowOffset: { width: 0, height: 4 },
+            elevation: 2,
           }}
         >
           {isUser ? (
             <Text
-              className="font-body-md text-body-md leading-relaxed"
-              style={{ color: "#fff" }}
+              className="font-sans-semibold leading-relaxed"
+              style={{ color: "#fff", fontSize: 15 }}
             >
               {msg.text}
             </Text>
@@ -405,10 +357,12 @@ export default function AIChat() {
             <MarkdownMessage text={msg.text} />
           )}
           <Text
-            className={`font-label-sm mt-3 uppercase ${
-              isUser ? "text-white/60" : "text-outline-variant"
-            }`}
-            style={{ fontSize: 10, letterSpacing: 1.5 }}
+            className="font-sans-extrabold mt-3 uppercase"
+            style={{
+              fontSize: 10,
+              letterSpacing: 1.5,
+              color: isUser ? "rgba(255,255,255,0.5)" : "#d1d5db",
+            }}
           >
             {msg.time}
           </Text>
@@ -424,36 +378,67 @@ export default function AIChat() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         {/* Header */}
-        <View className="flex-row items-center justify-between px-4 py-3 border-b border-hairline bg-surface">
+        <View
+          className="flex-row items-center justify-between px-5 py-4 bg-white"
+          style={{
+            borderBottomWidth: 1,
+            borderBottomColor: "#f3f4f6",
+            shadowColor: "#0f172a",
+            shadowOpacity: 0.04,
+            shadowRadius: 12,
+            shadowOffset: { width: 0, height: 2 },
+            elevation: 2,
+          }}
+        >
           <View className="flex-row items-center gap-4">
             <Pressable
               onPress={() => router.back()}
-              className="active:opacity-80"
-              hitSlop={10}
+              className="w-10 h-10 rounded-full items-center justify-center active:opacity-70"
+              style={{ borderWidth: 1, borderColor: "#f3f4f6" }}
+              hitSlop={8}
             >
-              <Icon name="arrow_back" size={24} color={COLORS.primary} />
+              <Icon name="chevron_left" size={24} color="#0f172a" />
             </Pressable>
             <View>
-              <Text className="font-headline-md text-headline-md text-primary leading-tight">
+              <Text
+                className="font-sans-extrabold text-[#0f172a]"
+                style={{ fontSize: 17, letterSpacing: -0.3 }}
+              >
                 {userDetails?.name || ""}
               </Text>
-              <View className="flex-row items-center gap-1.5">
+              <View className="flex-row items-center gap-1.5 mt-1.5">
                 <MotiView
                   from={{ opacity: 0.35 }}
-                  animate={{ opacity: isTyping ? 1 : 0.5 }}
-                  transition={{ loop: isTyping, type: "timing", duration: 700 }}
-                  className="w-2 h-2 rounded-full bg-primary-container"
+                  animate={{ opacity: 1 }}
+                  transition={{ loop: true, type: "timing", duration: 800 }}
+                  className="rounded-full bg-[#1a73e8]"
+                  style={{ width: 8, height: 8 }}
                 />
-                <Text className="font-label-sm text-label-sm text-on-surface-variant">
+                <Text
+                  className="font-sans-extrabold uppercase text-[#9ca3af]"
+                  style={{ fontSize: 11, letterSpacing: 1.5 }}
+                >
                   {statusText}
                 </Text>
               </View>
             </View>
           </View>
-          <Pressable className="active:opacity-80" hitSlop={10}>
-            <Icon name="settings" size={24} color={COLORS.primary} />
+          <Pressable
+            className="w-10 h-10 rounded-full items-center justify-center active:opacity-70"
+            style={{ backgroundColor: "#eff6ff" }}
+            hitSlop={8}
+          >
+            <Icon name="settings" size={20} color={COLORS.primary} />
           </Pressable>
         </View>
+
+        {toastMessage ? (
+          <View pointerEvents="none" style={{ position: "absolute", top: 90, left: 0, right: 0, alignItems: "center", zIndex: 50 }}>
+            <View style={{ backgroundColor: "#0f172a", paddingHorizontal: 20, paddingVertical: 12, borderRadius: 999 }}>
+              <Text style={{ color: "#fff", fontSize: 13, fontWeight: "700" }}>{toastMessage}</Text>
+            </View>
+          </View>
+        ) : null}
 
         {/* Chat Area */}
         <FlatList
@@ -466,27 +451,38 @@ export default function AIChat() {
             paddingTop: 24,
             paddingHorizontal: 16,
             paddingBottom: 24,
-            gap: 32,
+            gap: 20,
           }}
           onContentSizeChange={scrollToBottom}
           showsVerticalScrollIndicator={false}
           ListFooterComponent={
             isTyping ? (
-              <View className="flex-row items-start gap-3">
-                <AiAvatar />
+              <View className="flex-row items-center gap-3">
                 <View
-                  className="flex-row gap-1.5 items-center bg-surface-container-lowest border border-hairline px-4 py-3 rounded-full"
-                  style={{
-                    shadowColor: "#2a1e16",
-                    shadowOpacity: 0.04,
-                    shadowRadius: 15,
-                    shadowOffset: { width: 0, height: 4 },
-                    elevation: 2,
-                  }}
+                  className="items-center justify-center bg-[#f9fafb] rounded-2xl"
+                  style={{ width: 36, height: 36 }}
                 >
-                  <View className="w-1.5 h-1.5 bg-primary-container rounded-full" />
-                  <View className="w-1.5 h-1.5 bg-primary-container rounded-full" />
-                  <View className="w-1.5 h-1.5 bg-primary-container rounded-full" />
+                  <ActivityIndicator size="small" color={COLORS.primary} />
+                </View>
+                <View
+                  className="flex-row gap-1.5 items-center bg-white px-5 py-4 rounded-[24px] rounded-tl-none"
+                  style={{ borderWidth: 1, borderColor: "#f3f4f6" }}
+                >
+                  {[0, 1, 2].map((i) => (
+                    <MotiView
+                      key={i}
+                      from={{ translateY: 0, opacity: 0.5 }}
+                      animate={{ translateY: -4, opacity: 1 }}
+                      transition={{
+                        loop: true,
+                        type: "timing",
+                        duration: 500,
+                        delay: i * 120,
+                      }}
+                      className="rounded-full bg-[#60a5fa]"
+                      style={{ width: 6, height: 6 }}
+                    />
+                  ))}
                 </View>
               </View>
             ) : null
@@ -506,16 +502,21 @@ export default function AIChat() {
               <Pressable
                 key={chip}
                 onPress={() => handleSendMessage(chip)}
-                className="px-4 h-9 justify-center bg-surface-container-lowest border border-hairline rounded-full active:opacity-80"
+                className="px-4 h-9 justify-center bg-white rounded-full active:opacity-80"
                 style={{
-                  shadowColor: "#2a1e16",
+                  borderWidth: 1,
+                  borderColor: "#dbeafe",
+                  shadowColor: "#0f172a",
                   shadowOpacity: 0.04,
-                  shadowRadius: 15,
-                  shadowOffset: { width: 0, height: 4 },
-                  elevation: 2,
+                  shadowRadius: 12,
+                  shadowOffset: { width: 0, height: 2 },
+                  elevation: 1,
                 }}
               >
-                <Text className="font-label-sm text-label-sm text-tertiary">
+                <Text
+                  className="font-sans-extrabold text-[#1a73e8]"
+                  style={{ fontSize: 12 }}
+                >
                   {chip}
                 </Text>
               </Pressable>
@@ -524,43 +525,45 @@ export default function AIChat() {
         )}
 
         {/* Input Bar */}
-        <View className="bg-surface border-t border-hairline px-4 py-4 pb-6">
+        <View
+          className="bg-white px-4 py-4 pb-6"
+          style={{ borderTopWidth: 1, borderTopColor: "#f3f4f6" }}
+        >
           <View className="relative justify-center">
             <TextInput
-              placeholder="Share your spiritual journey..."
-              placeholderTextColor={COLORS.outlineVariant}
+              placeholder="Type message & open in ChatGPT..."
+              placeholderTextColor="#cbd5e1"
               value={input}
               onChangeText={setInput}
               onSubmitEditing={() => handleSendMessage()}
               returnKeyType="send"
-              className="bg-surface-container-lowest border border-hairline rounded-full py-4 pl-6 pr-16 font-body-md text-body-md text-on-surface"
+              className="bg-[#f8fafc] rounded-full py-4 pl-6 pr-16 font-sans-bold text-[#0f172a]"
+              style={{ fontSize: 15, borderWidth: 2, borderColor: "#eff6ff" }}
             />
             <Pressable
               onPress={() => handleSendMessage()}
-              disabled={!input.trim() || isTyping}
+              disabled={!input.trim()}
               className="absolute right-2 active:opacity-80"
-              style={{ opacity: !input.trim() || isTyping ? 0.3 : 1 }}
+              style={{ opacity: !input.trim() ? 0.3 : 1 }}
             >
-              <LinearGradient
-                colors={SAFFRON_GRADIENT}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
+              <View
                 style={{
-                  width: 48,
-                  height: 48,
+                  width: 44,
+                  height: 44,
                   borderRadius: 999,
+                  backgroundColor: "#1a73e8",
                   alignItems: "center",
                   justifyContent: "center",
+                  shadowColor: "#1a73e8",
+                  shadowOpacity: 0.3,
+                  shadowRadius: 12,
+                  shadowOffset: { width: 0, height: 6 },
+                  elevation: 5,
                 }}
               >
                 <Icon name="send" size={20} color="#fff" />
-              </LinearGradient>
+              </View>
             </Pressable>
-          </View>
-          <View className="items-center pt-3">
-            <Text className="font-label-sm text-label-sm text-outline-variant italic">
-              Guided by the eternal wisdom of the Vedas.
-            </Text>
           </View>
         </View>
       </KeyboardAvoidingView>

@@ -8,13 +8,20 @@ import {
   ActivityIndicator,
   Alert,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { LinearGradient } from "expo-linear-gradient";
 import Icon from "../../../../src/components/Icon";
-import Screen from "../../../../src/components/Screen";
-import { COLORS, SAFFRON_GRADIENT } from "../../../../src/theme";
 import { getRequest, postRequest } from "../../../../src/services/api";
 import { useUser } from "../../../../src/hooks/useUser";
+
+// Blue web palette (matches src/pages/counsellor/mentees_module/MenteeConversation.jsx)
+const INDIGO = "#4c51bf";
+const INDIGO_50 = "#eef2ff";
+const SLATE_900 = "#0f172a";
+const SLATE_700 = "#334155";
+const SLATE_500 = "#64748b";
+const SLATE_400 = "#94a3b8";
+const HAIRLINE = "#f1f5f9";
 
 // Strip any HTML tags that older web notes may contain (web used a contentEditable
 // rich-text editor storing innerHTML). RN has no HTML rendering, so we render plain text.
@@ -205,192 +212,205 @@ export default function MenteeConversation() {
     return `${d_day}-${months[m - 1]}-${y}`;
   };
 
+  // white card shadow (shadow-sm)
   const cardShadow = {
-    shadowColor: "#2a1e16",
-    shadowOpacity: 0.05,
-    shadowRadius: 30,
-    shadowOffset: { width: 0, height: 10 },
-    elevation: 4,
+    shadowColor: SLATE_900,
+    shadowOpacity: 0.04,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
   };
 
   return (
-    <Screen edges={["top"]}>
-      <View className="flex-1 bg-background">
+    <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: "#ffffff" }}>
+      <View className="flex-1 bg-[#f8fafc]">
         {/* Header */}
-        <View className="w-full flex-row justify-between items-center px-6 py-3 bg-surface border-b border-hairline">
-          <View className="flex-row items-center gap-3">
-            <Pressable
-              onPress={() => router.back()}
-              className="p-2 -ml-2 active:opacity-80"
-            >
-              <Icon name="arrow_back" size={24} color={COLORS.primary} />
-            </Pressable>
-            <Text className="font-serif-header text-xl text-tertiary">
-              Conversation Logs
-            </Text>
-          </View>
-          <View className="w-9 h-9" />
+        <View className="bg-white border-b border-[#f1f5f9] flex-row items-center justify-between px-6 py-4">
+          <Pressable
+            onPress={() => router.back()}
+            className="w-10 h-10 rounded-full bg-[#f8fafc] items-center justify-center active:opacity-80"
+          >
+            <Icon name="chevron_left" size={22} color={SLATE_900} />
+          </Pressable>
+          <Text className="text-lg font-sans-extrabold text-[#0f172a]">
+            Conversation Logs
+          </Text>
+          <View className="w-10 h-10" />
         </View>
 
         <ScrollView
           className="flex-1"
-          contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24, paddingBottom: 48 }}
+          contentContainerStyle={{
+            paddingHorizontal: 24,
+            paddingTop: 32,
+            paddingBottom: 48,
+            maxWidth: 448,
+            width: "100%",
+            alignSelf: "center",
+          }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
           {/* Mentee Info Card */}
           <View
-            className="flex-row items-center gap-4 p-4 bg-surface-container-lowest border border-hairline rounded-2xl mb-8"
+            className="bg-white p-6 rounded-3xl border border-[#f1f5f9] mb-6 flex-row items-center gap-4"
             style={cardShadow}
           >
-            <View className="w-12 h-12 rounded-full items-center justify-center overflow-hidden bg-primary-container/20 border-2 border-primary-fixed">
-              <Text className="font-headline-md text-lg text-primary">
+            <View className="w-12 h-12 rounded-full bg-[#eef2ff] items-center justify-center">
+              <Text className="text-lg font-sans-bold text-[#4c51bf]">
                 {String(studentInfo.name).charAt(0)}
               </Text>
             </View>
             <View className="flex-col">
-              <Text className="font-headline-md text-lg text-on-surface leading-tight">
+              <Text className="font-sans-bold text-[#0f172a]">
                 {studentInfo.name}
               </Text>
-              <Text className="font-label-sm text-on-surface-variant opacity-70">
-                Log a new discussion
+              <Text className="text-xs font-sans-bold text-[#94a3b8] mt-0.5">
+                Log new discussion
               </Text>
             </View>
           </View>
 
-          {/* Editor Block */}
-          <View className="gap-4 mb-8">
-            <View className="flex-row items-center justify-between">
-              <Text className="font-label-md text-xs uppercase tracking-widest text-on-surface-variant ml-1">
-                Meeting Date
-              </Text>
-              {editingNoteId && (
-                <Pressable onPress={handleCancelEdit} className="active:opacity-70 mr-1">
-                  <Text className="text-xs font-label-md text-error">Cancel Edit</Text>
-                </Pressable>
-              )}
-            </View>
-
-            {/* Date Input (YYYY-MM-DD plain text — RN has no native date input) */}
-            <View className="bg-surface-container-low border border-hairline rounded-xl px-4 py-3">
-              <View className="flex-row items-center gap-2">
-                <Icon name="calendar_today" size={18} color={COLORS.outline} />
-                <TextInput
-                  value={date}
-                  onChangeText={setDate}
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor={COLORS.outlineVariant}
-                  autoCapitalize="none"
-                  className="flex-1 p-0 text-sm font-label-md text-on-surface"
-                />
+          {/* Input Area */}
+          <View className="mb-10" style={{ gap: 24 }}>
+            <View>
+              <View className="flex-row items-center justify-between mb-2">
+                <Text
+                  className="text-xs font-sans-extrabold text-[#94a3b8] uppercase ml-2"
+                  style={{ letterSpacing: 1.5 }}
+                >
+                  Meeting Date
+                </Text>
+                {editingNoteId && (
+                  <Pressable onPress={handleCancelEdit} className="active:opacity-70 mr-2">
+                    <Text className="text-xs font-sans-bold text-[#ef4444]">
+                      Cancel Edit
+                    </Text>
+                  </Pressable>
+                )}
               </View>
-            </View>
-
-            {/* Note Body (plain multiline — web rich-text toolbar omitted for RN) */}
-            <View
-              className="bg-surface-container-lowest border border-hairline rounded-2xl overflow-hidden"
-              style={cardShadow}
-            >
+              {/* RN has no native date input — plain YYYY-MM-DD text field */}
               <TextInput
-                value={noteText}
-                onChangeText={setNoteText}
-                placeholder="Begin journaling the session details here..."
-                placeholderTextColor={COLORS.outline}
-                multiline
-                textAlignVertical="top"
-                className="p-4 text-body-md text-on-surface"
-                style={{ minHeight: 160 }}
+                value={date}
+                onChangeText={setDate}
+                placeholder="YYYY-MM-DD"
+                placeholderTextColor={SLATE_400}
+                autoCapitalize="none"
+                className="w-full bg-white p-4 rounded-2xl border border-[#f1f5f9] font-sans-bold text-[#0f172a]"
               />
             </View>
 
-            {/* Save Action */}
-            <Pressable
-              onPress={handleSubmit}
-              disabled={isSubmitting}
-              className="active:opacity-90"
-              style={{ opacity: isSubmitting ? 0.6 : 1 }}
-            >
-              <LinearGradient
-                colors={SAFFRON_GRADIENT}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
+            <View>
+              <Text
+                className="text-xs font-sans-extrabold text-[#94a3b8] uppercase mb-2 ml-2"
+                style={{ letterSpacing: 1.5 }}
+              >
+                Notes
+              </Text>
+
+              {/* Simple editor container */}
+              <View className="bg-white rounded-2xl border border-[#f1f5f9] overflow-hidden">
+                {/* Toolbar (visual only — RN has no contentEditable rich-text) */}
+                <View className="flex-row items-center gap-1 px-4 py-2 bg-[#f8fafc] border-b border-[#f1f5f9]">
+                  <View className="w-8 h-8 rounded-lg items-center justify-center">
+                    <Text className="font-sans-bold text-[#334155]">B</Text>
+                  </View>
+                  <View className="w-8 h-8 rounded-lg items-center justify-center">
+                    <Text className="italic text-[#334155]">I</Text>
+                  </View>
+                  <View className="w-8 h-8 rounded-lg items-center justify-center">
+                    <Text className="underline text-[#334155]">U</Text>
+                  </View>
+                  <View className="w-px h-4 bg-[#cbd5e1] mx-1" />
+                  <View className="w-8 h-8 rounded-lg items-center justify-center">
+                    <Icon name="format_list_bulleted" size={16} color={SLATE_700} />
+                  </View>
+                </View>
+
+                {/* Editable area */}
+                <TextInput
+                  value={noteText}
+                  onChangeText={setNoteText}
+                  placeholder="Type your meeting notes here..."
+                  placeholderTextColor={SLATE_400}
+                  multiline
+                  textAlignVertical="top"
+                  className="p-4 font-sans-medium text-[#334155]"
+                  style={{ minHeight: 150 }}
+                />
+              </View>
+
+              {/* Save */}
+              <Pressable
+                onPress={handleSubmit}
+                disabled={isSubmitting}
+                className="w-full mt-4 py-4 bg-[#4c51bf] rounded-2xl items-center justify-center active:opacity-90"
                 style={{
-                  borderRadius: 999,
-                  paddingVertical: 16,
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 8,
+                  opacity: isSubmitting ? 0.5 : 1,
+                  shadowColor: INDIGO,
+                  shadowOpacity: 0.25,
+                  shadowRadius: 16,
+                  shadowOffset: { width: 0, height: 8 },
+                  elevation: 4,
                 }}
               >
                 {isSubmitting ? (
                   <ActivityIndicator size="small" color="#fff" />
                 ) : (
-                  <>
-                    <Icon name="save" size={18} color="#fff" />
-                    <Text
-                      className="font-label-md text-sm"
-                      style={{ color: "#fff", letterSpacing: 0.5 }}
-                    >
-                      {editingNoteId ? "Update Log" : "Save Log"}
-                    </Text>
-                  </>
+                  <Text className="text-white font-sans-extrabold">
+                    {editingNoteId ? "Update Log" : "Save Log"}
+                  </Text>
                 )}
-              </LinearGradient>
-            </Pressable>
+              </Pressable>
+            </View>
           </View>
 
-          {/* Timeline Section */}
-          <View className="gap-6">
-            <View className="flex-row items-center justify-between">
-              <Text className="font-headline-md text-xl text-on-surface">Past Notes</Text>
-              <View className="h-px flex-1 bg-hairline ml-4 opacity-50" />
-            </View>
+          {/* Past Logs */}
+          <View>
+            <Text className="text-sm font-sans-extrabold text-[#0f172a] mb-4 px-2">
+              Past Conversations
+            </Text>
 
             {isLoading ? (
               <View className="items-center justify-center py-10">
-                <ActivityIndicator size="large" color={COLORS.primary} />
+                <ActivityIndicator size="small" color={INDIGO} />
               </View>
             ) : notesList.length === 0 ? (
-              <View className="items-center justify-center py-12">
-                <View className="w-16 h-16 rounded-full bg-surface-container items-center justify-center mb-4">
-                  <Icon name="auto_stories" size={32} color={COLORS.outlineVariant} />
-                </View>
-                <Text className="font-headline-md text-lg text-on-surface-variant">
-                  No logs yet
-                </Text>
-                <Text className="text-body-md text-outline text-center px-8 mt-1">
-                  Start recording your spiritual guidance journey for this seeker.
+              <View className="items-center py-10 bg-white rounded-3xl border border-dashed border-[#e2e8f0]">
+                <Text className="text-[#94a3b8] font-sans-bold text-sm">
+                  No logs found.
                 </Text>
               </View>
             ) : (
-              <View className="gap-5">
+              <View style={{ gap: 16 }}>
                 {notesList.map((note) => (
                   <View
                     key={note.id || note.note_id}
-                    className="bg-surface-container-lowest border border-hairline rounded-2xl p-5 relative overflow-hidden"
+                    className="bg-white p-5 rounded-3xl border border-[#f1f5f9]"
                     style={cardShadow}
                   >
-                    <View className="absolute top-0 right-0 p-3 flex-row gap-2 z-10">
-                      <Pressable
-                        onPress={() => handleEditClick(note)}
-                        className="p-1 active:opacity-70"
-                      >
-                        <Icon name="edit" size={18} color={COLORS.outline} />
-                      </Pressable>
-                      <Pressable
-                        onPress={() => handleDelete(note)}
-                        className="p-1 active:opacity-70"
-                      >
-                        <Icon name="delete" size={18} color={COLORS.outline} />
-                      </Pressable>
+                    <View className="flex-row justify-between items-center mb-3">
+                      <View className="self-start bg-[#eef2ff] px-3 py-1 rounded-full">
+                        <Text className="text-xs font-sans-extrabold text-[#4c51bf]">
+                          {formatDateLabel(note.meeting_date)}
+                        </Text>
+                      </View>
+                      <View className="flex-row gap-2">
+                        <Pressable
+                          onPress={() => handleEditClick(note)}
+                          className="p-1.5 active:opacity-70"
+                        >
+                          <Icon name="edit" size={16} color={SLATE_400} />
+                        </Pressable>
+                        <Pressable
+                          onPress={() => handleDelete(note)}
+                          className="p-1.5 active:opacity-70"
+                        >
+                          <Icon name="delete" size={16} color={SLATE_400} />
+                        </Pressable>
+                      </View>
                     </View>
-                    <View className="self-start px-3 py-1 bg-secondary-container border border-hairline rounded-full mb-3">
-                      <Text className="text-label-sm font-label-sm text-on-secondary-container">
-                        {formatDateLabel(note.meeting_date)}
-                      </Text>
-                    </View>
-                    <Text className="text-body-md text-on-surface-variant leading-relaxed pr-16">
+                    <Text className="text-sm font-sans-medium text-[#334155] leading-relaxed">
                       {stripHtml(note.note_text)}
                     </Text>
                   </View>
@@ -400,6 +420,6 @@ export default function MenteeConversation() {
           </View>
         </ScrollView>
       </View>
-    </Screen>
+    </SafeAreaView>
   );
 }

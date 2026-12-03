@@ -1,47 +1,47 @@
-// Raw color values for places where className can't be used (LinearGradient, SVG, icon color props).
+// Raw color values (for LinearGradient, SVG, icon color props) — BLUE production-web palette.
 export const COLORS = {
-  background: "#fff8f5",
-  surface: "#fff8f5",
+  background: "#f8fafc",
+  surface: "#f8fafc",
   surfaceContainerLowest: "#ffffff",
-  surfaceContainerLow: "#fff1ea",
-  surfaceContainer: "#ffeade",
-  surfaceContainerHigh: "#fbe4d7",
-  surfaceVariant: "#f5ded1",
-  onSurface: "#251911",
-  onSurfaceVariant: "#564336",
-  outline: "#8a7264",
-  outlineVariant: "#ddc1b0",
-  primary: "#964900",
-  primaryContainer: "#f58220",
-  primaryFixed: "#ffdcc6",
-  primaryFixedDim: "#ffb786",
-  onPrimaryContainer: "#5b2a00",
-  secondary: "#7e5703",
-  secondaryContainer: "#ffc971",
-  secondaryFixed: "#ffdead",
-  tertiary: "#9b423f",
-  tertiaryContainer: "#ed827d",
-  onTertiaryContainer: "#681c1c",
-  error: "#ba1a1a",
-  errorContainer: "#ffdad6",
-  onErrorContainer: "#93000a",
-  inverseSurface: "#3b2e25",
-  inverseOnSurface: "#ffede4",
-  hairline: "#E7D4A8",
+  surfaceContainerLow: "#f1f5f9",
+  surfaceContainer: "#f1f5f9",
+  surfaceContainerHigh: "#e2e8f0",
+  surfaceVariant: "#e2e8f0",
+  onSurface: "#0f172a",
+  onSurfaceVariant: "#64748b",
+  outline: "#94a3b8",
+  outlineVariant: "#e2e8f0",
+  primary: "#1a73e8",
+  primaryContainer: "#1a73e8",
+  primaryFixed: "#eff6ff",
+  primaryFixedDim: "#dbeafe",
+  onPrimaryContainer: "#1a73e8",
+  secondary: "#475569",
+  secondaryContainer: "#eff6ff",
+  secondaryFixed: "#eff6ff",
+  tertiary: "#0f172a",
+  tertiaryContainer: "#eff6ff",
+  onTertiaryContainer: "#1a73e8",
+  error: "#ef4444",
+  errorContainer: "#fef2f2",
+  onErrorContainer: "#b91c1c",
+  inverseSurface: "#0f172a",
+  inverseOnSurface: "#f8fafc",
+  hairline: "#e2e8f0",
   white: "#ffffff",
-  sage: "#4E7C59",
+  sage: "#16a34a",
 };
 
-// Saffron -> gold gradient used on primary buttons and active states.
-export const SAFFRON_GRADIENT = ["#f58220", "#ffc971"];
+// Primary "gradient" — kept the export name so imports don't break; now a blue gradient.
+export const SAFFRON_GRADIENT = ["#1a73e8", "#155fc3"];
 
-// Activity type -> icon + chip palette (mirrors the web dashboard).
+// Activity type -> icon + chip palette (matches the blue web's per-activity colors).
 export const activityVisual = (name = "") => {
   const n = name.toLowerCase();
-  if (n.includes("chant")) return { icon: "vibration", chip: "#ffdcc6", fg: "#964900" };
-  if (n.includes("read") || n.includes("scripture")) return { icon: "auto_stories", chip: "#ffdad7", fg: "#9b423f" };
-  if (n.includes("hear") || n.includes("lecture")) return { icon: "headphones", chip: "#ffb786", fg: "#964900" };
-  if (n.includes("wake")) return { icon: "wb_sunny", chip: "#ffdead", fg: "#7e5703" };
-  if (n.includes("sleep") || n.includes("rest")) return { icon: "bedtime", chip: "#e8e6ff", fg: "#4b3fbf" };
-  return { icon: "self_improvement", chip: "#ffdcc6", fg: "#964900" };
+  if (n.includes("chant")) return { icon: "vibration", chip: "#eff6ff", fg: "#1a73e8" };
+  if (n.includes("read") || n.includes("scripture")) return { icon: "auto_stories", chip: "#faf5ff", fg: "#9333ea" };
+  if (n.includes("hear") || n.includes("lecture")) return { icon: "headphones", chip: "#f0fdfa", fg: "#0f766e" };
+  if (n.includes("wake")) return { icon: "wb_sunny", chip: "#fff7ed", fg: "#ea580c" };
+  if (n.includes("sleep") || n.includes("rest")) return { icon: "bedtime", chip: "#eef2ff", fg: "#4f46e5" };
+  return { icon: "self_improvement", chip: "#eff6ff", fg: "#1a73e8" };
 };

@@ -7,12 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#fff8f5",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#fff8f5"
-    },
+    "backgroundColor": "#f1efed",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "ai.deepstation.sadhanagpt",
@@ -23,11 +18,19 @@
     "android": {
       "package": "ai.deepstation.sadhanagpt",
       "adaptiveIcon": {
-        "backgroundColor": "#fff8f5",
+        "backgroundColor": "#f1efed",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -36,14 +39,49 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "SadhanaGPT uses the microphone so you can log activities by voice."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "SadhanaGPT needs photo access to set your profile picture.",
+          "cameraPermission": "SadhanaGPT needs the camera to take your profile picture."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#1a73e8"
+        }
+      ],
+      "expo-sharing",
+      "expo-status-bar",
+      "expo-asset",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#f1efed",
+          "imageWidth": 240
+        }
+      ]
     ],
     "extra": {
-      "router": {},
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
       "eas": {
-        "projectId": "1ec971e6-a261-4708-9098-8c9a5dc5e5d5"
+        "projectId": "eb1d1eef-a7b6-4cf1-b92f-a8285d713e2b"
       }
     },
-    "owner": "harshit040"
+    "owner": "harshit700"
   }
 }

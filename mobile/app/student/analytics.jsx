@@ -7,6 +7,7 @@ import {
   TextInput,
   ActivityIndicator,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { MotiView } from "moti";
 import {
@@ -20,12 +21,15 @@ import {
   Stop,
 } from "react-native-svg";
 import { LinearGradient } from "expo-linear-gradient";
-import Screen from "../../src/components/Screen";
 import BottomNav from "../../src/components/BottomNav";
+import SadhnaAssistantLauncher from "../../src/components/SadhnaAssistantLauncher";
 import Icon from "../../src/components/Icon";
-import { COLORS, SAFFRON_GRADIENT } from "../../src/theme";
 import { getRequest } from "../../src/services/api";
 import { useUser } from "../../src/hooks/useUser";
+import { onSadhnaActivityUpdated } from "../../src/lib/sadhnaEvents";
+import StudentExportModal from "../../src/components/StudentExportModal";
+import AiDateFilterModal from "../../src/components/AiDateFilterModal";
+import StudentNotificationsPanel from "../../src/components/StudentNotificationsPanel";
 
 // Helper to convert time string (05:00 AM) to numeric minutes for graphing
 const timeToMinutes = (timeStr) => {
@@ -48,16 +52,17 @@ const timeToMinutes = (timeStr) => {
     if (period === "PM" && hours < 12) hours += 12;
     if (period === "AM" && hours === 12) hours = 0;
 
-    return hours * 60 + (minutes || 0);
+    const total = hours * 60 + (minutes || 0);
+    return Number.isFinite(total) ? total : 0;
   } catch (e) {
     return 0;
   }
 };
 
 const minutesToTime = (totalMinutes) => {
-  if (isNaN(totalMinutes) || totalMinutes === null) return "00:00 AM";
+  if (isNaN(totalMinutes) || totalMinutes === null || totalMinutes === 0) return "00:00 AM";
   let hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
+  const minutes = Math.round(totalMinutes % 60);
   const ampm = hours >= 12 ? "PM" : "AM";
   hours = hours % 12;
   hours = hours ? hours : 12;
@@ -70,8 +75,8 @@ const MONTHS = [
 ];
 
 // react-native-svg reimplementation of the web HTML/SVG MiniChart.
-// Smooth cubic line, soft area fill, dashed gridlines. Latest point marked
-// with a dot + faint vertical guide and a floating value label.
+// Smooth cubic line, soft area fill, dashed gridlines (blue design slate tones).
+// Latest point marked with a dot + faint vertical guide and a floating value label.
 const MiniChart = ({ data, dates, color, label }) => {
   const svgWidth = 320;
   const svgHeight = 160;
@@ -79,14 +84,17 @@ const MiniChart = ({ data, dates, color, label }) => {
   const width = svgWidth - margin.left - margin.right;
   const height = svgHeight - margin.top - margin.bottom;
 
+  const safeLabel = String(label ?? "");
   const isTimeType =
-    label.toLowerCase() === "time" ||
-    label.toLowerCase().includes("target") ||
-    label.toLowerCase().includes("avg. time");
+    safeLabel.toLowerCase() === "time" ||
+    safeLabel.toLowerCase().includes("target") ||
+    safeLabel.toLowerCase().includes("avg. time");
 
-  const values = data.map((v) => {
-    if (typeof v === "string" && v.includes(":")) return timeToMinutes(v);
-    return Number(v || 0);
+  // NaN/Infinity must never reach react-native-svg (invalid path/coords can crash the Android native view).
+  const safeData = Array.isArray(data) && data.length > 0 ? data : [0, 0, 0, 0, 0, 0, 0];
+  const values = safeData.map((v) => {
+    const n = typeof v === "string" && v.includes(":") ? timeToMinutes(v) : Number(v || 0);
+    return Number.isFinite(n) ? n : 0;
   });
 
   const max = Math.max(...values, 1);
@@ -113,7 +121,7 @@ const MiniChart = ({ data, dates, color, label }) => {
     margin.top + height
   } L ${points[0].x} ${margin.top + height} Z`;
 
-  const gradId = `grad-${label.replace(/[^a-zA-Z0-9]/g, "")}-${data.length}`;
+  const gradId = `grad-${safeLabel.replace(/[^a-zA-Z0-9]/g, "")}-${safeData.length}`;
 
   const yTicks = [max, min + range * 0.66, min + range * 0.33, min];
   const formatYValue = (v) => {
@@ -121,20 +129,16 @@ const MiniChart = ({ data, dates, color, label }) => {
     return Number(v) % 1 === 0 ? v : Number(v).toFixed(1);
   };
 
-  const skipFactor = Math.ceil(data.length / 8);
+  const skipFactor = Math.max(1, Math.ceil(safeData.length / 8));
   const lastIdx = points.length - 1;
   const lastPoint = points[lastIdx];
   const lastValueLabel = isTimeType
     ? minutesToTime(values[lastIdx])
-    : String(data[lastIdx]);
+    : String(safeData[lastIdx]);
 
   return (
     <View className="mt-8 w-full" style={{ aspectRatio: svgWidth / svgHeight }}>
-      <Svg
-        width="100%"
-        height="100%"
-        viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-      >
+      <Svg width="100%" height="100%" viewBox={`0 0 ${svgWidth} ${svgHeight}`}>
         <Defs>
           <SvgLinearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0%" stopColor={color} stopOpacity="0.2" />
@@ -154,7 +158,7 @@ const MiniChart = ({ data, dates, color, label }) => {
                 y1={yPos}
                 x2={margin.left + width}
                 y2={yPos}
-                stroke="#ddc1b0"
+                stroke="#cbd5e1"
                 strokeDasharray="3 3"
                 strokeWidth="1"
                 opacity={0.6}
@@ -165,7 +169,7 @@ const MiniChart = ({ data, dates, color, label }) => {
                     x={margin.left - 8}
                     y={yPos - 2}
                     fontSize="10"
-                    fill="#8a7264"
+                    fill="#64748b"
                     textAnchor="end"
                     fontWeight="bold"
                   >
@@ -175,7 +179,7 @@ const MiniChart = ({ data, dates, color, label }) => {
                     x={margin.left - 8}
                     y={yPos + 8}
                     fontSize="8"
-                    fill="#8a7264"
+                    fill="#64748b"
                     textAnchor="end"
                     fontWeight="bold"
                   >
@@ -187,7 +191,7 @@ const MiniChart = ({ data, dates, color, label }) => {
                   x={margin.left - 8}
                   y={yPos + 3}
                   fontSize="10"
-                  fill="#8a7264"
+                  fill="#64748b"
                   textAnchor="end"
                   fontWeight="bold"
                 >
@@ -214,7 +218,7 @@ const MiniChart = ({ data, dates, color, label }) => {
                 y1={margin.top}
                 x2={p.x}
                 y2={margin.top + height}
-                stroke="#ddc1b0"
+                stroke="#cbd5e1"
                 strokeDasharray="3 3"
                 strokeWidth="1"
                 opacity={0.6}
@@ -225,7 +229,7 @@ const MiniChart = ({ data, dates, color, label }) => {
                     x={p.x}
                     y={margin.top + height + 14}
                     fontSize="9"
-                    fill="#8a7264"
+                    fill="#94a3b8"
                     textAnchor="middle"
                     fontWeight="bold"
                   >
@@ -235,7 +239,7 @@ const MiniChart = ({ data, dates, color, label }) => {
                     x={p.x}
                     y={margin.top + height + 24}
                     fontSize="8"
-                    fill="#8a7264"
+                    fill="#94a3b8"
                     textAnchor="middle"
                     fontWeight="bold"
                   >
@@ -307,6 +311,9 @@ const Analytics = () => {
   const [toDate, setToDate] = useState(todayDate);
   const [activitiesData, setActivitiesData] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
 
   const tabs = ["Weekly", "30 Days", "Custom"];
 
@@ -342,10 +349,10 @@ const Analytics = () => {
       else if (dataObj && Array.isArray(dataObj.data))
         payloadArray = dataObj.data;
 
-      const mapped = payloadArray.map((act) => {
+      const mapped = payloadArray.filter(Boolean).map((act) => {
         const chartData = Array.isArray(act.daily_data)
           ? act.daily_data.map((d) => {
-              const rawCount = d.count;
+              const rawCount = d?.count;
               if (typeof rawCount === "string" && rawCount.includes(":")) {
                 return timeToMinutes(rawCount);
               }
@@ -356,17 +363,17 @@ const Analytics = () => {
           : [];
 
         const chartDates = Array.isArray(act.daily_data)
-          ? act.daily_data.map((d) => d.activity_date)
+          ? act.daily_data.map((d) => d?.activity_date)
           : [];
 
         // Native React thematic mapping
-        const n = (act.name || "").toLowerCase();
-        const t = (act.activity_type || act.type || "").toLowerCase();
-        const l = (act.label || "").toLowerCase();
+        const n = String(act.name || "").toLowerCase();
+        const t = String(act.activity_type || act.type || "").toLowerCase();
+        const l = String(act.label || "").toLowerCase();
 
-        let resolvedColor = act.color || "#f58220";
-        let resolvedLabel = act.label || "Count";
-        const unit = (act.unit || "").toLowerCase();
+        let resolvedColor = act.color || "#1a73e8";
+        let resolvedLabel = String(act.label || "Count");
+        const unit = String(act.unit || "").toLowerCase();
 
         // Detect if it is a time type based on type or label or name
         const isTimeNode =
@@ -375,9 +382,9 @@ const Analytics = () => {
           l.includes("target") ||
           n.includes("time");
 
-        // Warm saffron palette per-activity tones
+        // Blue web design per-activity palette
         if (isTimeNode) {
-          resolvedColor = "#9b423f";
+          resolvedColor = "#06b6d4";
           resolvedLabel = "Time";
         } else if (
           t === "min" ||
@@ -385,29 +392,30 @@ const Analytics = () => {
           unit === "min" ||
           l.includes("min")
         ) {
-          resolvedColor = "#e7b96a";
+          resolvedColor = "#20c997";
           resolvedLabel = "Mins";
         } else if (n.includes("chant")) {
-          resolvedColor = "#f58220";
+          resolvedColor = "#1a73e8";
           resolvedLabel = "Rounds";
         } else if (n.includes("read")) {
-          resolvedColor = "#964900";
-          resolvedLabel = "Pages";
+          resolvedColor = "#a855f7";
+          resolvedLabel = "Mins";
         } else if (n.includes("meditat") || n.includes("hear")) {
-          resolvedColor = "#e7b96a";
+          resolvedColor = "#20c997";
           resolvedLabel = "Mins";
         } else if (t === "numb" || t === "count") {
-          resolvedColor = "#f58220";
+          resolvedColor = "#f59e0b";
           resolvedLabel = "Count";
         } else if (t === "boolean" || t === "yes/no" || t === "yes_no") {
-          resolvedColor = "#7e5703";
+          resolvedColor = "#10b981";
           resolvedLabel = "Times";
         }
 
         // Clean up time values and handle formatting
         let displayVal = act.value ?? act.average_count ?? 0;
         if (isTimeNode) {
-          displayVal = minutesToTime(timeToMinutes(String(displayVal)));
+          const dv = String(displayVal ?? "").trim();
+          displayVal = dv === "" || dv === "0" || dv === "0.00" ? "—" : minutesToTime(timeToMinutes(dv));
         } else if (String(displayVal).includes(":")) {
           displayVal = String(displayVal).split(".")[0]; // Handle HH:mm:ss.ms
         }
@@ -419,8 +427,8 @@ const Analytics = () => {
           color: resolvedColor,
           value: displayVal,
           label: resolvedLabel,
-          name: act.name || "ACTIVITY",
-          trend: act.trend || "Stable",
+          name: String(act.name || "ACTIVITY"),
+          trend: String(act.trend || "Stable"),
           type: t,
         };
       });
@@ -431,244 +439,337 @@ const Analytics = () => {
 
   useEffect(() => {
     fetchAnalytics();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, fromDate, toDate, userDetails]);
+
+  // Live-refresh when the Sadhna Assistant saves a change.
+  useEffect(() => {
+    return onSadhnaActivityUpdated(() => fetchAnalytics());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, fromDate, toDate, userDetails]);
 
   return (
-    <Screen>
-      <View className="flex-1">
-        {/* Top App Bar */}
-        <View className="w-full flex-row items-center justify-between border-b border-hairline bg-surface px-4 py-2">
-          <View className="flex-row items-center gap-3">
-            <Pressable
-              onPress={() => router.push("/student/dashboard")}
-              className="h-10 w-10 items-center justify-center active:opacity-80"
-            >
-              <Icon name="arrow_back" size={24} color={COLORS.primary} />
-            </Pressable>
-            <Text className="font-display text-headline-md text-tertiary">
-              Analytics
-            </Text>
-          </View>
-          <View className="flex-row items-center gap-2">
-            <Pressable
-              onPress={() => router.push("/student/ai-chat")}
-              className="active:opacity-90"
-            >
-              <LinearGradient
-                colors={SAFFRON_GRADIENT}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 6,
-                  paddingHorizontal: 16,
-                  paddingVertical: 6,
-                  borderRadius: 999,
-                }}
-              >
-                <Icon name="auto_awesome" size={16} color="#fff" />
-                <Text
-                  className="font-label-sm text-label-sm uppercase"
-                  style={{ color: "#fff", letterSpacing: 1 }}
-                >
-                  Ask AI
-                </Text>
-              </LinearGradient>
-            </Pressable>
-            <Pressable
-              onPress={() => {}}
-              className="h-10 w-10 items-center justify-center active:opacity-80"
-            >
-              <Icon name="notifications" size={24} color={COLORS.primary} />
-            </Pressable>
-          </View>
-        </View>
-
+    <SafeAreaView
+      edges={["top"]}
+      style={{ flex: 1, backgroundColor: "#f8fafc" }}
+    >
+      <View className="flex-1 bg-[#f8fafc]">
         <ScrollView
           className="flex-1"
-          contentContainerStyle={{ paddingBottom: 112, paddingHorizontal: 24 }}
+          contentContainerStyle={{ paddingBottom: 112 }}
           showsVerticalScrollIndicator={false}
         >
-          {/* Segmented Control */}
-          <View className="mt-6 flex-row rounded-full border border-hairline bg-surface-container-lowest p-1">
-            {tabs.map((tab) => {
-              const active = activeTab === tab;
-              return (
+          <View className="w-full self-center px-6" style={{ maxWidth: 448 }}>
+            {/* Header */}
+            <View className="flex-row items-center justify-between pt-4 pb-6">
+              <Pressable
+                onPress={() => router.push("/student/dashboard")}
+                className="h-12 w-12 items-center justify-center rounded-full bg-white active:opacity-90"
+                style={{
+                  shadowColor: "#0f172a",
+                  shadowOpacity: 0.06,
+                  shadowRadius: 6,
+                  shadowOffset: { width: 0, height: 2 },
+                  elevation: 2,
+                }}
+              >
+                <Icon name="chevron_left" size={24} color="#0f172a" />
+              </Pressable>
+
+              <View className="items-center">
+                <Text className="font-sans-extrabold text-[#0f172a]" style={{ fontSize: 20 }}>
+                  Analytics
+                </Text>
+                <View className="mt-1 flex-row items-center" style={{ gap: 8 }}>
                 <Pressable
-                  key={tab}
-                  onPress={() => setActiveTab(tab)}
-                  className={`flex-1 items-center rounded-full py-2 ${
-                    active ? "bg-primary-container" : ""
-                  }`}
+                  onPress={() => setIsAiModalOpen(true)}
+                  className="active:opacity-90"
                 >
-                  <Text
-                    className="font-label-sm text-label-sm"
-                    style={{ color: active ? "#fff" : COLORS.outline }}
+                  <LinearGradient
+                    colors={["#2563eb", "#4f46e5"]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 6,
+                      paddingHorizontal: 12,
+                      paddingVertical: 4,
+                      borderRadius: 999,
+                    }}
                   >
-                    {tab}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-
-          {/* Custom Date Picker Section */}
-          {activeTab === "Custom" && (
-            <MotiView
-              from={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="mt-6 flex-row items-center gap-4 rounded-2xl border border-hairline bg-surface-container-lowest p-5"
-              style={{
-                shadowColor: "#2a1e16",
-                shadowOpacity: 0.05,
-                shadowRadius: 30,
-                shadowOffset: { width: 0, height: 10 },
-                elevation: 4,
-              }}
-            >
-              <View className="flex-1 gap-1.5">
-                <Text className="ml-1 font-label-sm text-label-sm uppercase text-outline">
-                  From
-                </Text>
-                <TextInput
-                  value={fromDate}
-                  onChangeText={setFromDate}
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor={COLORS.outline}
-                  autoCapitalize="none"
-                  className="rounded-xl border border-hairline bg-surface-container-low px-4 py-3 font-sans-semibold text-on-surface"
-                  style={{ fontSize: 14 }}
-                />
-              </View>
-              <View className="pt-5">
-                <Icon name="arrow_forward" size={20} color={COLORS.outline} />
-              </View>
-              <View className="flex-1 gap-1.5">
-                <Text className="ml-1 font-label-sm text-label-sm uppercase text-outline">
-                  To
-                </Text>
-                <TextInput
-                  value={toDate}
-                  onChangeText={setToDate}
-                  placeholder="YYYY-MM-DD"
-                  placeholderTextColor={COLORS.outline}
-                  autoCapitalize="none"
-                  className="rounded-xl border border-hairline bg-surface-container-low px-4 py-3 font-sans-semibold text-on-surface"
-                  style={{ fontSize: 14 }}
-                />
-              </View>
-            </MotiView>
-          )}
-
-          {/* Date Range Label */}
-          {activeTab !== "Custom" && (
-            <View className="mt-5 items-center">
-              <Text className="font-sans-semibold text-body-md text-outline">
-                {activeTab === "Weekly" ? "Last 7 Days" : "Last 30 Days"}
-              </Text>
-            </View>
-          )}
-
-          {/* Cards List */}
-          <View className="mt-8 gap-6" style={{ minHeight: 360 }}>
-            {isLoading ? (
-              <View className="items-center justify-center gap-3 pt-20">
-                <ActivityIndicator size="large" color={COLORS.primaryContainer} />
-                <Text className="font-sans-medium text-on-surface-variant">
-                  Loading analytics...
-                </Text>
-              </View>
-            ) : activitiesData.length > 0 ? (
-              activitiesData.map((activity, idx) => (
-                <MotiView
-                  key={activity.name}
-                  from={{ opacity: 0, translateY: 20 }}
-                  animate={{ opacity: 1, translateY: 0 }}
-                  transition={{ delay: idx * 100 }}
-                  className="rounded-2xl border border-hairline bg-surface-container-lowest p-6"
-                  style={{
-                    shadowColor: "#2a1e16",
-                    shadowOpacity: 0.05,
-                    shadowRadius: 30,
-                    shadowOffset: { width: 0, height: 10 },
-                    elevation: 4,
-                  }}
-                >
-                  {/* Trend Badge */}
-                  <View className="absolute right-6 top-6">
-                    <View
-                      className={`flex-row items-center gap-1 rounded-full border px-3 py-1 ${
-                        activity.trend === "Stable"
-                          ? "border-hairline bg-surface-container-high"
-                          : "border-green-100 bg-green-50"
-                      }`}
+                    <MotiView
+                      from={{ opacity: 0.4 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ loop: true, type: "timing", duration: 800 }}
+                      style={{
+                        width: 6,
+                        height: 6,
+                        borderRadius: 999,
+                        backgroundColor: "#fff",
+                      }}
+                    />
+                    <Text
+                      className="font-sans-extrabold uppercase"
+                      style={{ color: "#fff", fontSize: 10, letterSpacing: 0.5 }}
                     >
-                      <Icon
-                        name={activity.trend === "Stable" ? "remove" : "trending_up"}
-                        size={14}
-                        color={
-                          activity.trend === "Stable" ? COLORS.onSurfaceVariant : "#15803d"
-                        }
-                      />
-                      <Text
-                        className="font-sans-semibold uppercase"
-                        style={{
-                          fontSize: 10,
-                          letterSpacing: 0.5,
-                          color:
-                            activity.trend === "Stable"
-                              ? COLORS.onSurfaceVariant
-                              : "#15803d",
-                        }}
-                      >
-                        {activity.trend}
-                      </Text>
-                    </View>
-                  </View>
-
-                  <View className="mb-2">
-                    <Text className="font-sans-semibold text-label-sm uppercase text-outline">
-                      {activity.name}
+                      AI Analysis
                     </Text>
-                    <View className="mt-2 flex-row items-baseline gap-2">
+                  </LinearGradient>
+                </Pressable>
+                <Pressable onPress={() => setIsExportModalOpen(true)} className="active:opacity-90">
+                  <LinearGradient
+                    colors={["#059669", "#0d9488"]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999 }}
+                  >
+                    <Icon name="file_download" size={12} color="#fff" />
+                    <Text className="font-sans-extrabold uppercase" style={{ color: "#fff", fontSize: 10, letterSpacing: 0.5 }}>
+                      Export
+                    </Text>
+                  </LinearGradient>
+                </Pressable>
+                </View>
+              </View>
+
+              <Pressable
+                onPress={() => setShowNotifications(true)}
+                className="h-12 w-12 items-center justify-center rounded-full bg-white active:opacity-90"
+                style={{
+                  shadowColor: "#0f172a",
+                  shadowOpacity: 0.06,
+                  shadowRadius: 6,
+                  shadowOffset: { width: 0, height: 2 },
+                  elevation: 2,
+                }}
+              >
+                <Icon name="notifications" size={24} color="#0f172a" />
+              </Pressable>
+            </View>
+
+            {/* Tabs / Segmented Control */}
+            <View className="mb-6">
+              <View
+                className="flex-row items-center justify-between rounded-[24px] bg-white p-1.5"
+                style={{
+                  shadowColor: "#0f172a",
+                  shadowOpacity: 0.05,
+                  shadowRadius: 6,
+                  shadowOffset: { width: 0, height: 2 },
+                  elevation: 2,
+                }}
+              >
+                {tabs.map((tab) => {
+                  const active = activeTab === tab;
+                  return (
+                    <Pressable
+                      key={tab}
+                      onPress={() => setActiveTab(tab)}
+                      className={`flex-1 items-center rounded-[20px] py-3 ${
+                        active ? "bg-[#1a73e8]" : ""
+                      }`}
+                      style={
+                        active
+                          ? {
+                              shadowColor: "#1a73e8",
+                              shadowOpacity: 0.25,
+                              shadowRadius: 8,
+                              shadowOffset: { width: 0, height: 4 },
+                              elevation: 3,
+                            }
+                          : undefined
+                      }
+                    >
                       <Text
-                        className="font-display text-tertiary"
+                        className="font-sans-bold"
                         style={{
-                          fontSize: String(activity.value).length > 6 ? 28 : 32,
-                          lineHeight: String(activity.value).length > 6 ? 32 : 36,
+                          fontSize: 15,
+                          color: active ? "#ffffff" : "#9ca3af",
                         }}
                       >
-                        {activity.value}
+                        {tab}
                       </Text>
-                      <Text className="font-sans-medium text-body-md text-outline">
-                        {activity.label}
-                      </Text>
-                    </View>
-                  </View>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
 
-                  {/* Chart */}
-                  <MiniChart
-                    data={activity.data}
-                    dates={activity.dates}
-                    color={activity.color}
-                    label={activity.label}
+            {/* Custom Date Picker Section */}
+            {activeTab === "Custom" && (
+              <MotiView
+                from={{ opacity: 0, translateY: -8 }}
+                animate={{ opacity: 1, translateY: 0 }}
+                className="mb-8 flex-row items-center gap-4 rounded-[32px] border border-[#f1f5f9] bg-white p-6"
+                style={{
+                  shadowColor: "#0f172a",
+                  shadowOpacity: 0.05,
+                  shadowRadius: 20,
+                  shadowOffset: { width: 0, height: 8 },
+                  elevation: 3,
+                }}
+              >
+                <View className="flex-1 gap-1.5">
+                  <Text
+                    className="ml-2 font-sans-extrabold uppercase text-[#9ca3af]"
+                    style={{ fontSize: 10, letterSpacing: 1.5 }}
+                  >
+                    From
+                  </Text>
+                  <TextInput
+                    value={fromDate}
+                    onChangeText={setFromDate}
+                    placeholder="YYYY-MM-DD"
+                    placeholderTextColor="#94a3b8"
+                    autoCapitalize="none"
+                    className="rounded-2xl border border-transparent bg-[#f8fafc] px-4 py-3 font-sans-bold text-[#0f172a]"
+                    style={{ fontSize: 14 }}
                   />
-                </MotiView>
-              ))
-            ) : (
-              <View className="items-center pt-10">
-                <Text className="font-sans-medium text-body-lg text-on-surface-variant">
-                  No analytics data found
+                </View>
+                <View className="pt-5">
+                  <Icon name="arrow_forward" size={20} color="#d1d5db" />
+                </View>
+                <View className="flex-1 gap-1.5">
+                  <Text
+                    className="ml-2 font-sans-extrabold uppercase text-[#9ca3af]"
+                    style={{ fontSize: 10, letterSpacing: 1.5 }}
+                  >
+                    To
+                  </Text>
+                  <TextInput
+                    value={toDate}
+                    onChangeText={setToDate}
+                    placeholder="YYYY-MM-DD"
+                    placeholderTextColor="#94a3b8"
+                    autoCapitalize="none"
+                    className="rounded-2xl border border-transparent bg-[#f8fafc] px-4 py-3 font-sans-bold text-[#0f172a]"
+                    style={{ fontSize: 14 }}
+                  />
+                </View>
+              </MotiView>
+            )}
+
+            {/* Date Range Label */}
+            {activeTab !== "Custom" && (
+              <View className="mb-8 items-center">
+                <Text className="font-sans-bold text-[#9ca3af]" style={{ fontSize: 16 }}>
+                  {activeTab === "Weekly" ? "Last 7 Days" : "Last 30 Days"}
                 </Text>
               </View>
             )}
+
+            {/* Cards List */}
+            <View className="gap-8" style={{ minHeight: 360 }}>
+              {isLoading ? (
+                <View className="items-center justify-center gap-3 pt-20">
+                  <ActivityIndicator size="large" color="#1a73e8" />
+                  <Text className="font-sans-medium text-[#64748b]">
+                    Loading analytics...
+                  </Text>
+                </View>
+              ) : activitiesData.length > 0 ? (
+                activitiesData.map((activity, idx) => (
+                  <MotiView
+                    key={activity.name}
+                    from={{ opacity: 0, translateY: 20 }}
+                    animate={{ opacity: 1, translateY: 0 }}
+                    transition={{ delay: idx * 100 }}
+                    className="rounded-[40px] border border-[#f1f5f9] bg-white p-8"
+                    style={{
+                      shadowColor: "#000000",
+                      shadowOpacity: 0.03,
+                      shadowRadius: 40,
+                      shadowOffset: { width: 0, height: 15 },
+                      elevation: 4,
+                    }}
+                  >
+                    {/* Trend Badge */}
+                    <View className="absolute right-8 top-8">
+                      <View
+                        className={`flex-row items-center gap-1.5 rounded-full px-4 py-1.5 ${
+                          activity.trend === "Stable"
+                            ? "bg-[#f0f7ff]"
+                            : "bg-[#f0fdf4]"
+                        }`}
+                      >
+                        {activity.trend !== "Stable" && (
+                          <Icon name="trending_up" size={14} color="#16a34a" />
+                        )}
+                        <Text
+                          className="font-sans-extrabold"
+                          style={{
+                            fontSize: 12,
+                            color:
+                              activity.trend === "Stable" ? "#1a73e8" : "#16a34a",
+                          }}
+                        >
+                          {activity.trend}
+                        </Text>
+                      </View>
+                    </View>
+
+                    <View className="mb-2">
+                      <Text
+                        className="font-sans-extrabold uppercase text-[#d1d5db]"
+                        style={{ fontSize: 12, letterSpacing: 1.68 }}
+                      >
+                        {activity.name}
+                      </Text>
+                      <View className="mt-2 flex-row items-baseline gap-2">
+                        <Text
+                          className="font-sans-extrabold text-[#0f172a]"
+                          style={{
+                            fontSize: String(activity.value).length > 6 ? 32 : 48,
+                            lineHeight: String(activity.value).length > 6 ? 34 : 50,
+                          }}
+                        >
+                          {String(activity.value)}
+                        </Text>
+                        <Text
+                          className="font-sans-bold text-[#9ca3af]"
+                          style={{ fontSize: 17 }}
+                        >
+                          {activity.label}
+                        </Text>
+                      </View>
+                    </View>
+
+                    {/* Interactive Premium Chart */}
+                    <MiniChart
+                      data={activity.data}
+                      dates={activity.dates}
+                      color={activity.color}
+                      label={activity.label}
+                    />
+                  </MotiView>
+                ))
+              ) : (
+                <View className="items-center pt-10">
+                  <Text className="font-sans-medium text-[#64748b]" style={{ fontSize: 18 }}>
+                    No analytics data found
+                  </Text>
+                </View>
+              )}
+            </View>
           </View>
         </ScrollView>
 
-        <BottomNav role="student" />
+        <SadhnaAssistantLauncher bottom={110} />
+      <BottomNav role="student" />
+
+        <AiDateFilterModal
+          isOpen={isAiModalOpen}
+          onClose={() => setIsAiModalOpen(false)}
+          title="AI Sadhana Analysis"
+          subtitle="Select date window for ChatGPT analysis"
+          strategy="PERSONAL_SADHANA"
+          entityParams={{ userId: userDetails?.user_id, counsellorName: userDetails?.name || "Student" }}
+        />
+        <StudentExportModal isOpen={isExportModalOpen} onClose={() => setIsExportModalOpen(false)} userDetails={userDetails} />
+        <StudentNotificationsPanel isOpen={showNotifications} onClose={() => setShowNotifications(false)} userDetails={userDetails} />
       </View>
-    </Screen>
+    </SafeAreaView>
   );
 };
 

@@ -11,21 +11,19 @@ import {
   Alert,
 } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { LinearGradient } from "expo-linear-gradient";
 import { MotiView } from "moti";
 import Icon from "../../src/components/Icon";
 import Screen from "../../src/components/Screen";
 import BottomNav from "../../src/components/BottomNav";
-import { COLORS, SAFFRON_GRADIENT } from "../../src/theme";
+import { COLORS } from "../../src/theme";
 import { postRequest } from "../../src/services/api";
 import { callGemini } from "../../src/lib/ai";
 import { useUser } from "../../src/hooks/useUser";
 
 // ---------------------------------------------------------------------------
 // Gemini call — EXACT model / URL / request shape ported from the web source.
-// fetch() works in React Native. Key comes from GEMINI_API_KEY in ../../src/config.
-// ---------------------------------------------------------------------------
 // Resilient Gemini call (retries on overload + falls back across models).
+// ---------------------------------------------------------------------------
 const callAI = (messages) =>
   callGemini((messages || []).map((m) => ({ ...m, content: m.content || m.text })));
 
@@ -76,22 +74,23 @@ const stripInline = (text) =>
     .replace(/\*\*([^*]+)\*\*/g, "$1")
     .replace(/\*([^*]+)\*/g, "$1");
 
-// Render an inline string as an array of styled <Text> spans (bold / italic).
-const InlineText = ({ value, baseClass = "font-body-md text-body-md text-on-surface-variant" }) => {
+// Render an inline string as an array of styled <Text> spans (bold / italic),
+// matching the web: **bold** -> extrabold blue, *italic* -> gray.
+const InlineText = ({ value, baseClass }) => {
   const parts = String(value ?? "").split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
   return (
     <Text className={baseClass}>
       {parts.map((part, i) => {
         if (part.startsWith("**") && part.endsWith("**")) {
           return (
-            <Text key={i} className="font-sans-bold text-tertiary">
+            <Text key={i} className="font-sans-extrabold text-[#1a73e8]">
               {part.slice(2, -2)}
             </Text>
           );
         }
         if (part.startsWith("*") && part.endsWith("*")) {
           return (
-            <Text key={i} className="italic text-on-surface-variant">
+            <Text key={i} className="italic text-[#4b5563]">
               {part.slice(1, -1)}
             </Text>
           );
@@ -104,7 +103,8 @@ const InlineText = ({ value, baseClass = "font-body-md text-body-md text-on-surf
 
 // ---------------------------------------------------------------------------
 // Markdown message renderer (RN). Same block-parsing logic as the web source;
-// tables render as a horizontally scrollable set of <View> rows/cells.
+// tables render as a horizontally scrollable set of <View> rows/cells with a
+// blue header row and CSV export via the native Share sheet.
 // ---------------------------------------------------------------------------
 const MarkdownMessage = ({ text }) => {
   // Share a CSV string via the native share sheet (no file download in RN).
@@ -130,29 +130,35 @@ const MarkdownMessage = ({ text }) => {
     const cleanLine = line.trim();
     if (!cleanLine) return <View key={idx} style={{ height: 12 }} />;
 
-    // ## Heading
+    // ## Heading — blue section bar + uppercase blue title
     if (line.startsWith("## ")) {
       const title = line.replace("## ", "");
       return (
         <View key={idx} className="mt-8 mb-4 flex-row items-center gap-3">
-          <View className="w-1.5 h-6 rounded-full bg-primary-container" />
-          <Text className="font-headline-md text-headline-md-mobile text-tertiary">
+          <View className="w-1.5 h-6 rounded-full bg-[#1a73e8]" />
+          <Text
+            className="text-[17px] font-sans-extrabold uppercase text-[#1a73e8]"
+            style={{ letterSpacing: -0.3, lineHeight: 20 }}
+          >
             {title}
           </Text>
         </View>
       );
     }
 
-    // **Label:** chip
+    // **Label:** chip — gray pill with 📝 emoji
     if (cleanLine.startsWith("**") && cleanLine.endsWith(":**")) {
       const title = cleanLine.replace(/\*\*|:/g, "");
       return (
         <View
           key={idx}
-          className="mt-5 mb-2 self-start flex-row items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant"
+          className="mt-5 mb-2 self-start flex-row items-center gap-2 px-3 py-1.5 rounded-xl bg-[#f3f4f6]"
         >
-          <Icon name="label" size={16} color={COLORS.onSurfaceVariant} />
-          <Text className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest">
+          <Text style={{ fontSize: 14 }}>📝</Text>
+          <Text
+            className="text-[12px] font-sans-extrabold uppercase text-[#374151]"
+            style={{ letterSpacing: 1.5 }}
+          >
             {title}
           </Text>
         </View>
@@ -164,42 +170,35 @@ const MarkdownMessage = ({ text }) => {
       const content = line.replace(/^[\*\-]\s+/, "");
       return (
         <View key={idx} className="flex-row items-start gap-3 my-2.5 pl-1">
-          <View className="w-1.5 h-1.5 rounded-full bg-outline-variant mt-2.5" />
+          <View className="w-1.5 h-1.5 rounded-full bg-[#e5e7eb] mt-2" />
           <View className="flex-1">
-            <InlineText value={content} />
+            <InlineText
+              value={content}
+              baseClass="text-[14.5px] font-sans-bold text-[#334155]"
+            />
           </View>
         </View>
       );
     }
 
-    // Numbered list item -> card with saffron numbered chip
+    // Numbered list item -> white card with solid blue numbered badge
     if (line.match(/^\d+\.\s+/)) {
       const num = line.match(/^(\d+)\./)[1];
       const content = line.replace(/^\d+\.\s+/, "");
       return (
         <View
           key={idx}
-          className="bg-surface-container-lowest border border-hairline rounded-2xl p-4 my-3 flex-row items-start gap-3"
-          style={cardShadow}
+          className="bg-white border border-[#f3f4f6] rounded-[20px] p-4 my-3 flex-row items-start gap-3"
+          style={softShadow}
         >
-          <LinearGradient
-            colors={SAFFRON_GRADIENT}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{
-              width: 24,
-              height: 24,
-              borderRadius: 8,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Text className="font-sans-bold" style={{ color: "#fff", fontSize: 11 }}>
-              {num}
-            </Text>
-          </LinearGradient>
+          <View className="w-6 h-6 rounded-lg bg-[#1a73e8] items-center justify-center">
+            <Text className="font-sans-extrabold text-[11px] text-white">{num}</Text>
+          </View>
           <View className="flex-1">
-            <InlineText value={content} />
+            <InlineText
+              value={content}
+              baseClass="text-[14px] font-sans-bold text-[#334155]"
+            />
           </View>
         </View>
       );
@@ -208,7 +207,10 @@ const MarkdownMessage = ({ text }) => {
     // Plain paragraph
     return (
       <View key={idx} className="my-1.5">
-        <InlineText value={line} />
+        <InlineText
+          value={line}
+          baseClass="text-[14.5px] font-sans-bold text-[#475569]"
+        />
       </View>
     );
   };
@@ -224,32 +226,35 @@ const MarkdownMessage = ({ text }) => {
     return (
       <View
         key={`table-${blockIdx}`}
-        className="w-full my-6 rounded-2xl border border-hairline overflow-hidden"
-        style={cardShadow}
+        className="w-full my-6 rounded-xl border border-[#e5e7eb] overflow-hidden"
+        style={softShadow}
       >
         {/* Export toolbar */}
-        <View className="flex-row justify-end bg-surface-container-low p-2 border-b border-hairline">
+        <View className="flex-row justify-end bg-[#f9fafb] p-2 border-b border-[#e5e7eb]">
           <Pressable
             onPress={() => exportToCSV(tableData, blockIdx)}
-            className="flex-row items-center gap-1.5 px-3 py-1.5 bg-surface-container-lowest border border-hairline rounded-full active:opacity-90"
+            className="flex-row items-center gap-1.5 px-3 py-1.5 bg-white border border-[#e5e7eb] rounded-lg active:opacity-90"
           >
-            <Icon name="download" size={16} color={COLORS.tertiary} />
-            <Text className="font-label-sm text-label-sm text-tertiary">Export CSV</Text>
+            <Icon name="download" size={14} color="#4b5563" />
+            <Text className="text-[11px] font-sans-bold text-[#4b5563]">Download CSV</Text>
           </Pressable>
         </View>
 
         {/* Horizontally scrollable table body */}
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View>
-            {/* Header row */}
-            <View className="flex-row bg-surface-container-low border-b border-hairline">
+            {/* Blue header row */}
+            <View className="flex-row bg-[#eff6ff] border-b border-[#e5e7eb]">
               {headRow.map((h, i) => (
                 <View
                   key={i}
                   style={{ width: CELL_WIDTH }}
-                  className="px-4 py-3.5 border-r border-hairline"
+                  className="px-4 py-3.5 border-r border-[#e5e7eb]"
                 >
-                  <Text className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">
+                  <Text
+                    className="text-[11px] font-sans-extrabold uppercase text-[#1a73e8]"
+                    style={{ letterSpacing: 0.6 }}
+                  >
                     {stripInline(h)}
                   </Text>
                 </View>
@@ -258,17 +263,17 @@ const MarkdownMessage = ({ text }) => {
 
             {/* Body rows */}
             {bodyRows.map((row, i) => (
-              <View
-                key={i}
-                className="flex-row bg-surface-container-lowest border-b border-hairline"
-              >
+              <View key={i} className="flex-row bg-white border-b border-[#f3f4f6]">
                 {Array.from({ length: colCount }).map((_, j) => (
                   <View
                     key={j}
                     style={{ width: CELL_WIDTH }}
-                    className="px-4 py-3.5 border-r border-hairline"
+                    className="px-4 py-3.5 border-r border-[#f3f4f6]"
                   >
-                    <InlineText value={row[j] ?? ""} />
+                    <InlineText
+                      value={row[j] ?? ""}
+                      baseClass="text-[13px] font-sans-medium text-[#334155]"
+                    />
                   </View>
                 ))}
               </View>
@@ -347,25 +352,15 @@ const MarkdownMessage = ({ text }) => {
     <View>
       {hasTable && (
         <View className="flex-row justify-end mb-4">
-          <Pressable onPress={downloadAllCSV} className="active:opacity-90">
-            <LinearGradient
-              colors={SAFFRON_GRADIENT}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 6,
-                paddingHorizontal: 16,
-                paddingVertical: 8,
-                borderRadius: 999,
-              }}
-            >
-              <Icon name="download" size={18} color="#fff" />
-              <Text className="font-label-sm text-label-sm" style={{ color: "#fff" }}>
-                Download Full Report (CSV)
-              </Text>
-            </LinearGradient>
+          <Pressable
+            onPress={downloadAllCSV}
+            className="flex-row items-center gap-1.5 px-4 py-2 bg-[#1a73e8] rounded-xl active:opacity-90"
+            style={softShadow}
+          >
+            <Icon name="download" size={16} color="#fff" />
+            <Text className="text-[12px] font-sans-bold text-white">
+              Download Full Report (CSV)
+            </Text>
           </Pressable>
         </View>
       )}
@@ -379,12 +374,22 @@ const MarkdownMessage = ({ text }) => {
   );
 };
 
-const cardShadow = {
-  shadowColor: "#2a1e16",
-  shadowOpacity: 0.05,
-  shadowRadius: 30,
-  shadowOffset: { width: 0, height: 10 },
-  elevation: 4,
+// Soft card shadow (matches web shadow-[0_4px_20px_rgba(0,0,0,0.03)]).
+const softShadow = {
+  shadowColor: "#000000",
+  shadowOpacity: 0.04,
+  shadowRadius: 20,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: 2,
+};
+
+// Stronger shadow for the floating input pill.
+const inputShadow = {
+  shadowColor: "#94a3b8",
+  shadowOpacity: 0.35,
+  shadowRadius: 24,
+  shadowOffset: { width: 0, height: 12 },
+  elevation: 8,
 };
 
 // ---------------------------------------------------------------------------
@@ -576,21 +581,26 @@ export default function CounsellorAiChat() {
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        {/* Header */}
-        <View className="flex-row items-center justify-between px-6 py-4 border-b border-hairline bg-surface">
+        {/* Header — white bar, dark title + blue subtitle */}
+        <View className="flex-row items-center justify-between px-6 py-4 border-b border-[#f1f5f9] bg-white">
           <View className="flex-row items-center gap-4">
             <Pressable
               onPress={() => router.back()}
-              className="active:opacity-80"
-              hitSlop={10}
+              className="w-10 h-10 rounded-full items-center justify-center active:opacity-70"
+              hitSlop={8}
             >
-              <Icon name="arrow_back" size={28} color={COLORS.primary} />
+              <Icon name="chevron_left" size={26} color="#64748b" />
             </Pressable>
             <View>
-              <Text className="font-headline-md text-headline-md-mobile text-tertiary">
+              <Text
+                className="text-[18px] font-sans-extrabold text-[#0f172a]"
+                style={{ letterSpacing: -0.3 }}
+              >
                 Mentee Analysis
               </Text>
-              <Text className="font-label-sm text-label-sm text-outline">AI Assistant</Text>
+              <Text className="text-[12px] font-sans-bold text-[#1a73e8] mt-1">
+                AI Assistant
+              </Text>
             </View>
           </View>
         </View>
@@ -598,35 +608,40 @@ export default function CounsellorAiChat() {
         {/* Chat list */}
         <ScrollView
           ref={scrollRef}
-          className="flex-1"
+          className="flex-1 bg-[#f8fafc]"
           contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24, paddingBottom: 220 }}
           keyboardShouldPersistTaps="handled"
         >
-          <View className="gap-8">
+          <Text
+            className="text-[11px] font-sans-extrabold uppercase text-[#9ca3af] mb-6 px-1"
+            style={{ letterSpacing: 2 }}
+          >
+            AI Interaction
+          </Text>
+
+          <View className="gap-6">
             {messages.map((msg, idx) => {
               const isUser = msg.role === "user";
 
+              // User bubble — solid blue, right aligned
               if (isUser) {
                 return (
                   <View key={idx} className="flex-row justify-end w-full">
-                    <LinearGradient
-                      colors={SAFFRON_GRADIENT}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 1 }}
+                    <View
+                      className="bg-[#1a73e8] px-5 py-4"
                       style={{
                         maxWidth: "85%",
                         borderTopLeftRadius: 24,
-                        borderTopRightRadius: 24,
+                        borderTopRightRadius: 6,
                         borderBottomLeftRadius: 24,
-                        paddingHorizontal: 20,
-                        paddingVertical: 16,
-                        ...cardShadow,
+                        borderBottomRightRadius: 24,
+                        ...softShadow,
                       }}
                     >
-                      <Text className="font-body-md text-body-md" style={{ color: "#fff" }}>
+                      <Text className="text-[14.5px] font-sans-bold text-white leading-5">
                         {msg.text}
                       </Text>
-                    </LinearGradient>
+                    </View>
                   </View>
                 );
               }
@@ -637,40 +652,29 @@ export default function CounsellorAiChat() {
                 msg.category !== "Error" &&
                 msg.category !== "System";
 
+              // AI bubble — white with blue eye avatar
               return (
-                <View key={idx} className="flex-row items-start gap-3 w-full">
-                  {/* Saffron AI avatar */}
-                  <LinearGradient
-                    colors={SAFFRON_GRADIENT}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    style={{
-                      width: 40,
-                      height: 40,
-                      borderRadius: 999,
-                      alignItems: "center",
-                      justifyContent: "center",
-                      ...cardShadow,
-                    }}
-                  >
-                    <Icon name="auto_awesome" size={22} color="#fff" />
-                  </LinearGradient>
+                <View key={idx} className="flex-row items-start gap-4 w-full">
+                  <View className="w-10 h-10 rounded-xl bg-[#eff6ff] items-center justify-center">
+                    <Icon name="visibility" size={24} color="#1a73e8" />
+                  </View>
 
                   <View
-                    className="bg-surface-container-lowest border border-hairline px-5 py-5"
+                    className="bg-white border border-[#f9fafb] px-5 py-5"
                     style={{
-                      maxWidth: "85%",
+                      flex: 1,
                       flexShrink: 1,
-                      borderTopLeftRadius: 24,
+                      borderTopLeftRadius: 0,
                       borderTopRightRadius: 24,
                       borderBottomRightRadius: 24,
-                      ...cardShadow,
+                      borderBottomLeftRadius: 24,
+                      ...softShadow,
                     }}
                   >
                     {isRichAI ? (
                       <MarkdownMessage text={msg.text} />
                     ) : (
-                      <Text className="font-body-md text-body-md text-on-surface-variant">
+                      <Text className="text-[14.5px] font-sans-bold text-[#1e293b] leading-5">
                         {msg.text}
                       </Text>
                     )}
@@ -679,25 +683,10 @@ export default function CounsellorAiChat() {
               );
             })}
 
-            {/* Typing indicator */}
+            {/* Typing indicator — blue dots + label (no bubble, matches web) */}
             {isAnalyzing && (
-              <View className="flex-row items-start gap-3 w-full">
-                <LinearGradient
-                  colors={SAFFRON_GRADIENT}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={{
-                    width: 40,
-                    height: 40,
-                    borderRadius: 999,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    ...cardShadow,
-                  }}
-                >
-                  <Icon name="auto_awesome" size={22} color="#fff" />
-                </LinearGradient>
-                <View className="flex-row gap-1.5 items-center bg-surface-container-lowest border border-hairline px-4 py-3 rounded-full">
+              <View className="flex-row items-center gap-3 mt-4 px-1">
+                <View className="flex-row gap-1">
                   {[0, 0.2, 0.4].map((delay, i) => (
                     <MotiView
                       key={i}
@@ -709,38 +698,39 @@ export default function CounsellorAiChat() {
                         duration: 500,
                         delay: delay * 1000,
                       }}
-                      className="w-1.5 h-1.5 rounded-full bg-primary-container"
+                      className="w-1.5 h-1.5 rounded-full bg-[#1a73e8]"
                     />
                   ))}
                 </View>
+                <Text className="text-[12px] font-sans-bold text-[#1a73e8]">
+                  AI is thinking...
+                </Text>
               </View>
             )}
           </View>
         </ScrollView>
 
-        {/* Input bar (absolute, sits above the bottom nav) */}
+        {/* Input pill (absolute, sits above the bottom nav) — send button inside */}
         <View className="absolute left-0 right-0 px-6 z-40" style={{ bottom: 112 }}>
-          <View className="flex-row items-center gap-3">
-            <View className="flex-1">
-              <TextInput
-                placeholder="Ask AI about mentees' progress..."
-                placeholderTextColor={COLORS.outlineVariant}
-                value={input}
-                onChangeText={setInput}
-                onSubmitEditing={handleSendMessage}
-                returnKeyType="send"
-                className="w-full bg-surface-container-lowest border border-hairline rounded-full py-4 px-6 font-body-md text-body-md text-on-surface-variant"
-                style={cardShadow}
-              />
-            </View>
+          <View style={{ position: "relative" }}>
+            <TextInput
+              placeholder="Ask AI about mentees' progress..."
+              placeholderTextColor="#cbd5e1"
+              value={input}
+              onChangeText={setInput}
+              onSubmitEditing={handleSendMessage}
+              returnKeyType="send"
+              className="w-full bg-white border-2 border-[#f1f5f9] rounded-full text-[15px] font-sans-bold text-[#0f172a]"
+              style={[{ paddingVertical: 16, paddingLeft: 24, paddingRight: 56 }, inputShadow]}
+            />
             <Pressable
               onPress={handleSendMessage}
               disabled={isAnalyzing}
-              className={`w-14 h-14 rounded-full bg-primary-container items-center justify-center active:opacity-90 ${
-                isAnalyzing ? "opacity-50" : ""
-              }`}
+              className="absolute w-10 h-10 items-center justify-center active:opacity-70"
+              style={{ right: 8, top: 8 }}
+              hitSlop={6}
             >
-              <Icon name="send" size={24} color={COLORS.primary} />
+              <Icon name="send" size={24} color={isAnalyzing ? "#cbd5e1" : "#1a73e8"} />
             </Pressable>
           </View>
         </View>
